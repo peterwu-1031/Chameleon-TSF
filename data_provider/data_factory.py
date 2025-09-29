@@ -1,22 +1,29 @@
+"""
+Dataset factory and loader builder.
+
+Sections:
+- data_dict: map dataset key to Dataset class
+- data_provider: construct dataset and DataLoader per split
+"""
 from data_provider.data_loader import Dataset_ETT_hour, Dataset_ETT_minute, Dataset_Custom, Dataset_Solar, Dataset_PEMS
 from torch.utils.data import DataLoader
 
 data_dict = {
-    'ETTh1': Dataset_ETT_hour,
-    'ETTh2': Dataset_ETT_hour,
-    'ETTm1': Dataset_ETT_minute,
-    'ETTm2': Dataset_ETT_minute,
-    'ILI': Dataset_Custom,
+    'etth1': Dataset_ETT_hour,
+    'etth2': Dataset_ETT_hour,
+    'ettm1': Dataset_ETT_minute,
+    'ettm2': Dataset_ETT_minute,
+    'ili': Dataset_Custom,
     'solar': Dataset_Solar,
     'traffic': Dataset_Custom,
     'weather': Dataset_Custom,
     'electricity': Dataset_Custom,
-    'exchange_rate': Dataset_Custom
+    'exchange': Dataset_Custom
 }
 
 
 def data_provider(args, flag):
-    Data = data_dict[args.data]
+    Data = data_dict[args.dataset]
 
     if flag == 'test':
         shuffle_flag = False
@@ -35,7 +42,7 @@ def data_provider(args, flag):
         freq = args.freq
 
     data_set = Data(
-        root_path=args.root_path,
+        root_path='',
         data_path=args.data_path,
         flag=flag,
         size=[args.seq_len, args.label_len, args.pred_len],

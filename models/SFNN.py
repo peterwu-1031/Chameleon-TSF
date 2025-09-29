@@ -1,4 +1,11 @@
-import torch
+"""
+Baseline SFNN model.
+
+Sections:
+- Architecture: token projection, optional mixer, optional layernorm
+- Forward: optional RevIN-style normalization and residual stacks
+"""
+
 import torch.nn as nn
 import torch.nn.functional as F
 
@@ -7,7 +14,7 @@ class Model(nn.Module):
     def __init__(self, configs):
         super(Model, self).__init__()
 
-        self.need_norm  = configs.need_norm
+        self.de_mean = configs.de_mean
         self.mixer = configs.mixer
         self.layernorm = configs.layernorm
         self.norm_len = configs.norm_len
@@ -25,7 +32,7 @@ class Model(nn.Module):
         self.out_proj = nn.Linear(configs.seq_len, configs.pred_len)
 
     def forward(self, x):
-        if self.need_norm:
+        if self.de_mean:
             mean = x[:, -self.norm_len:].mean(dim=1, keepdim=True)
             x = x - mean
         x = x.transpose(1, -1)
@@ -40,6 +47,6 @@ class Model(nn.Module):
                 x = self.layer_norms[i](x)
         x = self.out_proj(x)
         x = x.transpose(1, -1)
-        if self.need_norm:
+        if self.de_mean:
             x = x + mean
         return x

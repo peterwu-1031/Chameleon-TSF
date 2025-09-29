@@ -1,0 +1,28 @@
+Traceback (most recent call last):
+  File "/home/ycw1031/Downloads/sota_models/Chameleon/run.py", line 2, in <module>
+    import torch
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/__init__.py", line 2486, in <module>
+    from torch import _meta_registrations
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/_meta_registrations.py", line 10, in <module>
+    from torch._decomp import (
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/_decomp/__init__.py", line 249, in <module>
+    import torch._decomp.decompositions
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/_decomp/decompositions.py", line 15, in <module>
+    import torch._prims as prims
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/_prims/__init__.py", line 1153, in <module>
+    ne = _make_elementwise_binary_prim(
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/_prims/__init__.py", line 506, in _make_elementwise_binary_prim
+    return _make_prim(
+           ^^^^^^^^^^^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/_prims/__init__.py", line 337, in _make_prim
+    overload_tags = [
+                    ^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/_prims/__init__.py", line 338, in <listcomp>
+    getattr(aten_packet, overload).tags for overload in aten_packet.overloads()
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/_ops.py", line 1087, in __getattr__
+    OpOverload(self, op_, op_dk_, schema, tags)
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/_ops.py", line 679, in __init__
+    continue
+KeyboardInterrupt

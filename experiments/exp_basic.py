@@ -1,14 +1,19 @@
-import os
+"""
+Experiment base class.
+
+Sections:
+- Initialization: builds device, data, model
+- Abstract hooks: _build_model/_get_data/vali/train/test
+"""
 import torch
-from model import SFNN
-import numpy as np
-from scipy import stats
+from models import SFNN
+from models import Chameleon
 
 
 class Exp_Basic(object):
     def __init__(self, args):
         self.args = args
-        self.model_dict = {'SFNN': SFNN}
+        self.model_dict = {'SFNN': SFNN, 'Chameleon': Chameleon}
         self.device = self._acquire_device()
 
         train_data, train_loader = self._get_data(flag='train')

@@ -1,6 +1,14 @@
+"""
+Long-term forecasting experiment implementation.
+
+Sections:
+- Build model and data loaders
+- Train loop with early stopping and StepLR
+- Eval/test with optional result saving
+"""
 from data_provider.data_factory import data_provider
 from experiments.exp_basic import Exp_Basic
-from utils.tools import EarlyStopping
+from utils.tools import EarlyStopping, RAdamW
 from utils.metrics import metric
 import torch
 import torch.nn as nn
@@ -56,33 +64,59 @@ class Exp_Long_Term_Forecast(Exp_Basic):
         vali_data, vali_loader = self._get_data(flag='val')
         test_data, test_loader = self._get_data(flag='test')
 
-        path = os.path.join(self.args.checkpoints, setting)
+        path = os.path.join(self.args.ckpt_path, setting)
         if not os.path.exists(path):
             os.makedirs(path)
 
-        train_steps = len(train_loader)
         early_stopping = EarlyStopping(patience=self.args.patience, verbose=True)
 
         if self.args.loss_fn == 'MSE':
             criterion = nn.MSELoss()
         elif self.args.loss_fn == 'MAE':
             criterion = nn.L1Loss()
-        opt = optim.Adam(
-            self.model.parameters(),
-            lr=self.args.learning_rate,
-            weight_decay=self.args.weight_decay
-        )
-        if self.args.data_path == 'ILI.csv' or self.args.data_path == 'traffic.csv':
-            sch = optim.lr_scheduler.StepLR(opt, 1, 0.7)
-        else:
-            sch = optim.lr_scheduler.StepLR(opt, 1, 0.85)
 
-        for epoch in range(1, self.args.train_epochs+1):
+        # split params to avoid decaying biases/norm
+        decay, no_decay = [], []
+        for n, p in self.model.named_parameters():
+            if not p.requires_grad:
+                continue
+            if getattr(p, "_no_weight_decay", False):
+                no_decay.append(p)
+            elif n.endswith("bias") or "norm" in n.lower():
+                no_decay.append(p)
+            else:
+                decay.append(p)
+        param_groups = [
+            {"params": decay, "weight_decay": self.args.weight_decay},
+            {"params": no_decay, "weight_decay": 0.0},
+        ]
+
+        if self.args.opt == 'RAdamW':
+            opt = RAdamW(
+                param_groups,
+                    lr=self.args.lr
+                )
+        elif self.args.opt == 'AdamW':
+            opt = optim.AdamW(
+                param_groups,
+                lr=self.args.lr
+            )
+        elif self.args.opt == 'Adam':
+            opt = optim.Adam(
+                param_groups,
+                lr=self.args.lr
+            )
+        else:
+            raise ValueError(f"Optimizer {self.args.opt} not supported")
+
+        sch = optim.lr_scheduler.StepLR(opt, self.args.step_size, self.args.gamma)
+
+        for epoch in range(1, self.args.epochs+1):
             train_loss = []
 
             self.model.train()
+            opt.zero_grad()
             for i, (batch_x, batch_y) in enumerate(train_loader):
-                opt.zero_grad()
                 batch_x = batch_x.float().to(self.device)
                 batch_y = batch_y.float().to(self.device)
 
@@ -93,13 +127,13 @@ class Exp_Long_Term_Forecast(Exp_Basic):
                 loss = criterion(outputs, batch_y)
                 train_loss.append(loss.item())
 
+                loss /= self.args.grad_accum
                 loss.backward()
-                opt.step()
+                if (i + 1) % self.args.grad_accum == 0:
+                    opt.step()
+                    opt.zero_grad()
 
             sch.step()
-            if self.args.data_path == 'ILI.csv':
-                if epoch % 12 == 0:
-                    opt.param_groups[0]['lr'] = self.args.learning_rate * 0.5**(epoch//12)
             if opt.param_groups[0]['lr'] < self.args.min_lr:
                 opt.param_groups[0]['lr'] = self.args.min_lr
 
@@ -126,13 +160,10 @@ class Exp_Long_Term_Forecast(Exp_Basic):
         test_data, test_loader = self._get_data(flag='test')
         if test:
             print('loading model')
-            self.model.load_state_dict(torch.load(os.path.join('./checkpoints/' + setting, 'checkpoint.pth')))
+            self.model.load_state_dict(torch.load(os.path.join(self.args.ckpt_path, setting, 'checkpoint.pth')))
 
         preds = []
         trues = []
-        # folder_path = './test_results/' + setting + '/'
-        # if not os.path.exists(folder_path):
-        #     os.makedirs(folder_path)
 
         self.model.eval()
         with torch.no_grad():
@@ -160,22 +191,15 @@ class Exp_Long_Term_Forecast(Exp_Basic):
         trues = trues.reshape(-1, trues.shape[-2], trues.shape[-1])
         print('test shape:', preds.shape, trues.shape)
 
-        # result save
-        # folder_path = './results/' + setting + '/'
-        # if not os.path.exists(folder_path):
-        #     os.makedirs(folder_path)
-
         mae, mse, rmse, mape, mspe = metric(preds, trues)
         print('mse:{}, mae:{}'.format(mse, mae))
-        # f = open("result_long_term_forecast.txt", 'a')
-        # f.write(setting + "  \n")
-        # f.write('mse:{}, mae:{}'.format(mse, mae))
-        # f.write('\n')
-        # f.write('\n')
-        # f.close()
-
-        # np.save(folder_path + 'metrics.npy', np.array([mae, mse, rmse, mape, mspe]))
-        # np.save(folder_path + 'pred.npy', preds)
-        # np.save(folder_path + 'true.npy', trues)
+        
+        if self.args.save_test_results:
+            folder_path = './results/' + setting + '/'
+            if not os.path.exists(folder_path):
+                os.makedirs(folder_path)
+            np.save(folder_path + 'metrics.npy', np.array([mae, mse, rmse, mape, mspe]))
+            np.save(folder_path + 'pred.npy', preds)
+            np.save(folder_path + 'true.npy', trues)
 
         return

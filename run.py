@@ -1,80 +1,149 @@
 import argparse
 import torch
-from experiments.exp_long_term_forecasting import Exp_Long_Term_Forecast
 import random
 import numpy as np
+from math import ceil
+from experiments.exp_long_term_forecasting import Exp_Long_Term_Forecast as Exp
 
 if __name__ == '__main__':
 
-    parser = argparse.ArgumentParser(description='SFNN')
+    parser = argparse.ArgumentParser(description='Time Series Forecasting')
 
-    # basic config
-    parser.add_argument('--model_id', type=str, required=True, help='model id')
-    parser.add_argument('--model', type=str, required=True)
+    # -----------------------
+    # Basic configuration
+    # -----------------------
+    parser.add_argument('--model_id', type=str, required=True, help='Unique run identifier (used in checkpoint names, logs, etc.)')
+    parser.add_argument('--model', type=str, required=True, help='Model name key (Defined in Exp_basic.py)')
 
-    # data loader
-    parser.add_argument('--data', type=str, required=True, default='custom', help='dataset type')
-    parser.add_argument('--root_path', type=str, help='root path of the data file')
-    parser.add_argument('--data_path', type=str, help='data csv file')
+    # -----------------------
+    # Data loading
+    # -----------------------
+    parser.add_argument('--dataset', type=str, default='ETTh1',
+                        help='Dataset name (e.g., ETTh1, ETTm2)')
+    parser.add_argument('--data_path', type=str, required=True,
+                        help='Path to data file')
     parser.add_argument('--features', type=str, default='M',
-                        help='forecasting task, options:[M, S, MS]; M:multivariate predict multivariate, S:univariate predict univariate, MS:multivariate predict univariate')
-    parser.add_argument('--target', type=str, default='OT', help='target feature in S or MS task')
+                        help="Forecasting setup: [M, S, MS]; M=multi→multi, S=uni→uni, MS=multi→uni")
+    parser.add_argument('--target', type=str, default='OT',
+                        help='Target column name (used for S or MS)')
     parser.add_argument('--freq', type=str, default='h',
-                        help='freq for time features encoding, options:[s:secondly, t:minutely, h:hourly, d:daily, b:business days, w:weekly, m:monthly], you can also use more detailed freq like 15min or 3h')
-    parser.add_argument('--checkpoints', type=str, default='./checkpoints/', help='location of model checkpoints')
+                        help="Time feature frequency (pandas offset alias). Options: s,t,h,d,b,w,m; also supports '15min', '3h', etc.")
+    parser.add_argument('--ckpt_path', type=str, default='./checkpoints/',
+                        help='Checkpoint directory')
 
-    # forecasting task
-    parser.add_argument('--seq_len', type=int, help='input sequence length')
-    parser.add_argument('--label_len', type=int, default=1, help='start token length') # no longer needed in inverted Transformers
-    parser.add_argument('--pred_len', type=int, help='prediction sequence length')
+    # -----------------------
+    # Forecasting task shape
+    # -----------------------
+    parser.add_argument('--seq_len', type=int, required=True, help='Input sequence length (look-back)')
+    parser.add_argument('--label_len', type=int, default=1, help='Additional label length') # not used in our settings
+    parser.add_argument('--pred_len', type=int, required=True, help='Prediction horizon length')
 
-    # model define
-    parser.add_argument('--n_layers', type=int, help='num of heads')
-    parser.add_argument('--dropout', type=float, help='dropout')
-    parser.add_argument('--mixer', action='store_true')
-    parser.add_argument('--layernorm', action='store_true')
-    parser.add_argument('--need_norm', action='store_true')
-    parser.add_argument('--norm_len', type=int)
+    # -----------------------
+    # Model definition (generic)
+    # -----------------------
+    parser.add_argument('--n_layers', type=int, default=1, help='Number of stacked model layers/blocks')
+    parser.add_argument('--dropout', type=float, default=0.0, help='Global dropout rate')
+    parser.add_argument('--mixer', action='store_true', default=False, help='Use cross-channel/series mixing')
+    parser.add_argument('--norm_len', type=int, default=None, help='Look-back length for de-mean/revin stats derivation; defaults to dataset period, <= seq_len')
 
-    # optimization
-    parser.add_argument('--train_epochs', type=int, help='train epochs')
-    parser.add_argument('--patience', type=int, default=30)
-    parser.add_argument('--weight_decay', type=float)
-    parser.add_argument('--batch_size', type=int, help='batch size of train input data')
-    parser.add_argument('--learning_rate', type=float, help='optimizer learning rate')
-    parser.add_argument('--min_lr', type=float, default=5e-5)
-    parser.add_argument('--loss_fn', type=str, help='options: [MSE, MAE]')
+    # -----------------------
+    # SFNN extras
+    # -----------------------
+    parser.add_argument('--layernorm', action='store_true', default=False, help='Use LayerNorm in SFNN')
+    parser.add_argument('--de_mean', action='store_true', default=False, help='De-mean the input sequence per batch, per channel/series')
+
+    # -----------------------
+    # Chameleon / SSM-related
+    # -----------------------
+    parser.add_argument('--revin', action='store_true', default=False, help='Use RevIN normalization')
+    # parser.add_argument('--embed_dropout', type=float, default=0.0, help='Separate embedding dropout rate')
+    parser.add_argument('--patch_len', type=int, default=48, help='Patch length')
+    parser.add_argument('--patch_stride', type=int, default=None, help='Stride between patches; defaults to patch_len')
+    parser.add_argument('--a0', type=float, default=0.85, help='Initial state decay A ∈ (0,1).')
+    parser.add_argument('--d_model', type=int, default=None, help='Token/embedding dimension; defaults to patch_len')
+    parser.add_argument('--expand', type=float, default=2.0, help='Expansion ratio for Mamba')
+    parser.add_argument('--d_state', type=int, default=None, help='Mamba hidden state dimension; defaults to ceil(seq_len / patch_len)')
+    parser.add_argument('--d_kernel', type=int, default=None, help='Mamba kernel/channel-mixing dimension; defaults to d_model')
+
+    # -----------------------
+    # Optimization & training
+    # -----------------------
+    parser.add_argument('--epochs', type=int, default=10, help='Training epochs')
+    parser.add_argument('--patience', type=int, default=20, help='Early stopping patience (epochs)')
+    parser.add_argument('--weight_decay', type=float, default=0.0, help='Optimizer weight decay')
+    parser.add_argument('--step_size', type=int, default=1, help='StepLR step size (epochs)')
+    parser.add_argument('--gamma', type=float, default=0.9, help='StepLR decay factor')
+    parser.add_argument('--batch_size', type=int, default=32, help='Training batch size')
+    parser.add_argument('--grad_accum', type=int, default=1, help='Gradient accumulation steps (batches)')
+    parser.add_argument('--lr', type=float, default=1e-3, help='Initial learning rate')
+    parser.add_argument('--min_lr', type=float, default=5e-5, help='Minimum LR (for schedulers with floors)')
+    parser.add_argument('--opt', type=str, default='Adam', help='Optimizer: [RAdamW, AdamW, Adam]')
+    parser.add_argument('--loss_fn', type=str, default='MSE', help='Loss: [MSE, MAE]')
+    parser.add_argument('--save_test_results', action='store_true', help='Save test results to ./')
+    parser.add_argument('--seed', type=int, default=None, help='Random seed (Python/NumPy/PyTorch)')
 
     args = parser.parse_args()
 
-    assert args.loss_fn in ['MSE', 'MAE'], 'Loss function not recognized'
+    # -----------------------
+    # Reproducibility
+    # -----------------------
+    if args.seed is not None:
+        random.seed(args.seed)
+        torch.manual_seed(args.seed)
+        np.random.seed(args.seed)
 
-    if args.data_path in ['ETTh1.csv', 'ETTh2.csv', 'traffic.csv', 'electricity.csv']:
-        args.period = 168
-    elif args.data_path in ['solar.csv', 'weather.csv']:
-        args.period = 144
-    elif args.data_path in ['ETTm1.csv', 'ETTm2.csv']:
-        args.period = 96
-    elif args.data_path in ['ILI.csv']:
-        args.period = 52
-    elif args.data_path in ['exchange_rate.csv']:
-        args.period = 5
+    # -----------------------
+    # Validate & normalize options
+    # -----------------------
+    if args.loss_fn not in ('MSE', 'MAE'):
+        raise ValueError("Loss function not recognized. Choose from ['MSE', 'MAE'].")
+
+    # Derive dataset periods
+    args.dataset = args.dataset.lower()
+    if args.dataset in ('etth1', 'etth2', 'traffic', 'electricity'):
+        args.period = 168     # weekly seasonality (hourly)
+    elif args.dataset in ('solar', 'weather'):
+        args.period = 144     # daily seasonality (10-min)
+    elif args.dataset in ('ettm1', 'ettm2'):
+        args.period = 96      # daily seasonality (15-min)
+    elif args.dataset in ('ili'):
+        args.period = 52      # annual seasonality (weekly)
+    elif args.dataset in ('exchange'):
+        args.period = 5       # weekly seasonality (daily(business day))
     else:
-        assert False, 'Data path not recognized'
+        raise ValueError(f"Unrecognized dataset: {args.dataset}")
 
+    # Default RevIN normalization length → dataset period
     if args.norm_len is None:
         args.norm_len = args.period
 
+    # Default patch stride → patch length
+    if args.patch_stride is None:
+        args.patch_stride = args.patch_len
+
+    # Default token/embedding dimension → patch length
+    if args.d_model is None:
+        args.d_model = args.patch_len
+
+    # Default Mamba hidden state dimension → sequence length after patching
+    if args.d_state is None:
+        args.d_state = max(1, ceil(args.seq_len / max(1, args.patch_len)))
+
+    # Default Mamba kernel dimension → token/embedding dimension
+    if args.d_kernel is None:
+        args.d_kernel = args.d_model
+
+    # -----------------------
+    # Run experiment
+    # -----------------------
     print('Args in experiment:')
     print(args)
 
-    Exp = Exp_Long_Term_Forecast
-
-    setting = f'{args.model_id}_{args.model}_sl{args.seq_len}_pl{args.pred_len}_nl{args.n_layers}' \
-        f'_lr{args.learning_rate}_bs{args.batch_size}_do{args.dropout}_wd{args.weight_decay}_loss{args.loss_fn}'
+    setting = f'{args.model_id}_{args.model}_sl{args.seq_len}_prl{args.pred_len}'
 
     exp = Exp(args)
-    print('>>>>>>>start training : {}>>>>>>>>>>>>>>>>>>>>>>>>>>'.format(setting))
+    print(f'>>>>>>>start training : {setting}>>>>>>>>>>>>>>>>>>>>>>>>>>')
     exp.train(setting)
-    print('>>>>>>>testing : {}<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<'.format(setting))
+    print(f'>>>>>>>testing : {setting}<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<')
     exp.test(setting)
+

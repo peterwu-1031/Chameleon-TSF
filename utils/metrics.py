@@ -1,3 +1,6 @@
+"""
+Error metrics: MAE, MSE, RMSE, MAPE, MSPE and a convenience aggregator.
+"""
 import numpy as np
 
 

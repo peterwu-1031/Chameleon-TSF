@@ -14,23 +14,34 @@ for rid in {0..9} ; do
             elif [ $pl -eq 720 ] ; then
                 wd=0.0012
             fi
-            python -u run.py \
-              --root_path ./dataset/"$datapath"/ \
-              --data_path "$dataset".csv \
+            python -u run.py >> ./results/$dataset/$model_name.txt 2>&1 \
+              --data_path ./dataset/"$datapath"/"$dataset".csv \
               --model_id "$dataset"_"$sl"_"$pl"_"$rid" \
               --model $model_name \
-              --data $dataset \
+              --dataset $dataset \
+              --features M \
+              --target OT \
+              --freq h \
+              --ckpt_path ./checkpoints/ \
               --seq_len $sl \
+              --label_len 1 \
               --pred_len $pl \
               --n_layers 2 \
-              --need_norm --layernorm \
-              --norm_len 0 \
+              --de_mean \
+              --layernorm \
               --batch_size 256 \
-              --train_epochs 200 \
+              --grad_accum 1 \
+              --epochs 200 \
+              --patience 20 \
               --weight_decay $wd \
+              --step_size 1 \
               --dropout 0.7 \
               --loss_fn MAE \
-              --learning_rate 0.0005
+              --lr 0.0005 \
+              --min_lr 5e-5 \
+              --opt Adam \
+              --gamma 0.9 \
+              --norm_len 96
         done
     done
 done
