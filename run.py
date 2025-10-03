@@ -56,7 +56,8 @@ if __name__ == '__main__':
     # Chameleon / SSM-related
     # -----------------------
     parser.add_argument('--revin', action='store_true', default=False, help='Use RevIN normalization')
-    # parser.add_argument('--embed_dropout', type=float, default=0.0, help='Separate embedding dropout rate')
+    parser.add_argument('--decompose', type=str, default='none', help='Decomposition mode: [none, ma, gaussian]')
+    parser.add_argument('--decomp_kernel_size', type=int, default=None, help='Decomposition kernel size')
     parser.add_argument('--patch_len', type=int, default=48, help='Patch length')
     parser.add_argument('--patch_stride', type=int, default=None, help='Stride between patches; defaults to patch_len')
     parser.add_argument('--a0', type=float, default=0.85, help='Initial state decay A ∈ (0,1).')
@@ -95,21 +96,26 @@ if __name__ == '__main__':
     # -----------------------
     # Validate & normalize options
     # -----------------------
-    if args.loss_fn not in ('MSE', 'MAE'):
+    if args.loss_fn not in ('MSE', 'MAE', 'Huber'):
         raise ValueError("Loss function not recognized. Choose from ['MSE', 'MAE'].")
 
     # Derive dataset periods
     args.dataset = args.dataset.lower()
     if args.dataset in ('etth1', 'etth2', 'traffic', 'electricity'):
         args.period = 168     # weekly seasonality (hourly)
+        args.decomp_kernel_size = 95
     elif args.dataset in ('solar', 'weather'):
         args.period = 144     # daily seasonality (10-min)
+        args.decomp_kernel_size = 73
     elif args.dataset in ('ettm1', 'ettm2'):
         args.period = 96      # daily seasonality (15-min)
+        args.decomp_kernel_size = 47
     elif args.dataset in ('ili'):
         args.period = 52      # annual seasonality (weekly)
+        args.decomp_kernel_size = 27
     elif args.dataset in ('exchange'):
         args.period = 5       # weekly seasonality (daily(business day))
+        args.decomp_kernel_size = 3
     else:
         raise ValueError(f"Unrecognized dataset: {args.dataset}")
 

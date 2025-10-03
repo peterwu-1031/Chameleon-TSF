@@ -3,7 +3,7 @@ dataset=ETTh1
 > ./results/$dataset/$model_name.txt
 
 for rid in {0..9} ; do
-    for sl in 168 336 672 1344 ; do
+    for sl in 1344 168 336 672 1344 ; do
         for pl in 96 192 336 720 ; do
             python -u run.py >> ./results/$dataset/$model_name.txt 2>&1 \
               --data_path ../../dataset/ETT-small/"$dataset".csv \

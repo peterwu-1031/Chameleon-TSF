@@ -1,13 +1,15 @@
 export CUDA_VISIBLE_DEVICES=1
 
-model_name=Chameleon
+# model_name=Chameleon
+model_name=Chameleon2
 dataset=ETTh1
-> ./results/$dataset/$model_name.txt
+
 # for sl in 1344 672 336 192 96 ; do
 for sl in 1344; do
     for pl in 96; do
+        echo > ./results/$dataset/$model_name'_'$pl.txt
         for rid in {0..9} ; do
-            python -u run.py >> ./results/$dataset/$model_name.txt 2>&1 \
+            python -u run.py >> ./results/$dataset/$model_name'_'$pl'.txt' 2>&1 \
             --data_path ../../dataset/ETT-small/"$dataset".csv \
             --model_id "$dataset"_"$sl"_"$pl"_"$rid" \
             --model $model_name \
@@ -20,9 +22,9 @@ for sl in 1344; do
             --patch_stride 336 \
             --d_model 336 \
             --revin \
-            --norm_len 168 \
+            --norm_len 672 \
             --a0 0.5 \
-            --d_state 2 \
+            --d_state 4 \
             --expand 1.0 \
             --d_kernel 64 \
             --batch_size 64 \

@@ -1,20 +1,22 @@
 """
-Utility tools and parallel scan primitives.
+Utility tools for training and acceleration.
 
 Sections:
 - PScan: Blelloch-style prefix scan for H_t = A_t * H_{t-1} + X_t
 - PScan_K: V-mixing scan with affine form H_t = K_t @ (A_t * H_{t-1}) + X_t
 - RAdamW: Rectified Adam with decoupled weight decay (AdamW-style)
 - EarlyStopping: validation-loss monitor that saves the best checkpoint
+- Decompose: decompose a series into (residual, trend) via smoothing over time
+- EMAStats: EMA-based mean and std for each variable in a sequence
 """
 
 import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-import math
 from torch.optim.optimizer import Optimizer
-from math import ceil, log2
+from math import ceil, log2, sqrt
+from typing import Optional, Tuple
 
 
 class PScan(nn.Module):
@@ -595,7 +597,7 @@ class RAdamW(Optimizer):
 
                 if N_sma >= 5:  # use rectified update
                     step_size = (
-                        group['lr'] * math.sqrt(
+                        group['lr'] * sqrt(
                             (1 - beta2_t) * (N_sma - 4) / (N_sma_max - 4) *
                             (N_sma - 2) / N_sma * N_sma_max / (N_sma_max - 2)
                         ) / (1 - beta1 ** step)
@@ -638,3 +640,131 @@ class EarlyStopping:
             print(f'Validation loss decreased ({self.val_loss_min:.6f} --> {val_loss:.6f}).  Saving model ...')
         torch.save(model.state_dict(), path + '/' + 'checkpoint.pth')
         self.val_loss_min = val_loss
+
+
+class Decompose(nn.Module):
+    """
+    Decompose a series into (residual, trend) via smoothing over time.
+    Supports a moving-average (boxcar) kernel and a Gaussian kernel.
+    Preserves length L for both odd and even kernel sizes.
+
+    Shapes:
+      input x: (B, T, V)
+      returns: residual, trend each (B, T, V)
+    """
+
+    def __init__(self, kernel_size: int, kernel: str = "ma", sigma: Optional[float] = None):
+        super().__init__()
+        if kernel_size < 1:
+            raise ValueError("kernel_size must be >= 1")
+        self.kernel_size = int(kernel_size)
+        self.kernel = kernel.lower()
+        self.sigma = sigma
+
+    def forward(self, x: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
+        if x.ndim != 3:
+            raise ValueError(f"Expected x of shape (B, T, V), got {tuple(x.shape)}")
+
+        K = self.kernel_size
+
+        # Fast path: K=1 → trend = x, residual = 0
+        if K == 1:
+            trend = x
+            residual = x - trend
+            return residual, trend
+
+        B, _, V = x.shape
+
+        # Asymmetric replicate-padding to keep output length = T for any K
+        # For odd K: p_left = p_right; for even K: p_right = p_left + 1
+        p_left = (K - 1) // 2
+        p_right = K - 1 - p_left
+
+        if self.kernel == "ma":
+            # Replicate-pad on both ends along the time axis (dimension=1)
+            left = x[:, :1, :].expand(B, p_left, V)
+            right = x[:, -1:, :].expand(B, p_right, V)
+            x_pad = torch.cat([left, x, right], dim=1)                 # (B, T + K - 1, V)
+
+            # Average pool over time with stride=1 (operate as (B, V, ·) for pooling)
+            trend = F.avg_pool1d(
+                x_pad.transpose(1, 2),  # (B, V, T + K - 1)
+                kernel_size=K,
+                stride=1,               # preserve length
+            ).transpose(1, 2)           # (B, T, V)
+
+        elif self.kernel == "gaussian":
+            # Build symmetric Gaussian FIR of length K (linear-phase)
+            center = (K - 1) / 2.0
+            i = torch.arange(K, device=x.device, dtype=x.dtype)
+            sigma = self.sigma if self.sigma is not None else (0.25 * (K - 1) if K > 1 else 1.0)
+            g = torch.exp(-0.5 * ((i - center) / float(sigma)) ** 2)   # (K,)
+            g = g / g.sum().clamp_min(1e-12)                           # normalize
+
+            # Depthwise 1D conv across time: (B, V, T) * (V,1,K)
+            x_ch = x.transpose(1, 2)                                     # (B, V, L)
+            x_pad = F.pad(x_ch, (p_left, p_right), mode="replicate")     # (B, V, T + K - 1)
+            weight = g.view(1, 1, K).repeat(V, 1, 1)                     # (V, 1, K), same kernel for all V
+            trend = F.conv1d(x_pad, weight=weight, bias=None,
+                             stride=1, padding=0, dilation=1, groups=V)  # (B, V, T)
+            trend = trend.transpose(1, 2)                                # (B, T, V)
+
+        else:
+            raise ValueError(f"Unknown kernel '{self.kernel}'. Use 'ma' or 'gaussian'.")
+
+        residual = x - trend
+        return residual, trend
+
+
+class EMAStats(nn.Module):
+    """
+    Compute EMA-based mean and std for each variable in a sequence.
+
+    Args
+    ----
+    period : int
+        Dominant period (used as half-life for EMA).
+    eps : float
+        Small constant to avoid division by zero.
+
+    Shapes
+    ------
+    input x : (B, L, V)
+    returns : (mu, std) each (B, 1, V)
+    """
+
+    def __init__(self, period: int, eps: float = 1e-6):
+        super().__init__()
+        if period <= 0:
+            raise ValueError("period must be >= 1")
+        # Convert period to EMA decay: half-life = period → beta = exp(-ln(2)/period)
+        beta = float(torch.exp(-torch.log(torch.tensor(2.0)) / period))
+        self.register_buffer("beta", torch.tensor(beta, dtype=torch.float32))
+        self.eps = eps
+        self._cached_len = None
+        self.register_buffer("w", torch.empty(0))  # weights (L,)
+
+    def _ensure_weights(self, L: int, device, dtype):
+        if self._cached_len == L and self.w.device == device and self.w.dtype == dtype:
+            return
+        idx = torch.arange(L, device=device, dtype=dtype)
+        w = (1 - self.beta) * (self.beta ** (L - 1 - idx))  # causal exponential
+        w = w / w.sum()
+        self.w = w
+        self._cached_len = L
+
+    def forward(self, x: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
+        if x.ndim != 3:
+            raise ValueError(f"Expected x of shape (B, L, V), got {tuple(x.shape)}")
+
+        B, L, V = x.shape
+        self._ensure_weights(L, x.device, x.dtype)
+
+        X = x.transpose(1, 2).contiguous().view(B * V, L)      # (B*V, L)
+        mu = X @ self.w                                        # (B*V,)
+        x2 = (X ** 2) @ self.w                                 # (B*V,)
+        var = (x2 - mu ** 2).clamp_min(self.eps)
+
+        mu  = mu.view(B, V).unsqueeze(1)                       # (B,1,V)
+        std = var.sqrt().view(B, V).unsqueeze(1)               # (B,1,V)
+        return mu, std

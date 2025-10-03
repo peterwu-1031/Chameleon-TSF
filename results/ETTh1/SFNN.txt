@@ -1,28 +1,44 @@
 Traceback (most recent call last):
   File "/home/ycw1031/Downloads/sota_models/Chameleon/run.py", line 2, in <module>
     import torch
-  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/__init__.py", line 2486, in <module>
-    from torch import _meta_registrations
-  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/_meta_registrations.py", line 10, in <module>
-    from torch._decomp import (
-  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/_decomp/__init__.py", line 249, in <module>
-    import torch._decomp.decompositions
-  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/_decomp/decompositions.py", line 15, in <module>
-    import torch._prims as prims
-  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/_prims/__init__.py", line 1153, in <module>
-    ne = _make_elementwise_binary_prim(
-         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/_prims/__init__.py", line 506, in _make_elementwise_binary_prim
-    return _make_prim(
-           ^^^^^^^^^^^
-  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/_prims/__init__.py", line 337, in _make_prim
-    overload_tags = [
-                    ^
-  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/_prims/__init__.py", line 338, in <listcomp>
-    getattr(aten_packet, overload).tags for overload in aten_packet.overloads()
-    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/_ops.py", line 1087, in __getattr__
-    OpOverload(self, op_, op_dk_, schema, tags)
-  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/_ops.py", line 679, in __init__
-    continue
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/__init__.py", line 2129, in <module>
+    from torch import quantization as quantization  # usort: skip
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/quantization/__init__.py", line 2, in <module>
+    from .fake_quantize import *  # noqa: F403
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/quantization/fake_quantize.py", line 10, in <module>
+    from torch.ao.quantization.fake_quantize import (
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/ao/quantization/__init__.py", line 8, in <module>
+    from .fake_quantize import *  # noqa: F403
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/ao/quantization/fake_quantize.py", line 10, in <module>
+    from torch.ao.quantization.observer import (
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/ao/quantization/observer.py", line 17, in <module>
+    from torch.ao.quantization.utils import (
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/ao/quantization/utils.py", line 13, in <module>
+    from torch.fx import Node
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/fx/__init__.py", line 84, in <module>
+    from ._symbolic_trace import symbolic_trace, Tracer, wrap, PH, ProxyableClassMeta
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/fx/_symbolic_trace.py", line 1167, in <module>
+    def wrap(fn_or_name: Union[str, Callable]):
+                         ~~~~~^^^^^^^^^^^^^^^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/typing.py", line 376, in inner
+    return cached(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/typing.py", line 502, in __getitem__
+    return self._getitem(self, parameters)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/typing.py", line 721, in Union
+    return _UnionGenericAlias(self, parameters)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/typing.py", line 1383, in __init__
+    self.__parameters__ = _collect_parameters(args)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/typing_extensions.py", line 3079, in _collect_parameters
+    for x in getattr(t, '__parameters__', ()):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/typing.py", line 1310, in __getattr__
+    def __getattr__(self, attr):
+
 KeyboardInterrupt

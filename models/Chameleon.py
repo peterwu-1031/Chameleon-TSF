@@ -13,6 +13,7 @@ from layers.embed import PatchEmbedding
 from layers.mamba import Mamba2 as Mamba
 from einops import rearrange
 from math import ceil
+from utils.tools import Decompose
 
 class RMSNorm(nn.Module):
     """
@@ -46,6 +47,11 @@ class ChameleonEncoder(nn.Module):
     """
     def __init__(self, configs):
         super().__init__()
+        # Patching & Embedding
+        patch_num = ceil((configs.seq_len - configs.patch_len) / configs.patch_stride) + 1
+        padding = configs.patch_len + configs.patch_stride * (patch_num - 1) - configs.seq_len
+        self.patch_embedding = PatchEmbedding(configs.d_model, configs.patch_len, configs.patch_stride, padding, configs.dropout)
+        # Mamba Blocks
         self.layers = nn.ModuleList()
         for i in range(configs.n_layers):
             self.layers.append(
@@ -63,7 +69,6 @@ class ChameleonEncoder(nn.Module):
                     }
                 )
             )
-        # self.post_norm = RMSNorm(configs.d_model)
 
     def forward(self, x: torch.Tensor, require_P: bool = False):
         """
@@ -74,8 +79,12 @@ class ChameleonEncoder(nn.Module):
             y: (B, L, V, D)
             P: optional, else None
         """
+        # Patching & Embedding
+        x = rearrange(x, 'b l v -> b v l')
+        x = self.patch_embedding(x)
+        x = rearrange(x, 'b v l d -> b l v d')
+        
         P = None
-
         # First block (optionally returns P)
         layer0 = self.layers[0]
         y0, P = layer0["mamba"](layer0["norm"](x), require_P=require_P)
@@ -101,25 +110,30 @@ class PredictionHead(nn.Module):
         x = self.linear(x)
         
         return x
-    
+
+
 class Model(nn.Module):
 
     def __init__(self, configs):
         super().__init__()
-        self.seq_len = configs.seq_len
-        self.pred_len = configs.pred_len
-        patch_stride = configs.patch_stride
-        # Reversible instance normalization (RevIN)
+        # Reversible Instance Normalization (RevIN)
         self.revin = configs.revin
         self.norm_len = configs.norm_len
-        # Patching & Embedding
-        patch_num = ceil((configs.seq_len - configs.patch_len) / patch_stride) + 1
-        padding = configs.patch_len + patch_stride * (patch_num - 1) - configs.seq_len
-        self.patch_embedding = PatchEmbedding(configs.d_model, configs.patch_len, patch_stride, padding, configs.dropout)
         # Encoder
         self.encoder = ChameleonEncoder(configs)
         # Decoder
+        patch_num = ceil((configs.seq_len - configs.patch_len) / configs.patch_stride) + 1
         self.decoder = PredictionHead(configs.d_model * patch_num, configs.pred_len)
+
+        # Decomposition
+        decompose_mode = configs.decompose
+        assert decompose_mode in ["none","ma", "gaussian"], "Decompose mode must be 'none', 'ma', or 'gaussian'"
+        self.use_decompose = decompose_mode != "none"
+        if self.use_decompose:
+            self.decompose = Decompose(kernel_size=configs.decomp_kernel_size, kernel=decompose_mode)
+            # Additional encoder/decoder for trend
+            self.trend_enc = ChameleonEncoder(configs)
+            self.trend_dec = PredictionHead(configs.d_model * patch_num, configs.pred_len)
 
     def forward(self, x):
         # Normalization
@@ -127,13 +141,12 @@ class Model(nn.Module):
             tail = x[:, -self.norm_len:, :]                               
             mean = tail.mean(dim=1, keepdim=True).detach()               
             var = tail.var (dim=1, keepdim=True, unbiased=False).detach()
-            stdev = (var + 1e-5).sqrt()                                   
-            x = (x - mean) / stdev
+            std = var.clamp_min(1e-6).sqrt()
+            x = (x - mean) / std
 
-        # Patching & Embedding
-        x = rearrange(x, 'b l v -> b v l')
-        x = self.patch_embedding(x)
-        x = rearrange(x, 'b v l d -> b l v d')
+        # Decomposition
+        if self.use_decompose:
+            x, trend = self.decompose(x) # residual, trend
 
         # Encoding
         x, _ = self.encoder(x)
@@ -141,10 +154,18 @@ class Model(nn.Module):
         # Decoding
         x = rearrange(x, 'b l v d -> b v l d')
         x = self.decoder(x)                           
-        x = rearrange(x, 'b v l -> b l v')            
+        x = rearrange(x, 'b v l -> b l v')
+
+        # Combine trend
+        if self.use_decompose:
+            trend, _ = self.trend_enc(trend)
+            trend = rearrange(trend, 'b l v d -> b v l d')
+            trend = self.trend_dec(trend)
+            trend = rearrange(trend, 'b v l -> b l v')
+            x += trend
 
         # De-Normalization
         if self.revin:
-            x = x * stdev + mean
+            x = x * std + mean
 
         return x
