@@ -60,7 +60,7 @@ if __name__ == '__main__':
     parser.add_argument('--decomp_kernel_size', type=int, default=None, help='Decomposition kernel size')
     parser.add_argument('--patch_len', type=int, default=48, help='Patch length')
     parser.add_argument('--patch_stride', type=int, default=None, help='Stride between patches; defaults to patch_len')
-    parser.add_argument('--a0', type=float, default=0.85, help='Initial state decay A ∈ (0,1).')
+    parser.add_argument('--mamba_ffn', action='store_true', default=False, help='Use FFN blocks in Mamba encoder')
     parser.add_argument('--d_model', type=int, default=None, help='Token/embedding dimension; defaults to patch_len')
     parser.add_argument('--expand', type=float, default=2.0, help='Expansion ratio for Mamba')
     parser.add_argument('--d_state', type=int, default=None, help='Mamba hidden state dimension; defaults to ceil(seq_len / patch_len)')
@@ -70,6 +70,7 @@ if __name__ == '__main__':
     # Optimization & training
     # -----------------------
     parser.add_argument('--epochs', type=int, default=10, help='Training epochs')
+    parser.add_argument('--warmup_epochs', type=int, default=0, help='Warm-up epochs')
     parser.add_argument('--patience', type=int, default=20, help='Early stopping patience (epochs)')
     parser.add_argument('--weight_decay', type=float, default=0.0, help='Optimizer weight decay')
     parser.add_argument('--step_size', type=int, default=1, help='StepLR step size (epochs)')
@@ -80,7 +81,9 @@ if __name__ == '__main__':
     parser.add_argument('--min_lr', type=float, default=5e-5, help='Minimum LR (for schedulers with floors)')
     parser.add_argument('--opt', type=str, default='Adam', help='Optimizer: [RAdamW, AdamW, Adam]')
     parser.add_argument('--loss_fn', type=str, default='MSE', help='Loss: [MSE, MAE]')
+    parser.add_argument('--channel_dropout', type=float, default=0.0, help='Channel dropout rate')
     parser.add_argument('--save_test_results', action='store_true', help='Save test results to ./')
+    parser.add_argument('--compile', action='store_true', default=False, help='Use torch.compile')
     parser.add_argument('--seed', type=int, default=None, help='Random seed (Python/NumPy/PyTorch)')
 
     args = parser.parse_args()
@@ -93,11 +96,17 @@ if __name__ == '__main__':
         torch.manual_seed(args.seed)
         np.random.seed(args.seed)
 
+    # Enable cuDNN autotuner for potential speedups with fixed input sizes
+    torch.backends.cudnn.benchmark = True
+
     # -----------------------
     # Validate & normalize options
     # -----------------------
-    if args.loss_fn not in ('MSE', 'MAE', 'Huber'):
+    assert args.warmup_epochs < args.epochs, "Warm-up epochs must be less than total epochs"
+    if args.loss_fn not in ('MSE', 'MAE'):
         raise ValueError("Loss function not recognized. Choose from ['MSE', 'MAE'].")
+
+    args.label_len = args.seq_len
 
     # Derive dataset periods
     args.dataset = args.dataset.lower()

@@ -13,7 +13,9 @@ from layers.embed import PatchEmbedding
 from layers.mamba import Mamba2 as Mamba
 from einops import rearrange
 from math import ceil
-from utils.tools import Decompose
+import torch.nn.functional as F
+from layers.gdnet import GatedDeltaNet
+
 
 class RMSNorm(nn.Module):
     """
@@ -50,15 +52,23 @@ class ChameleonEncoder(nn.Module):
         # Patching & Embedding
         patch_num = ceil((configs.seq_len - configs.patch_len) / configs.patch_stride) + 1
         padding = configs.patch_len + configs.patch_stride * (patch_num - 1) - configs.seq_len
-        self.patch_embedding = PatchEmbedding(configs.d_model, configs.patch_len, configs.patch_stride, padding, configs.dropout)
+        self.patch_embedding = PatchEmbedding(configs.d_model, configs.patch_len, configs.patch_stride, padding, configs.dropout, configs.decompose, configs.decomp_kernel_size)
         # Mamba Blocks
         self.layers = nn.ModuleList()
+        self.ffn = configs.mamba_ffn
         for i in range(configs.n_layers):
-            self.layers.append(
-                nn.ModuleDict(
+            layer = nn.ModuleDict(
                     {
                         "norm": RMSNorm(configs.d_model),
-                        "mamba": Mamba(
+                        # "mamba": Mamba(
+                        #     d_model=configs.d_model,
+                        #     d_ff=int(configs.expand * configs.d_model),
+                        #     steps=patch_num,
+                        #     d_state=configs.d_state,
+                        #     d_kernel=configs.d_kernel,
+                        #     mixer=configs.mixer and i == 0,
+                        # ),
+                        "mamba": GatedDeltaNet(
                             d_model=configs.d_model,
                             d_ff=int(configs.expand * configs.d_model),
                             d_state=configs.d_state,
@@ -68,7 +78,15 @@ class ChameleonEncoder(nn.Module):
                         "drop": nn.Dropout(configs.dropout),
                     }
                 )
-            )
+            if self.ffn:
+                layer["norm_ffn"] = RMSNorm(configs.d_model)
+                layer["ffn"] = nn.Sequential(
+                                nn.Linear(configs.d_model, configs.d_model),
+                                nn.SiLU(),
+                                nn.Linear(configs.d_model, configs.d_model),
+                            )
+                layer["drop_ffn"] = nn.Dropout(configs.dropout)
+            self.layers.append(layer)
 
     def forward(self, x: torch.Tensor, require_P: bool = False):
         """
@@ -89,13 +107,17 @@ class ChameleonEncoder(nn.Module):
         layer0 = self.layers[0]
         y0, P = layer0["mamba"](layer0["norm"](x), require_P=require_P)
         x = x + layer0["drop"](y0)
+        if self.ffn:
+            x = x + layer0["drop_ffn"](layer0["ffn"](layer0["norm_ffn"](x)))
 
         # Remaining blocks
         for layer in self.layers[1:]:
             y, _ = layer["mamba"](layer["norm"](x))
             x = x + layer["drop"](y)
+            if self.ffn:
+                x = x + layer["drop_ffn"](layer["ffn"](layer["norm_ffn"](x)))
 
-        x = torch.nn.functional.silu(x)
+        x = F.silu(x)
         return x, P
 
 
@@ -124,45 +146,29 @@ class Model(nn.Module):
         # Decoder
         patch_num = ceil((configs.seq_len - configs.patch_len) / configs.patch_stride) + 1
         self.decoder = PredictionHead(configs.d_model * patch_num, configs.pred_len)
-
-        # Decomposition
-        decompose_mode = configs.decompose
-        assert decompose_mode in ["none","ma", "gaussian"], "Decompose mode must be 'none', 'ma', or 'gaussian'"
-        self.use_decompose = decompose_mode != "none"
-        if self.use_decompose:
-            self.decompose = Decompose(kernel_size=configs.decomp_kernel_size, kernel=decompose_mode)
-            # Additional encoder/decoder for trend
-            self.trend_enc = ChameleonEncoder(configs)
-            self.trend_dec = PredictionHead(configs.d_model * patch_num, configs.pred_len)
+        self.seq_len = configs.seq_len
 
     def forward(self, x):
         # Normalization
         if self.revin:
-            tail = x[:, -self.norm_len:, :]                               
-            mean = tail.mean(dim=1, keepdim=True).detach()               
-            var = tail.var (dim=1, keepdim=True, unbiased=False).detach()
-            std = var.clamp_min(1e-6).sqrt()
-            x = (x - mean) / std
-
-        # Decomposition
-        if self.use_decompose:
-            x, trend = self.decompose(x) # residual, trend
+            with torch.no_grad():
+                tail = x[:, -self.norm_len:, :]
+                mean = tail.mean(dim=1, keepdim=True)
+                std = tail.std(dim=1, keepdim=True)
+                std = std.clamp_min(1e-6)
+                if self.training:
+                    mean = mean + 0.1 * torch.randn_like(mean)
+                    std  = std * torch.exp(0.02 * torch.randn_like(std))
+                    std = std.clamp_min(1e-6)
+                x = (x - mean) / std
 
         # Encoding
-        x, _ = self.encoder(x)
+        x, _ = self.encoder(x[:, :self.seq_len])
 
         # Decoding
         x = rearrange(x, 'b l v d -> b v l d')
-        x = self.decoder(x)                           
+        x = self.decoder(x)
         x = rearrange(x, 'b v l -> b l v')
-
-        # Combine trend
-        if self.use_decompose:
-            trend, _ = self.trend_enc(trend)
-            trend = rearrange(trend, 'b l v d -> b v l d')
-            trend = self.trend_dec(trend)
-            trend = rearrange(trend, 'b v l -> b l v')
-            x += trend
 
         # De-Normalization
         if self.revin:

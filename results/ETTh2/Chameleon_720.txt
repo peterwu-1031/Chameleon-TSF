@@ -1,0 +1,102 @@
+
+Args in experiment:
+Namespace(model_id='ETTh2_672_720_0', model='Chameleon', dataset='etth2', data_path='../../dataset/ETT-small/ETTh2.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=672, label_len=1, pred_len=720, n_layers=1, dropout=0.6, mixer=False, norm_len=168, layernorm=False, de_mean=False, revin=True, decompose='ma', decomp_kernel_size=95, patch_len=48, patch_stride=48, a0=0.5, d_model=48, expand=1.0, d_state=8, d_kernel=64, epochs=200, warmup_epochs=20, patience=100, weight_decay=0.0002, step_size=1, gamma=0.8, batch_size=128, grad_accum=1, lr=0.0004, min_lr=4e-05, opt='Adam', loss_fn='MAE', save_test_results=False, seed=None, period=168)
+train 7249
+number of parameters: 499792
+>>>>>>>start training : ETTh2_672_720_0_Chameleon_sl672_prl720>>>>>>>>>>>>>>>>>>>>>>>>>>
+train 7249
+val 2161
+test 2161
+Epoch: 1 | Train Loss 0.60368 | Warm-up
+Epoch: 2 | Train Loss 0.57101 | Warm-up
+Epoch: 3 | Train Loss 0.55880 | Warm-up
+Epoch: 4 | Train Loss 0.55166 | Warm-up
+Epoch: 5 | Train Loss 0.54805 | Warm-up
+Epoch: 6 | Train Loss 0.54434 | Warm-up
+Epoch: 7 | Train Loss 0.54235 | Warm-up
+Epoch: 8 | Train Loss 0.54076 | Warm-up
+Epoch: 9 | Train Loss 0.54160 | Warm-up
+Epoch: 10 | Train Loss 0.54017 | Warm-up
+Epoch: 11 | Train Loss 0.53940 | Warm-up
+Epoch: 12 | Train Loss 0.53990 | Warm-up
+Epoch: 13 | Train Loss 0.53968 | Warm-up
+Epoch: 14 | Train Loss 0.53816 | Warm-up
+Epoch: 15 | Train Loss 0.53777 | Warm-up
+Epoch: 16 | Train Loss 0.53901 | Warm-up
+Epoch: 17 | Train Loss 0.53721 | Warm-up
+Epoch: 18 | Train Loss 0.53713 | Warm-up
+Epoch: 19 | Train Loss 0.53765 | Warm-up
+Epoch: 20 | Train Loss 0.53692 | Warm-up
+Epoch: 21 | Train Loss 0.53743 | Vali Loss 0.54838 | Test MSE 0.39372 MAE 0.42769
+Validation loss decreased (inf --> 0.548382).  Saving model ...
+Epoch: 22 | Train Loss 0.53634 | Vali Loss 0.55016 | Test MSE 0.39333 MAE 0.42701
+Epoch: 23 | Train Loss 0.53614 | Vali Loss 0.54944 | Test MSE 0.39322 MAE 0.42737
+Epoch: 24 | Train Loss 0.53619 | Vali Loss 0.54838 | Test MSE 0.39373 MAE 0.42764
+Validation loss decreased (0.548382 --> 0.548381).  Saving model ...
+Epoch: 25 | Train Loss 0.53591 | Vali Loss 0.54922 | Test MSE 0.39320 MAE 0.42730
+Epoch: 26 | Train Loss 0.53588 | Vali Loss 0.54957 | Test MSE 0.39325 MAE 0.42719
+Epoch: 27 | Train Loss 0.53541 | Vali Loss 0.54933 | Test MSE 0.39352 MAE 0.42732
+Epoch: 28 | Train Loss 0.53535 | Vali Loss 0.54998 | Test MSE 0.39346 MAE 0.42709
+Epoch: 29 | Train Loss 0.53539 | Vali Loss 0.54986 | Test MSE 0.39330 MAE 0.42710
+Epoch: 30 | Train Loss 0.53573 | Vali Loss 0.54973 | Test MSE 0.39354 MAE 0.42700
+Traceback (most recent call last):
+  File "/home/ycw1031/Downloads/sota_models/Chameleon/run.py", line 157, in <module>
+    exp.train(setting)
+  File "/home/ycw1031/Downloads/sota_models/Chameleon/experiments/exp_long_term_forecasting.py", line 160, in train
+    test_mse_loss, test_mae_loss = self.vali(test_data, test_loader)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/Downloads/sota_models/Chameleon/experiments/exp_long_term_forecasting.py", line 47, in vali
+    outputs = self.model(batch_x)
+              ^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1736, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1747, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/Downloads/sota_models/Chameleon/models/Chameleon.py", line 144, in forward
+    x, _ = self.encoder(x)
+           ^^^^^^^^^^^^^^^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1736, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1747, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/Downloads/sota_models/Chameleon/models/Chameleon.py", line 91, in forward
+    y0, P = layer0["mamba"](layer0["norm"](x), require_P=require_P)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1736, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1747, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/Downloads/sota_models/Chameleon/layers/mamba.py", line 371, in forward
+    x, P = self.ssm(x, require_P=require_P)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/Downloads/sota_models/Chameleon/layers/mamba.py", line 394, in ssm
+    x = self.selective_scan(x, A, B, C, D)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/Downloads/sota_models/Chameleon/layers/mamba.py", line 452, in selective_scan
+    hs = self.pscan(A.expand_as(BX), BX)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1736, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1747, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/Downloads/sota_models/Chameleon/utils/tools.py", line 187, in forward
+    return PScan._Function.apply(A, X, H_init)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/autograd/function.py", line 575, in apply
+    return super().apply(*args, **kwargs)  # type: ignore[misc]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/Downloads/sota_models/Chameleon/utils/tools.py", line 153, in forward
+    X = PScan._pad_lenpow2(X_in)
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/Downloads/sota_models/Chameleon/utils/tools.py", line 43, in _pad_lenpow2
+    return F.pad(X.transpose(1, -1), pad_tuple, "constant", 0).transpose(1, -1).contiguous()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt

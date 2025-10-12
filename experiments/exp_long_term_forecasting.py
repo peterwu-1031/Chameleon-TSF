@@ -16,6 +16,7 @@ from torch import optim
 import os
 import warnings
 import numpy as np
+from utils.tools import WeightedRegressionLoss
 
 
 warnings.filterwarnings('ignore')
@@ -34,8 +35,10 @@ class Exp_Long_Term_Forecast(Exp_Basic):
         return data_set, data_loader
 
     def vali(self, vali_data, vali_loader):
-        total_mse_loss = []
-        total_mae_loss = []
+        # Accumulate numerators/denominator to avoid bias from unequal last batch
+        mse_num = 0.0
+        mae_num = 0.0
+        denom = 0
         self.model.eval()
         with torch.no_grad():
             for i, (batch_x, batch_y) in enumerate(vali_loader):
@@ -44,36 +47,37 @@ class Exp_Long_Term_Forecast(Exp_Basic):
 
                 # encoder - decoder
                 outputs = self.model(batch_x)
+                # support models returning tuples/lists (e.g., (y, P, aux))
+                if isinstance(outputs, (tuple, list)):
+                    outputs = outputs[0]
                 outputs = outputs[:, -self.args.pred_len:]
                 batch_y = batch_y[:, -self.args.pred_len:].to(self.device)
 
-                pred = outputs.detach().cpu()
-                true = batch_y.detach().cpu()
-
-                mse_loss = torch.mean((pred - true)**2)
-                mae_loss = torch.mean(torch.abs(pred - true))
-                total_mse_loss.append(mse_loss)
-                total_mae_loss.append(mae_loss)
-        total_mse_loss = np.average(total_mse_loss)
-        total_mae_loss = np.average(total_mae_loss)
+                err = outputs - batch_y
+                # Sum over all elements in this batch
+                mse_num += (err.pow(2).sum()).item()
+                mae_num += (err.abs().sum()).item()
+                denom   += err.numel()
+        # Global mean over all elements
+        total_mse_loss = mse_num / max(denom, 1)
+        total_mae_loss = mae_num / max(denom, 1)
         self.model.train()
         return total_mse_loss, total_mae_loss
 
     def train(self, setting):
-        train_data, train_loader = self._get_data(flag='train')
-        vali_data, vali_loader = self._get_data(flag='val')
-        test_data, test_loader = self._get_data(flag='test')
+        # Use loaders prepared by the base class
+        train_loader = getattr(self, '_train_loader')
+        vali_loader  = getattr(self, '_val_loader')
+        test_loader  = getattr(self, '_test_loader')
+
+        warmup_epochs = self.args.warmup_epochs
 
         path = os.path.join(self.args.ckpt_path, setting)
         if not os.path.exists(path):
             os.makedirs(path)
 
         early_stopping = EarlyStopping(patience=self.args.patience, verbose=True)
-
-        if self.args.loss_fn == 'MSE':
-            criterion = nn.MSELoss()
-        elif self.args.loss_fn == 'MAE':
-            criterion = nn.L1Loss()
+        criterion = getattr(self, 'loss_fn', nn.L1Loss())
 
         # split params to avoid decaying biases/norm
         decay, no_decay = [], []
@@ -91,55 +95,68 @@ class Exp_Long_Term_Forecast(Exp_Basic):
             {"params": no_decay, "weight_decay": 0.0},
         ]
 
-        if self.args.opt == 'RAdamW':
-            opt = RAdamW(
-                param_groups,
-                    lr=self.args.lr
-                )
-        elif self.args.opt == 'AdamW':
-            opt = optim.AdamW(
-                param_groups,
-                lr=self.args.lr
-            )
-        elif self.args.opt == 'Adam':
-            opt = optim.Adam(
-                param_groups,
-                lr=self.args.lr
-            )
-        else:
-            raise ValueError(f"Optimizer {self.args.opt} not supported")
+        # Prefer optimizer from base; fallback to Adam if not set
+        opt = getattr(self, 'optimizer', None)
+        if opt is None:
+            opt = optim.Adam(param_groups, lr=self.args.lr)
+            self.optimizer = opt
+        sch = optim.lr_scheduler.StepLR(self.optimizer, self.args.step_size, self.args.gamma)
 
-        sch = optim.lr_scheduler.StepLR(opt, self.args.step_size, self.args.gamma)
-
+        num_channels = next(iter(train_loader))[0].shape[-1]
+        channel_dropout = self.args.channel_dropout > 0.0
+        left_ch = int(num_channels * (1 - self.args.channel_dropout))
+        
         for epoch in range(1, self.args.epochs+1):
-            train_loss = []
+            # Track unbiased train loss: sum over elements / count
+            train_num = 0.0
+            train_den = 0
 
             self.model.train()
-            opt.zero_grad()
+            self.optimizer.zero_grad()
             for i, (batch_x, batch_y) in enumerate(train_loader):
+
+                if channel_dropout:
+                    idx = torch.randperm(num_channels)[:left_ch]
+                    batch_x = batch_x[:, :, idx]
+                    batch_y = batch_y[:, :, idx]
+                
                 batch_x = batch_x.float().to(self.device)
                 batch_y = batch_y.float().to(self.device)
 
                 outputs = self.model(batch_x)
+                if isinstance(outputs, (tuple, list)):
+                    # support models returning tuples/lists; use first element as prediction
+                    y = outputs[0]
+                else:
+                    y = outputs
 
-                outputs = outputs[:, -self.args.pred_len:]
+                y = y[:, -self.args.pred_len:]
                 batch_y = batch_y[:, -self.args.pred_len:].to(self.device)
-                loss = criterion(outputs, batch_y)
-                train_loss.append(loss.item())
+                loss = criterion(y, batch_y)  # mean over all elements in batch
+                # Accumulate unbiased training loss
+                train_num += loss.item() * y.numel()
+                train_den += y.numel()
 
                 loss /= self.args.grad_accum
                 loss.backward()
                 if (i + 1) % self.args.grad_accum == 0:
-                    opt.step()
-                    opt.zero_grad()
+                    # gradient clipping
+                    torch.nn.utils.clip_grad_norm_(self.model.parameters(), max_norm=2.0)
+                    self.optimizer.step()
+                    self.optimizer.zero_grad()
 
             sch.step()
-            if opt.param_groups[0]['lr'] < self.args.min_lr:
-                opt.param_groups[0]['lr'] = self.args.min_lr
+            if self.optimizer.param_groups[0]['lr'] < self.args.min_lr:
+                self.optimizer.param_groups[0]['lr'] = self.args.min_lr
 
-            train_loss = np.average(train_loss)
-            vali_mse_loss, vali_mae_loss = self.vali(vali_data, vali_loader)
-            test_mse_loss, test_mae_loss = self.vali(test_data, test_loader)
+            train_loss = (train_num / max(train_den, 1)) if train_den > 0 else 0.0
+
+            if epoch <= warmup_epochs:
+                print("Epoch: {0} | Train Loss {1:.5f} | Warm-up".format(epoch, train_loss))
+                continue
+
+            vali_mse_loss, vali_mae_loss = self.vali(None, vali_loader)
+            test_mse_loss, test_mae_loss = self.vali(None, test_loader)
             if self.args.loss_fn == 'MSE':
                 vali_loss = vali_mse_loss
             elif self.args.loss_fn == 'MAE':
@@ -152,6 +169,8 @@ class Exp_Long_Term_Forecast(Exp_Basic):
                 break
 
         best_model_path = path + '/' + 'checkpoint.pth'
+        if not os.path.exists(best_model_path):
+            torch.save(self.model.state_dict(), best_model_path)
         self.model.load_state_dict(torch.load(best_model_path))
 
         return self.model
@@ -172,7 +191,8 @@ class Exp_Long_Term_Forecast(Exp_Basic):
                 batch_y = batch_y.float().to(self.device)
 
                 outputs = self.model(batch_x)
-
+                if isinstance(outputs, (tuple, list)):
+                    outputs = outputs[0]
                 outputs = outputs[:, -self.args.pred_len:]
                 batch_y = batch_y[:, -self.args.pred_len:].to(self.device)
                 outputs = outputs.detach().cpu().numpy()
@@ -184,8 +204,8 @@ class Exp_Long_Term_Forecast(Exp_Basic):
                 preds.append(pred)
                 trues.append(true)
 
-        preds = np.array(preds)
-        trues = np.array(trues)
+        preds = np.concatenate(preds, axis=0)
+        trues = np.concatenate(trues, axis=0)
         print('test shape:', preds.shape, trues.shape)
         preds = preds.reshape(-1, preds.shape[-2], preds.shape[-1])
         trues = trues.reshape(-1, trues.shape[-2], trues.shape[-1])

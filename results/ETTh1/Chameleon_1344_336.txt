@@ -1,0 +1,74 @@
+
+Args in experiment:
+Namespace(model_id='ETTh1_1344_336_0', model='Chameleon', dataset='etth1', data_path='../../dataset/ETT-small/ETTh1.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=1344, label_len=1344, pred_len=336, n_layers=1, dropout=0.5, mixer=False, norm_len=24, layernorm=False, de_mean=False, revin=True, decompose='ma', decomp_kernel_size=95, patch_len=336, patch_stride=336, a0=0.85, d_model=336, expand=1.0, d_state=2, d_kernel=64, epochs=200, warmup_epochs=30, patience=100, weight_decay=0.0004, step_size=1, gamma=0.8, batch_size=64, grad_accum=1, lr=0.0002, min_lr=4e-05, opt='Adam', loss_fn='MAE', save_test_results=False, seed=None, period=168)
+train 6961
+number of parameters: 1132996
+>>>>>>>start training : ETTh1_1344_336_0_Chameleon_sl1344_prl336>>>>>>>>>>>>>>>>>>>>>>>>>>
+train 6961
+val 2545
+test 2545
+Epoch: 1 | Train Loss 0.54629 | Warm-up
+Epoch: 2 | Train Loss 0.49554 | Warm-up
+Epoch: 3 | Train Loss 0.47991 | Warm-up
+Epoch: 4 | Train Loss 0.47110 | Warm-up
+Epoch: 5 | Train Loss 0.46563 | Warm-up
+Epoch: 6 | Train Loss 0.46203 | Warm-up
+Epoch: 7 | Train Loss 0.46005 | Warm-up
+Epoch: 8 | Train Loss 0.45774 | Warm-up
+Epoch: 9 | Train Loss 0.45623 | Warm-up
+Epoch: 10 | Train Loss 0.45516 | Warm-up
+Epoch: 11 | Train Loss 0.45405 | Warm-up
+Epoch: 12 | Train Loss 0.45287 | Warm-up
+Epoch: 13 | Train Loss 0.45219 | Warm-up
+Epoch: 14 | Train Loss 0.45102 | Warm-up
+Epoch: 15 | Train Loss 0.45015 | Warm-up
+Epoch: 16 | Train Loss 0.44934 | Warm-up
+Epoch: 17 | Train Loss 0.44853 | Warm-up
+Epoch: 18 | Train Loss 0.44770 | Warm-up
+Epoch: 19 | Train Loss 0.44769 | Warm-up
+Epoch: 20 | Train Loss 0.44683 | Warm-up
+Epoch: 21 | Train Loss 0.44609 | Warm-up
+Epoch: 22 | Train Loss 0.44587 | Warm-up
+Epoch: 23 | Train Loss 0.44512 | Warm-up
+Epoch: 24 | Train Loss 0.44498 | Warm-up
+Epoch: 25 | Train Loss 0.44461 | Warm-up
+Epoch: 26 | Train Loss 0.44387 | Warm-up
+Epoch: 27 | Train Loss 0.44346 | Warm-up
+Epoch: 28 | Train Loss 0.44356 | Warm-up
+Epoch: 29 | Train Loss 0.44331 | Warm-up
+Epoch: 30 | Train Loss 0.44260 | Warm-up
+Epoch: 31 | Train Loss 0.44240 | Vali Loss 0.76180 | Test MSE 0.41690 MAE 0.42837
+Validation loss decreased (inf --> 0.761796).  Saving model ...
+Epoch: 32 | Train Loss 0.44234 | Vali Loss 0.76118 | Test MSE 0.41533 MAE 0.42756
+Validation loss decreased (0.761796 --> 0.761183).  Saving model ...
+Epoch: 33 | Train Loss 0.44184 | Vali Loss 0.76130 | Test MSE 0.41652 MAE 0.42845
+Epoch: 34 | Train Loss 0.44170 | Vali Loss 0.76138 | Test MSE 0.41561 MAE 0.42808
+Epoch: 35 | Train Loss 0.44163 | Vali Loss 0.75993 | Test MSE 0.41439 MAE 0.42680
+Validation loss decreased (0.761183 --> 0.759929).  Saving model ...
+Epoch: 36 | Train Loss 0.44138 | Vali Loss 0.76109 | Test MSE 0.41650 MAE 0.42864
+Epoch: 37 | Train Loss 0.44113 | Vali Loss 0.76245 | Test MSE 0.41786 MAE 0.42943
+Epoch: 38 | Train Loss 0.44097 | Vali Loss 0.76116 | Test MSE 0.41533 MAE 0.42777
+Epoch: 39 | Train Loss 0.44054 | Vali Loss 0.76127 | Test MSE 0.41369 MAE 0.42675
+Epoch: 40 | Train Loss 0.44059 | Vali Loss 0.76147 | Test MSE 0.41572 MAE 0.42827
+Epoch: 41 | Train Loss 0.44033 | Vali Loss 0.76134 | Test MSE 0.41694 MAE 0.42903
+Epoch: 42 | Train Loss 0.44017 | Vali Loss 0.76287 | Test MSE 0.41730 MAE 0.42915
+Epoch: 43 | Train Loss 0.44014 | Vali Loss 0.76129 | Test MSE 0.41585 MAE 0.42853
+Traceback (most recent call last):
+  File "/home/ycw1031/Downloads/sota_models/Chameleon/run.py", line 159, in <module>
+    exp.train(setting)
+  File "/home/ycw1031/Downloads/sota_models/Chameleon/experiments/exp_long_term_forecasting.py", line 160, in train
+    test_mse_loss, test_mae_loss = self.vali(test_data, test_loader)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/Downloads/sota_models/Chameleon/experiments/exp_long_term_forecasting.py", line 47, in vali
+    outputs = self.model(batch_x)
+              ^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1736, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1747, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/Downloads/sota_models/Chameleon/models/Chameleon.py", line 136, in forward
+    std = var.clamp_min(1e-6).sqrt()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt
