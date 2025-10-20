@@ -1,0 +1,11 @@
+
+Args in experiment:
+Namespace(model_id='ETTh2_336_336_0', model='Chameleon', dataset='etth2', data_path='../../dataset/ETT-small/ETTh2.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=336, label_len=336, pred_len=336, n_layers=3, dropout=0.45, mixer=True, norm_len=168, layernorm=False, de_mean=False, revin=True, decompose='ma', decomp_kernel_size=95, patch_len=48, patch_stride=48, mamba_ffn=False, d_model=48, expand=1.0, d_state=10, d_kernel=64, epochs=200, warmup_epochs=0, patience=200, weight_decay=0.0004, step_size=1, gamma=0.85, batch_size=128, grad_accum=1, lr=0.0003, min_lr=2e-05, opt='Adam', loss_fn='MSE', channel_dropout=0.0, save_test_results=False, compile=True, seed=0, deterministic=False, period=168)
+Data size:
+train 7969
+val 2545
+test 2545
+[compile] mixer=True: trying options-only (cudagraphs=OFF)...
+[compile] success: options-only(cudagraphs=OFF)
+number of parameters: 155661
+Compiled with torch.compile mode="options-only(cudagraphs=OFF)", cudagraphs=OFF (mixer=True)

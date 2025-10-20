@@ -1,4 +1,5 @@
 import argparse
+import os
 import torch
 import random
 import numpy as np
@@ -79,32 +80,47 @@ if __name__ == '__main__':
     parser.add_argument('--grad_accum', type=int, default=1, help='Gradient accumulation steps (batches)')
     parser.add_argument('--lr', type=float, default=1e-3, help='Initial learning rate')
     parser.add_argument('--min_lr', type=float, default=5e-5, help='Minimum LR (for schedulers with floors)')
-    parser.add_argument('--opt', type=str, default='Adam', help='Optimizer: [RAdamW, AdamW, Adam]')
+    parser.add_argument('--opt', type=str, default='Adam', help='Optimizer: [AdamW, Adam]')
     parser.add_argument('--loss_fn', type=str, default='MSE', help='Loss: [MSE, MAE]')
     parser.add_argument('--channel_dropout', type=float, default=0.0, help='Channel dropout rate')
     parser.add_argument('--save_test_results', action='store_true', help='Save test results to ./')
     parser.add_argument('--compile', action='store_true', default=False, help='Use torch.compile')
     parser.add_argument('--seed', type=int, default=None, help='Random seed (Python/NumPy/PyTorch)')
+    parser.add_argument('--deterministic', action='store_true', default=False, help='Enable fully deterministic (slower) kernels')
 
     args = parser.parse_args()
 
     # -----------------------
     # Reproducibility
     # -----------------------
-    if args.seed is not None:
-        random.seed(args.seed)
-        torch.manual_seed(args.seed)
-        np.random.seed(args.seed)
-
-    # Enable cuDNN autotuner for potential speedups with fixed input sizes
     torch.backends.cudnn.benchmark = True
+    if args.seed is not None:
+        os.environ["PYTHONHASHSEED"] = str(args.seed)
+        random.seed(args.seed)
+        np.random.seed(args.seed)
+        torch.manual_seed(args.seed)
+        if torch.cuda.is_available():
+            torch.cuda.manual_seed_all(args.seed)
+        if args.deterministic:
+            # Enable full determinism (may slow down training)
+            if torch.cuda.is_available():
+                os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":16:8")
+            try:
+                torch.use_deterministic_algorithms(True)
+            except Exception:
+                pass
+            torch.backends.cudnn.deterministic = True
+            torch.backends.cudnn.benchmark = False
+            try:
+                torch.backends.cuda.matmul.allow_tf32 = False
+                torch.backends.cudnn.allow_tf32 = False
+            except Exception:
+                pass
 
     # -----------------------
     # Validate & normalize options
     # -----------------------
     assert args.warmup_epochs < args.epochs, "Warm-up epochs must be less than total epochs"
-    if args.loss_fn not in ('MSE', 'MAE'):
-        raise ValueError("Loss function not recognized. Choose from ['MSE', 'MAE'].")
 
     args.label_len = args.seq_len
 
@@ -154,7 +170,7 @@ if __name__ == '__main__':
     print('Args in experiment:')
     print(args)
 
-    setting = f'{args.model_id}_{args.model}_sl{args.seq_len}_prl{args.pred_len}'
+    setting = f'{args.model_id}_{args.model}_sl{args.seq_len}_pl{args.pred_len}'
 
     exp = Exp(args)
     print(f'>>>>>>>start training : {setting}>>>>>>>>>>>>>>>>>>>>>>>>>>')

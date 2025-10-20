@@ -6,9 +6,22 @@ from contextlib import contextmanager, redirect_stdout, redirect_stderr
 
 import torch
 import torch.nn as nn
+import torch._dynamo as _dynamo
 
 from models import SFNN, Chameleon
-from utils.tools import RAdamW
+from utils.tools import WeightedRegressionLoss
+
+# Optional exception types for more precise fallback handling
+try:
+    from torch._dynamo.exc import BackendCompilerFailed as _BackendCompilerFailed
+except Exception:  # pragma: no cover
+    class _BackendCompilerFailed(Exception):  # type: ignore
+        pass
+try:
+    from triton.runtime.errors import OutOfResources as _OutOfResources
+except Exception:  # pragma: no cover
+    class _OutOfResources(Exception):  # type: ignore
+        pass
 
 
 # ============================== logging noise control ==============================
@@ -186,6 +199,18 @@ class Exp_Basic(object):
         val_data,   val_loader   = self._get_data(flag='val')
         test_data,  test_loader  = self._get_data(flag='test')
 
+        # Consolidated data sizes printout
+        try:
+            tr_n = len(train_data) if train_data is not None else 0
+            va_n = len(val_data) if val_data is not None else 0
+            te_n = len(test_data) if test_data is not None else 0
+            print("Data size:")
+            print(f"train {tr_n}")
+            print(f"val {va_n}")
+            print(f"test {te_n}")
+        except Exception:
+            pass
+
         # Record series count if available
         if hasattr(train_data, "data_x"):
             self.args.n_series = train_data.data_x.shape[1]
@@ -207,6 +232,11 @@ class Exp_Basic(object):
         # ---------------------- torch.compile (optional) ----------------------
         try:
             if compile_on and hasattr(torch, "compile"):
+                # Ensure backend failures do not interrupt training
+                try:
+                    _dynamo.config.suppress_errors = True
+                except Exception:
+                    pass
                 try:
                     from torch._inductor import config as inductor_config
                     inductor_config.triton.cudagraphs = not mixer_on
@@ -221,6 +251,7 @@ class Exp_Basic(object):
                     os.environ["TORCHINDUCTOR_CUDAGRAPHS"] = "0"
 
                 if mixer_on:
+                    print("[compile] mixer=True: trying options-only (cudagraphs=OFF)...")
                     try:
                         self.model = torch.compile(
                             self.model,
@@ -228,21 +259,39 @@ class Exp_Basic(object):
                             options={"triton.cudagraphs": False, "triton.cudagraph_trees": False},
                         )
                         self._compiled_mode = "options-only(cudagraphs=OFF)"
+                        print("[compile] success: options-only(cudagraphs=OFF)")
                     except Exception as e:
-                        if _is_capture_error(e):
-                            self._compile_error = f"capture error after options-only compile: {repr(e)}"
-                        else:
-                            self._compile_error = repr(e)
+                        print("[compile] options-only failed; trying reduce-overhead (cudagraphs=OFF)...")
+                        try:
+                            self.model = torch.compile(
+                                self.model,
+                                backend="inductor",
+                                mode="reduce-overhead",
+                                options={"triton.cudagraphs": False, "triton.cudagraph_trees": False},
+                            )
+                            self._compiled_mode = "reduce-overhead(cudagraphs=OFF)"
+                            print("[compile] success: reduce-overhead(cudagraphs=OFF)")
+                        except Exception as e2:
+                            if _is_capture_error(e2):
+                                self._compile_error = f"capture error during reduce-overhead: {repr(e2)}"
+                            else:
+                                self._compile_error = repr(e2)
+                            print("[compile] all attempts failed for mixer=True → proceeding in eager mode")
                 else:
+                    print("[compile] mixer=False: trying max-autotune...")
                     try:
                         self.model = torch.compile(self.model, backend="inductor", mode="max-autotune")
                         self._compiled_mode = "max-autotune"
+                        print("[compile] success: max-autotune")
                     except RuntimeError:
+                        print("[compile] max-autotune failed; trying reduce-overhead...")
                         try:
                             self.model = torch.compile(self.model, backend="inductor", mode="reduce-overhead")
                             self._compiled_mode = "reduce-overhead"
+                            print("[compile] success: reduce-overhead")
                         except Exception as e2:
                             self._compile_error = repr(e2)
+                            print("[compile] all attempts failed → proceeding in eager mode")
         except Exception as e:
             self._compile_error = repr(e)
 
@@ -262,10 +311,7 @@ class Exp_Basic(object):
             print(f'Compiled with torch.compile mode="{self._compiled_mode or "unknown"}", cudagraphs={cg} (mixer={mixer_on})')
         else:
             if compile_on:
-                msg = "Running in eager mode (no torch.compile wrapper)."
-                if self._compile_error:
-                    msg += f" Reason: {self._compile_error}"
-                print(msg)
+                print("Running in eager mode (no torch.compile wrapper).")
             else:
                 print("Compile disabled by args.compile=False → running eager mode.")
 
@@ -308,76 +354,101 @@ class Exp_Basic(object):
     def _stateless_warmup_with_last_batches(self):
         """
         Compile eval/train paths using synthetic tensors and the last batch from
-        test, val, and train (in that order). No optimizer.step is performed and
-        any grads created during dummy backward are cleared, so weights remain unchanged.
-        All normalization running stats and other buffers are restored after warmups.
+        test, val, and train (in that order). If the compile backend fails
+        (e.g., Triton OutOfResources), automatically fall back to eager mode,
+        print a clear message, rebuild optimizer, and retry warmup once.
         """
-        # ---- 1) Synthetic eval forward at a safe shape (covers general path) ----
-        xb = self._infer_io_specs()
-        self.model.eval()
-        with torch.no_grad(), silence_autotune_stdio():
-            _ = self.model(xb)
-
-        # ---- 2) Synthetic train graph with dummy backward (no optimizer step) ----
-        if self.optimizer is not None:
-            # Keep BN layers from updating running stats; snapshot & restore all buffers.
-            with freeze_norm_and_restore_buffers(self.model):
-                self.model.train()
-                with silence_autotune_stdio():
-                    yhat = self.model(xb)
-                    if torch.is_tensor(yhat) and yhat.dtype.is_floating_point:
-                        (yhat.sum() * 0.0).backward()
-                        self.model.zero_grad(set_to_none=True)
-
-        # ---- 3) Use the actual last batches (eval-only for test/val; train gets both) ----
-        # Order: test -> val -> train
-        for split, loader in (("test", self._test_loader), ("val", self._val_loader), ("train", self._train_loader)):
-            if loader is None:
-                continue
-            last = _fetch_last_batch(loader)
-            if last is None:
-                continue
-
-            xb_ld, yb_ld = _unpack_last_batch(last)
-            xb_ld = _to_device_dtype(xb_ld, self.device, dtype=torch.float32)
-
-            # Eval path for all splits (safe: no grads, no stat updates)
+        def _do_warmup_body():
+            # ---- 1) Synthetic eval forward at a safe shape (covers general path) ----
+            xb = self._infer_io_specs()
             self.model.eval()
             with torch.no_grad(), silence_autotune_stdio():
-                _ = self.model(xb_ld)
+                _ = self.model(xb)
 
-            # For train split, also compile a train path, but keep it stateless
-            if split == "train" and (self.optimizer is not None):
+            # ---- 2) Synthetic train graph with dummy backward (no optimizer step) ----
+            if self.optimizer is not None:
+                # Keep BN layers from updating running stats; snapshot & restore all buffers.
                 with freeze_norm_and_restore_buffers(self.model):
                     self.model.train()
                     with silence_autotune_stdio():
-                        yhat = self.model(xb_ld)
-                        loss = None
-                        if yb_ld is not None:
-                            yb_ld = _to_device_dtype(yb_ld, self.device, dtype=torch.float32)
-                            try:
-                                yb_aligned = _align_target_to_pred(yb_ld, int(self.args.pred_len))
-                                loss = self.loss_fn(yhat, yb_aligned)
-                            except Exception:
-                                if torch.is_tensor(yhat) and yhat.dtype.is_floating_point:
-                                    loss = yhat.sum() * 0.0
-                        else:
-                            if torch.is_tensor(yhat) and yhat.dtype.is_floating_point:
-                                loss = yhat.sum() * 0.0
-
-                        if loss is not None:
-                            loss.backward()
-                            # Keep it stateless: do not step; clear grads back to None
+                        yhat = self.model(xb)
+                        if torch.is_tensor(yhat) and yhat.dtype.is_floating_point:
+                            (yhat.sum() * 0.0).backward()
                             self.model.zero_grad(set_to_none=True)
 
-        # ---- 4) Optional: also cover a tiny eval batch (B=1) for cudagraph shape stability ----
+            # ---- 3) Use the actual last batches (eval-only for test/val; train gets both) ----
+            # Order: test -> val -> train
+            for split, loader in (("test", self._test_loader), ("val", self._val_loader), ("train", self._train_loader)):
+                if loader is None:
+                    continue
+                last = _fetch_last_batch(loader)
+                if last is None:
+                    continue
+
+                xb_ld, yb_ld = _unpack_last_batch(last)
+                xb_ld = _to_device_dtype(xb_ld, self.device, dtype=torch.float32)
+
+                # Eval path for all splits (safe: no grads, no stat updates)
+                self.model.eval()
+                with torch.no_grad(), silence_autotune_stdio():
+                    _ = self.model(xb_ld)
+
+                # For train split, also compile a train path, but keep it stateless
+                if split == "train" and (self.optimizer is not None):
+                    with freeze_norm_and_restore_buffers(self.model):
+                        self.model.train()
+                        with silence_autotune_stdio():
+                            yhat = self.model(xb_ld)
+                            loss = None
+                            if yb_ld is not None:
+                                yb_ld = _to_device_dtype(yb_ld, self.device, dtype=torch.float32)
+                                try:
+                                    yb_aligned = _align_target_to_pred(yb_ld, int(self.args.pred_len))
+                                    loss = self.loss_fn(yhat, yb_aligned)
+                                except Exception:
+                                    if torch.is_tensor(yhat) and yhat.dtype.is_floating_point:
+                                        loss = yhat.sum() * 0.0
+                            else:
+                                if torch.is_tensor(yhat) and yhat.dtype.is_floating_point:
+                                    loss = yhat.sum() * 0.0
+
+                            if loss is not None:
+                                loss.backward()
+                                # Keep it stateless: do not step; clear grads back to None
+                                self.model.zero_grad(set_to_none=True)
+
+            # ---- 4) Optional: also cover a tiny eval batch (B=1) for cudagraph shape stability ----
+            try:
+                xb_small = torch.zeros((1, xb.shape[1], xb.shape[2]), device=self.device, dtype=torch.float32)
+                self.model.eval()
+                with torch.no_grad(), silence_autotune_stdio():
+                    _ = self.model(xb_small)
+            except Exception:
+                pass
+
+        # Attempt warmup; print decisions and try reduce-overhead, then eager on failure
         try:
-            xb_small = torch.zeros((1, xb.shape[1], xb.shape[2]), device=self.device, dtype=torch.float32)
-            self.model.eval()
-            with torch.no_grad(), silence_autotune_stdio():
-                _ = self.model(xb_small)
-        except Exception:
-            pass
+            _do_warmup_body()
+        except (_BackendCompilerFailed, _OutOfResources) as e:
+            print("[warmup] compiled path failed; retrying with mode=reduce-overhead...")
+            # Try to re-wrap model in reduce-overhead and retry
+            try:
+                self.model = torch.compile(self.model, backend="inductor", mode="reduce-overhead")
+                print("[warmup] success: reduce-overhead; continuing warmup")
+                _do_warmup_body()
+                return
+            except Exception as e2:
+                print("[warmup] reduce-overhead failed; falling back to eager mode")
+                # Prevent torch.compile from re-wrapping; rebuild a fresh eager model
+                try:
+                    _dynamo.config.suppress_errors = True
+                except Exception:
+                    pass
+                ModelClass = self.model_dict[self.args.model]
+                self.model = ModelClass(self.args).to(self.device, dtype=torch.float32)
+                self.optimizer, self.loss_fn = self._build_optimizer_and_loss()
+                print("[warmup] now running in eager mode")
+                _do_warmup_body()
 
     # -------------------------- status reporting --------------------------
     def _report_compile_status(self, compiled_wrapper: bool):
@@ -431,15 +502,20 @@ class Exp_Basic(object):
         # Map requested optimizer; default to Adam if unknown.
         if opt_name == "adamw":
             opt = torch.optim.AdamW(self.model.parameters(), lr=lr, weight_decay=wd)
-        elif opt_name == "radamw":
-            opt = RAdamW(self.model.parameters(), lr=lr, weight_decay=wd)
         elif opt_name == "adam":
             opt = torch.optim.Adam(self.model.parameters(), lr=lr, weight_decay=wd)
         else:
+            print(f"Unknown optimizer: {opt_name}, using Adam")
             opt = torch.optim.Adam(self.model.parameters(), lr=lr, weight_decay=wd)
 
         loss_name = str(self.args.loss_fn).upper()
-        loss_fn = nn.MSELoss() if loss_name == "MSE" else nn.L1Loss()
+        if loss_name == "MAE":
+            loss_fn = nn.L1Loss()
+        elif loss_name == "MSE":
+            loss_fn = nn.MSELoss()
+        else:
+            print(f"Unknown loss function: {loss_name}, using MAE Loss")
+            loss_fn = nn.L1Loss()
         return opt, loss_fn
 
     def _acquire_device(self):

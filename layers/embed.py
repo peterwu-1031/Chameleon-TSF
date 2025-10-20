@@ -63,15 +63,15 @@ class PatchEmbedding(nn.Module):
 
     def forward(self, x):
         if self.use_decompose:
-            trend, resid = self.decompose(x)
-            trend = self.padding_patch_layer(trend)
+            resid, trend = self.decompose(x)
             resid = self.padding_patch_layer(resid)
-            trend = trend.unfold(dimension=-1, size=self.patch_len, step=self.stride)
+            trend = self.padding_patch_layer(trend)
             resid = resid.unfold(dimension=-1, size=self.patch_len, step=self.stride)
-            trend = self.trend_value_embedding(trend)
+            trend = trend.unfold(dimension=-1, size=self.patch_len, step=self.stride)
             resid = self.resid_value_embedding(resid)
+            trend = self.trend_value_embedding(trend)
             x = trend + resid
-            x += self.position_embedding(x)
+            x = x + self.position_embedding(x)
         else:
             x = self.padding_patch_layer(x)
             x = x.unfold(dimension=-1, size=self.patch_len, step=self.stride)

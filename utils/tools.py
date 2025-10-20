@@ -6,18 +6,16 @@ Classes:
 - Scan_matewmul: elementwise A with cross-series K over V.
 - Scan_matmul: per-series SxS mixer, no cross-series K.
 - Scan_matmatmul: per-series SxS mixer with cross-series K.
-- RAdamW: Rectified Adam with decoupled weight decay (AdamW-style)
 - EarlyStopping: validation-loss monitor that saves the best checkpoint
 - Decompose: decompose a series into (residual, trend) via smoothing over time
 - WeightedRegressionLoss: Weighted MAE or MSE for (pred, target) of shape [B, H, V]
+- EMA: Exponential Moving Average for model weights
 """
 
 import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from torch.optim.optimizer import Optimizer
-from math import sqrt
 from typing import Optional, Tuple
 
 class Scan_ewmul(nn.Module):
@@ -247,88 +245,6 @@ class Scan_matmatmul(nn.Module):
         return H
 
 
-# ------------------------
-# Moved utility components
-# ------------------------
-
-class RAdamW(Optimizer):
-    """Implements RAdamW: Rectified Adam with decoupled weight decay.
-    
-    - RAdam: stabilizes variance in the early phase (no need for warmup).
-    - AdamW: decouples weight decay from the gradient update.
-    """
-
-    def __init__(self, params, lr=1e-3, betas=(0.9, 0.999), eps=1e-8, weight_decay=0.01):
-        if lr <= 0.0:
-            raise ValueError(f"Invalid learning rate: {lr}")
-        if eps <= 0.0:
-            raise ValueError(f"Invalid epsilon value: {eps}")
-        if not 0.0 <= betas[0] < 1.0:
-            raise ValueError(f"Invalid beta parameter: {betas[0]}")
-        if not 0.0 <= betas[1] < 1.0:
-            raise ValueError(f"Invalid beta parameter: {betas[1]}")
-        if weight_decay < 0.0:
-            raise ValueError(f"Invalid weight_decay value: {weight_decay}")
-
-        defaults = dict(lr=lr, betas=betas, eps=eps, weight_decay=weight_decay)
-        super(RAdamW, self).__init__(params, defaults)
-
-    def step(self, closure=None):
-        loss = None
-        if closure is not None:
-            with torch.enable_grad():
-                loss = closure()
-
-        for group in self.param_groups:
-            for p in group['params']:
-                if p.grad is None:
-                    continue
-                grad = p.grad.data
-                if grad.is_sparse:
-                    raise RuntimeError("RAdamW does not support sparse gradients")
-
-                state = self.state[p]
-
-                # State initialization
-                if len(state) == 0:
-                    state['step'] = 0
-                    state['exp_avg'] = torch.zeros_like(p.data)
-                    state['exp_avg_sq'] = torch.zeros_like(p.data)
-
-                exp_avg, exp_avg_sq = state['exp_avg'], state['exp_avg_sq']
-                beta1, beta2 = group['betas']
-
-                state['step'] += 1
-                step = state['step']
-
-                # Decoupled weight decay (AdamW style)
-                if group['weight_decay'] != 0:
-                    p.data.add_(p.data, alpha=-group['weight_decay'] * group['lr'])
-
-                # Update biased first moment estimate
-                exp_avg.mul_(beta1).add_(grad, alpha=1 - beta1)
-                # Update biased second moment estimate
-                exp_avg_sq.mul_(beta2).addcmul_(grad, grad, value=1 - beta2)
-
-                # Bias corrections
-                beta2_t = beta2 ** step
-                N_sma_max = 2 / (1 - beta2) - 1
-                N_sma = N_sma_max - 2 * step * beta2_t / (1 - beta2_t)
-
-                if N_sma >= 5:  # use rectified update
-                    step_size = (
-                        group['lr'] * sqrt(
-                            (1 - beta2_t) * (N_sma - 4) / (N_sma_max - 4) *
-                            (N_sma - 2) / N_sma * N_sma_max / (N_sma_max - 2)
-                        ) / (1 - beta1 ** step)
-                    )
-                    denom = exp_avg_sq.sqrt().add_(group['eps'])
-                    p.data.addcdiv_(exp_avg, denom, value=-step_size)
-                else:  # like SGD with momentum
-                    step_size = group['lr'] / (1 - beta1 ** step)
-                    p.data.add_(exp_avg, alpha=-step_size)
-
-        return loss
 
 
 class EarlyStopping:
@@ -456,3 +372,34 @@ class WeightedRegressionLoss(nn.Module):
         den = w.sum(dim=(1, 2)).clamp_min(self.eps)
         per_sample = num / den
         return per_sample.mean()
+
+
+class EMA:
+    def __init__(self, model, decay=0.999):
+        self.decay = decay
+        # keep same keys as model.state_dict; tensors on same device
+        with torch.no_grad():
+            self.shadow = {k: v.detach().clone()
+                           for k, v in model.state_dict().items()
+                           if torch.is_floating_point(v)}
+
+    @torch.no_grad()
+    def update(self, model):
+        for k, v in model.state_dict().items():
+            if k in self.shadow and torch.is_floating_point(v):
+                self.shadow[k].mul_(self.decay).add_(v.detach(), alpha=1 - self.decay)
+
+    @torch.no_grad()
+    def swap_inplace(self, model, backup):
+        """Copy EMA weights into model parameters IN-PLACE (preserves storage)."""
+        for k, v in model.state_dict().items():
+            if k in self.shadow and torch.is_floating_point(v):
+                backup[k].copy_(v)                 # save current
+                v.copy_(self.shadow[k])            # overwrite with EMA
+
+    @torch.no_grad()
+    def restore_inplace(self, model, backup):
+        """Restore original weights IN-PLACE."""
+        for k, v in model.state_dict().items():
+            if k in backup and torch.is_floating_point(v):
+                v.copy_(backup[k])

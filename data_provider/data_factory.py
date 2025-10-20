@@ -45,7 +45,7 @@ def data_provider(args, flag):
         target=args.target,
         freq=freq,
     )
-    print(flag, len(data_set))
+    # Size printing handled centrally after all splits are loaded
     data_loader = DataLoader(
         data_set,
         batch_size=batch_size,

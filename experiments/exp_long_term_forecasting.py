@@ -8,7 +8,7 @@ Sections:
 """
 from data_provider.data_factory import data_provider
 from experiments.exp_basic import Exp_Basic
-from utils.tools import EarlyStopping, RAdamW
+from utils.tools import EarlyStopping, EMA
 from utils.metrics import metric
 import torch
 import torch.nn as nn
@@ -16,7 +16,6 @@ from torch import optim
 import os
 import warnings
 import numpy as np
-from utils.tools import WeightedRegressionLoss
 
 
 warnings.filterwarnings('ignore')
@@ -25,6 +24,8 @@ warnings.filterwarnings('ignore')
 class Exp_Long_Term_Forecast(Exp_Basic):
     def __init__(self, args):
         super(Exp_Long_Term_Forecast, self).__init__(args)
+        self.ema = EMA(self.model, decay=0.995)
+        # self.ema = EMA(self.model, decay=0)
 
     def _build_model(self):
         model = self.model_dict[self.args.model].Model(self.args).float()
@@ -41,11 +42,13 @@ class Exp_Long_Term_Forecast(Exp_Basic):
         denom = 0
         self.model.eval()
         with torch.no_grad():
+            # Swap EMA weights once for the whole validation pass
+            backup = {k: v.detach().clone() for k, v in self.model.state_dict().items() if torch.is_floating_point(v)}
+            self.ema.swap_inplace(self.model, backup)
             for i, (batch_x, batch_y) in enumerate(vali_loader):
                 batch_x = batch_x.float().to(self.device)
                 batch_y = batch_y.float().to(self.device)
 
-                # encoder - decoder
                 outputs = self.model(batch_x)
                 # support models returning tuples/lists (e.g., (y, P, aux))
                 if isinstance(outputs, (tuple, list)):
@@ -58,6 +61,8 @@ class Exp_Long_Term_Forecast(Exp_Basic):
                 mse_num += (err.pow(2).sum()).item()
                 mae_num += (err.abs().sum()).item()
                 denom   += err.numel()
+            # Restore original weights after validation
+            self.ema.restore_inplace(self.model, backup)
         # Global mean over all elements
         total_mse_loss = mse_num / max(denom, 1)
         total_mae_loss = mae_num / max(denom, 1)
@@ -78,7 +83,6 @@ class Exp_Long_Term_Forecast(Exp_Basic):
 
         early_stopping = EarlyStopping(patience=self.args.patience, verbose=True)
         criterion = getattr(self, 'loss_fn', nn.L1Loss())
-
         # split params to avoid decaying biases/norm
         decay, no_decay = [], []
         for n, p in self.model.named_parameters():
@@ -100,7 +104,29 @@ class Exp_Long_Term_Forecast(Exp_Basic):
         if opt is None:
             opt = optim.Adam(param_groups, lr=self.args.lr)
             self.optimizer = opt
-        sch = optim.lr_scheduler.StepLR(self.optimizer, self.args.step_size, self.args.gamma)
+        if warmup_epochs > 0:
+            warmup_sch = optim.lr_scheduler.LinearLR(
+                self.optimizer,
+                start_factor=0.1,
+                end_factor=1.0,
+                total_iters=warmup_epochs,
+            )
+            main_sch = optim.lr_scheduler.StepLR(
+                self.optimizer,
+                self.args.step_size,
+                self.args.gamma,
+            )
+            sch = optim.lr_scheduler.SequentialLR(
+                self.optimizer,
+                [warmup_sch, main_sch],
+                milestones=[warmup_epochs],
+            )
+        else:
+            sch = optim.lr_scheduler.StepLR(
+                self.optimizer,
+                self.args.step_size,
+                self.args.gamma,
+            )
 
         num_channels = next(iter(train_loader))[0].shape[-1]
         channel_dropout = self.args.channel_dropout > 0.0
@@ -144,6 +170,7 @@ class Exp_Long_Term_Forecast(Exp_Basic):
                     torch.nn.utils.clip_grad_norm_(self.model.parameters(), max_norm=2.0)
                     self.optimizer.step()
                     self.optimizer.zero_grad()
+                    self.ema.update(self.model)
 
             sch.step()
             if self.optimizer.param_groups[0]['lr'] < self.args.min_lr:
@@ -157,21 +184,39 @@ class Exp_Long_Term_Forecast(Exp_Basic):
 
             vali_mse_loss, vali_mae_loss = self.vali(None, vali_loader)
             test_mse_loss, test_mae_loss = self.vali(None, test_loader)
-            if self.args.loss_fn == 'MSE':
+            if str(self.args.loss_fn).upper() == 'MSE':
                 vali_loss = vali_mse_loss
-            elif self.args.loss_fn == 'MAE':
+            else:
                 vali_loss = vali_mae_loss
 
             print("Epoch: {0} | Train Loss {1:.5f} | Vali Loss {2:.5f} | Test MSE {3:.5f} MAE {4:.5f}".format(epoch, train_loss, vali_loss, test_mse_loss, test_mae_loss))
-            early_stopping(vali_loss, self.model, path)
+
+            # Save EMA weights in checkpoint when improving
+            will_save = (
+                early_stopping.best_score is None or
+                (-vali_loss) >= early_stopping.best_score + early_stopping.delta
+            )
+            if will_save:
+                backup = {k: v.detach().clone() for k, v in self.model.state_dict().items() if torch.is_floating_point(v)}
+                self.ema.swap_inplace(self.model, backup)
+                early_stopping(vali_loss, self.model, path)
+                self.ema.restore_inplace(self.model, backup)
+            else:
+                early_stopping(vali_loss, self.model, path)
             if early_stopping.early_stop:
                 print("Early stopping")
                 break
 
         best_model_path = path + '/' + 'checkpoint.pth'
         if not os.path.exists(best_model_path):
+            # Fallback: save EMA weights if no checkpoint was saved during training
+            backup = {k: v.detach().clone() for k, v in self.model.state_dict().items() if torch.is_floating_point(v)}
+            self.ema.swap_inplace(self.model, backup)
             torch.save(self.model.state_dict(), best_model_path)
+            self.ema.restore_inplace(self.model, backup)
         self.model.load_state_dict(torch.load(best_model_path))
+        # Ensure EMA shadow matches the loaded checkpoint (which stores EMA weights)
+        self.ema = EMA(self.model, decay=self.ema.decay)
 
         return self.model
 
@@ -180,12 +225,17 @@ class Exp_Long_Term_Forecast(Exp_Basic):
         if test:
             print('loading model')
             self.model.load_state_dict(torch.load(os.path.join(self.args.ckpt_path, setting, 'checkpoint.pth')))
+            # Keep EMA shadow in sync with the just-loaded weights
+            self.ema = EMA(self.model, decay=self.ema.decay)
 
         preds = []
         trues = []
 
         self.model.eval()
         with torch.no_grad():
+            # Swap EMA weights once for the whole test pass
+            backup = {k: v.detach().clone() for k, v in self.model.state_dict().items() if torch.is_floating_point(v)}
+            self.ema.swap_inplace(self.model, backup)
             for i, (batch_x, batch_y) in enumerate(test_loader):
                 batch_x = batch_x.float().to(self.device)
                 batch_y = batch_y.float().to(self.device)
@@ -203,6 +253,9 @@ class Exp_Long_Term_Forecast(Exp_Basic):
 
                 preds.append(pred)
                 trues.append(true)
+
+            # Restore original weights after testing
+            self.ema.restore_inplace(self.model, backup)
 
         preds = np.concatenate(preds, axis=0)
         trues = np.concatenate(trues, axis=0)
