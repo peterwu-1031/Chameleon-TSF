@@ -1,0 +1,77 @@
+
+Args in experiment:
+Namespace(model_id='ETTh2_672_336_0', model='Chameleon', dataset='etth2', data_path='../../dataset/ETT-small/ETTh2.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=672, label_len=672, pred_len=336, n_layers=1, dropout=0.25, mixer=True, norm_len=96, layernorm=False, de_mean=False, revin=True, decompose='ma', decomp_kernel_size=95, patch_len=48, patch_stride=48, embed_dropout=0.0, d_model=48, expand=1.0, d_state=1, d_kernel=64, epochs=40, patience=40, weight_decay=5e-05, batch_size=128, grad_accum=1, lr=0.0002, min_lr=2e-05, opt='Adam', step_size=1, gamma=0.85, loss_fn='SMOOTH_L1', beta=0.45, channel_dropout=0.0, save_test_results=False, compile=True, seed=0, deterministic=False)
+Data size:
+train 7633
+val 2545
+test 2545
+[compile] mixer=True: trying options-only (cudagraphs=OFF)...
+[compile] success: options-only(cudagraphs=OFF)
+number of parameters: 246329
+Compiled with torch.compile mode="options-only(cudagraphs=OFF)", cudagraphs=OFF (mixer=True)
+Traceback (most recent call last):
+  File "/home/ycw1031/Downloads/sota_models/Chameleon/run.py", line 182, in <module>
+    exp = Exp(args)
+          ^^^^^^^^^
+  File "/home/ycw1031/Downloads/sota_models/Chameleon/experiments/exp_long_term_forecasting.py", line 26, in __init__
+    super(Exp_Long_Term_Forecast, self).__init__(args)
+  File "/home/ycw1031/Downloads/sota_models/Chameleon/experiments/exp_basic.py", line 321, in __init__
+    self._stateless_warmup_with_last_batches()
+  File "/home/ycw1031/Downloads/sota_models/Chameleon/experiments/exp_basic.py", line 430, in _stateless_warmup_with_last_batches
+    _do_warmup_body()
+  File "/home/ycw1031/Downloads/sota_models/Chameleon/experiments/exp_basic.py", line 365, in _do_warmup_body
+    _ = self.model(xb)
+        ^^^^^^^^^^^^^^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1736, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1747, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py", line 465, in _fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1736, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1747, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/Downloads/sota_models/Chameleon/models/Chameleon.py", line 138, in forward
+    def forward(self, x):
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1736, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1747, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/Downloads/sota_models/Chameleon/models/Chameleon.py", line 82, in forward
+    def forward(self, x: torch.Tensor, require_P: bool = False):
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py", line 632, in _fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/_functorch/aot_autograd.py", line 1100, in forward
+    return compiled_fn(full_args)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 321, in runtime_wrapper
+    all_outs = call_func_at_runtime_with_args(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/utils.py", line 124, in call_func_at_runtime_with_args
+    out = normalize_as_list(f(args))
+                            ^^^^^^^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 667, in inner_fn
+    outs = compiled_fn(args)
+           ^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 488, in wrapper
+    return compiled_fn(runtime_args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/_inductor/codecache.py", line 1478, in __call__
+    return self.current_callable(inputs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/_inductor/utils.py", line 1977, in run
+    return model(new_inputs)
+           ^^^^^^^^^^^^^^^^^
+  File "/tmp/torchinductor_ycw1031/yc/cycbmujs45prgngm4ss2azvrq6sihctzjxkbaos4ou3hid5q3gcm.py", line 208, in call
+    buf1 = extern_kernels.convolution(buf0, arg1_1, stride=(1,), padding=(0,), dilation=(1,), transposed=False, output_padding=(0,), groups=1, bias=None)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt

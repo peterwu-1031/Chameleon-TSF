@@ -51,5 +51,6 @@ def data_provider(args, flag):
         batch_size=batch_size,
         shuffle=shuffle_flag,
         drop_last=drop_last,
-        pin_memory=pin_memory)
+        pin_memory=pin_memory
+    )
     return data_set, data_loader

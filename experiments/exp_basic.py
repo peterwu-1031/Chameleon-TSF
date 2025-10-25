@@ -9,7 +9,6 @@ import torch.nn as nn
 import torch._dynamo as _dynamo
 
 from models import SFNN, Chameleon
-from utils.tools import WeightedRegressionLoss
 
 # Optional exception types for more precise fallback handling
 try:
@@ -511,11 +510,13 @@ class Exp_Basic(object):
         loss_name = str(self.args.loss_fn).upper()
         if loss_name == "MAE":
             loss_fn = nn.L1Loss()
+        elif loss_name == "SMOOTH_L1":
+            loss_fn = nn.SmoothL1Loss(beta=self.args.beta)
         elif loss_name == "MSE":
             loss_fn = nn.MSELoss()
         else:
-            print(f"Unknown loss function: {loss_name}, using MAE Loss")
-            loss_fn = nn.L1Loss()
+            print(f"Unknown loss function: {loss_name}, using MSE Loss")
+            loss_fn = nn.MSELoss()
         return opt, loss_fn
 
     def _acquire_device(self):

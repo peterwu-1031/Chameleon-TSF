@@ -52,10 +52,9 @@ class ChameleonEncoder(nn.Module):
         # Patching & Embedding
         patch_num = ceil((configs.seq_len - configs.patch_len) / configs.patch_stride) + 1
         padding = configs.patch_len + configs.patch_stride * (patch_num - 1) - configs.seq_len
-        self.patch_embedding = PatchEmbedding(configs.d_model, configs.patch_len, configs.patch_stride, padding, configs.dropout, configs.decompose, configs.decomp_kernel_size)
+        self.patch_embedding = PatchEmbedding(configs.d_model, configs.patch_len, configs.patch_stride, padding, configs.embed_dropout, configs.decompose, configs.decomp_kernel_size)
         # Mamba Blocks
         self.layers = nn.ModuleList()
-        self.ffn = configs.mamba_ffn
         for i in range(configs.n_layers):
             layer = nn.ModuleDict(
                     {
@@ -78,14 +77,6 @@ class ChameleonEncoder(nn.Module):
                         "drop": nn.Dropout(configs.dropout),
                     }
                 )
-            if self.ffn:
-                layer["norm_ffn"] = RMSNorm(configs.d_model)
-                layer["ffn"] = nn.Sequential(
-                                nn.Linear(configs.d_model, configs.d_model),
-                                nn.SiLU(),
-                                nn.Linear(configs.d_model, configs.d_model),
-                            )
-                layer["drop_ffn"] = nn.Dropout(configs.dropout)
             self.layers.append(layer)
 
     def forward(self, x: torch.Tensor, require_P: bool = False):
@@ -107,15 +98,11 @@ class ChameleonEncoder(nn.Module):
         layer0 = self.layers[0]
         y0, P = layer0["mamba"](layer0["norm"](x), require_P=require_P)
         x = x + layer0["drop"](y0)
-        if self.ffn:
-            x = x + layer0["drop_ffn"](layer0["ffn"](layer0["norm_ffn"](x)))
 
         # Remaining blocks
         for layer in self.layers[1:]:
             y, _ = layer["mamba"](layer["norm"](x))
             x = x + layer["drop"](y)
-            if self.ffn:
-                x = x + layer["drop_ffn"](layer["ffn"](layer["norm_ffn"](x)))
 
         x = F.silu(x)
         return x, P

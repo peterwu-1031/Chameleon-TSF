@@ -39,6 +39,7 @@ class Exp_Long_Term_Forecast(Exp_Basic):
         # Accumulate numerators/denominator to avoid bias from unequal last batch
         mse_num = 0.0
         mae_num = 0.0
+        s1_num  = 0.0
         denom = 0
         self.model.eval()
         with torch.no_grad():
@@ -60,14 +61,19 @@ class Exp_Long_Term_Forecast(Exp_Basic):
                 # Sum over all elements in this batch
                 mse_num += (err.pow(2).sum()).item()
                 mae_num += (err.abs().sum()).item()
+                # Smooth L1 per-element sum (beta from args)
+                s1_num  += torch.nn.functional.smooth_l1_loss(
+                    outputs, batch_y, beta=self.args.beta, reduction='sum'
+                ).item()
                 denom   += err.numel()
             # Restore original weights after validation
             self.ema.restore_inplace(self.model, backup)
         # Global mean over all elements
         total_mse_loss = mse_num / max(denom, 1)
         total_mae_loss = mae_num / max(denom, 1)
+        total_s1_loss  = s1_num  / max(denom, 1)
         self.model.train()
-        return total_mse_loss, total_mae_loss
+        return total_mse_loss, total_mae_loss, total_s1_loss
 
     def train(self, setting):
         # Use loaders prepared by the base class
@@ -75,7 +81,7 @@ class Exp_Long_Term_Forecast(Exp_Basic):
         vali_loader  = getattr(self, '_val_loader')
         test_loader  = getattr(self, '_test_loader')
 
-        warmup_epochs = self.args.warmup_epochs
+        # warmup is deprecated/unused
 
         path = os.path.join(self.args.ckpt_path, setting)
         if not os.path.exists(path):
@@ -104,29 +110,12 @@ class Exp_Long_Term_Forecast(Exp_Basic):
         if opt is None:
             opt = optim.Adam(param_groups, lr=self.args.lr)
             self.optimizer = opt
-        if warmup_epochs > 0:
-            warmup_sch = optim.lr_scheduler.LinearLR(
-                self.optimizer,
-                start_factor=0.1,
-                end_factor=1.0,
-                total_iters=warmup_epochs,
-            )
-            main_sch = optim.lr_scheduler.StepLR(
-                self.optimizer,
-                self.args.step_size,
-                self.args.gamma,
-            )
-            sch = optim.lr_scheduler.SequentialLR(
-                self.optimizer,
-                [warmup_sch, main_sch],
-                milestones=[warmup_epochs],
-            )
-        else:
-            sch = optim.lr_scheduler.StepLR(
-                self.optimizer,
-                self.args.step_size,
-                self.args.gamma,
-            )
+        # StepLR scheduler
+        sch = optim.lr_scheduler.StepLR(
+            self.optimizer,
+            step_size=self.args.step_size,
+            gamma=self.args.gamma,
+        )
 
         num_channels = next(iter(train_loader))[0].shape[-1]
         channel_dropout = self.args.channel_dropout > 0.0
@@ -178,16 +167,19 @@ class Exp_Long_Term_Forecast(Exp_Basic):
 
             train_loss = (train_num / max(train_den, 1)) if train_den > 0 else 0.0
 
-            if epoch <= warmup_epochs:
-                print("Epoch: {0} | Train Loss {1:.5f} | Warm-up".format(epoch, train_loss))
-                continue
+            # no warmup branch
 
-            vali_mse_loss, vali_mae_loss = self.vali(None, vali_loader)
-            test_mse_loss, test_mae_loss = self.vali(None, test_loader)
-            if str(self.args.loss_fn).upper() == 'MSE':
+            vali_mse_loss, vali_mae_loss, vali_s1_loss = self.vali(None, vali_loader)
+            test_mse_loss, test_mae_loss, test_s1_loss = self.vali(None, test_loader)
+            loss_name = str(self.args.loss_fn).upper()
+            if loss_name == 'MSE':
                 vali_loss = vali_mse_loss
-            else:
+            elif loss_name == 'MAE':
                 vali_loss = vali_mae_loss
+            elif loss_name == 'SMOOTH_L1':
+                vali_loss = vali_s1_loss
+            else:
+                vali_loss = vali_mse_loss
 
             print("Epoch: {0} | Train Loss {1:.5f} | Vali Loss {2:.5f} | Test MSE {3:.5f} MAE {4:.5f}".format(epoch, train_loss, vali_loss, test_mse_loss, test_mae_loss))
 

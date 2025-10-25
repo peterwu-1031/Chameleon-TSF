@@ -7,8 +7,6 @@ Classes:
 - Scan_matmul: per-series SxS mixer, no cross-series K.
 - Scan_matmatmul: per-series SxS mixer with cross-series K.
 - EarlyStopping: validation-loss monitor that saves the best checkpoint
-- Decompose: decompose a series into (residual, trend) via smoothing over time
-- WeightedRegressionLoss: Weighted MAE or MSE for (pred, target) of shape [B, H, V]
 - EMA: Exponential Moving Average for model weights
 """
 
@@ -245,8 +243,6 @@ class Scan_matmatmul(nn.Module):
         return H
 
 
-
-
 class EarlyStopping:
     def __init__(self, patience=10, verbose=False, delta=0):
         self.patience = patience
@@ -276,102 +272,6 @@ class EarlyStopping:
             print(f'Validation loss decreased ({self.val_loss_min:.6f} --> {val_loss:.6f}).  Saving model ...')
         torch.save(model.state_dict(), path + '/' + 'checkpoint.pth')
         self.val_loss_min = val_loss
-
-
-class Decompose(nn.Module):
-    """
-    Decompose x into (residual, trend) with MA or Gaussian smoothing.
-    GPU-optimized: single conv over flattened (B·V) batch; cached kernels.
-    x: [B, V, T]  -> returns residual, trend: [B, V, T]
-    """
-    def __init__(self, kernel_size: int, kernel: str = "ma", sigma: Optional[float] = None):
-        super().__init__()
-        if kernel_size < 1:
-            raise ValueError("kernel_size must be >= 1")
-        self.kernel_size = int(kernel_size)
-        self.kernel = kernel.lower()
-        self.sigma = sigma
-
-        # Prebuild and cache kernel in fp32; cast at runtime to x.dtype
-        K = self.kernel_size
-        if K == 1:
-            self.register_buffer("kernel1d", torch.ones(1, 1, 1))  # unused
-        else:
-            if self.kernel == "ma":
-                k = torch.ones(K, dtype=torch.float32) / K
-            elif self.kernel == "gaussian":
-                # σ matched to MA smoothness; set your own if you prefer sharper/softer.
-                sigma_eff = float(self.sigma) if self.sigma is not None else ((K - 1) / (12.0**0.5))
-                center = (K - 1) / 2.0
-                i = torch.arange(K, dtype=torch.float32)
-                k = torch.exp(-0.5 * ((i - center) / sigma_eff) ** 2)
-                k = k / k.sum().clamp_min(1e-12)
-            else:
-                raise ValueError("kernel must be 'ma' or 'gaussian'")
-            self.register_buffer("kernel1d", k.view(1, 1, K))  # shape [1,1,K]
-
-        # Precompute asymmetric padding to preserve length for any K
-        self.p_left = (self.kernel_size - 1) // 2
-        self.p_right = self.kernel_size - 1 - self.p_left
-
-    def forward(self, x: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
-        # x: [B, V, T]
-        if x.ndim != 3:
-            raise ValueError(f"Expected [B,V,T], got {tuple(x.shape)}")
-        if self.kernel_size == 1:
-            trend = x
-            return x - trend, trend
-
-        B, V, T = x.shape
-        # Cast kernel to runtime dtype/device once
-        w = self.kernel1d.to(dtype=x.dtype, device=x.device)  # [1,1,K]
-
-        # Prepare [B*V, 1, T] without materializing V copies of weight
-        x_flat = x.reshape(B * V, 1, T)  # [B*V, 1, T]
-
-        # Replicate padding along time
-        x_pad = F.pad(x_flat, (self.p_left, self.p_right), mode="replicate")  # [B*V,1,T+K-1]
-
-        # Single shared conv for all channels (groups=1)
-        trend_flat = F.conv1d(x_pad, w, bias=None, stride=1, padding=0, dilation=1)  # [B*V,1,T]
-
-        # Restore shape
-        trend = trend_flat.reshape(B, V, T)  # [B,V,T]
-        residual = x - trend
-        return residual, trend
-
-
-class WeightedRegressionLoss(nn.Module):
-    """
-    Weighted MAE or MSE for (pred, target) of shape [B, H, V].
-    weight: None | scalar | (H,) | (V,) | (H, V) | broadcastable to [B, H, V].
-    """
-    def __init__(self, kind: str = "mae", eps: float = 1e-8):
-        super().__init__()
-        assert kind in {"mae", "mse"}
-        self.kind = kind
-        self.eps = eps
-
-    def forward(
-        self,
-        pred: torch.Tensor,      # [B, H, V]
-        target: torch.Tensor,    # [B, H, V]
-        weight: torch.Tensor | None = None,  # optional broadcastable weight
-    ) -> torch.Tensor:
-        err = pred - target
-        base = err.abs() if self.kind == "mae" else err.pow(2)   # [B, H, V]
-
-        if weight is None:
-            w = torch.ones_like(base)
-        else:
-            w = torch.as_tensor(weight, dtype=base.dtype, device=base.device)
-            w = torch.broadcast_to(w, base.shape)
-
-        # weighted mean over H and V, then mean over batch
-        num = (base * w).sum(dim=(1, 2))
-        den = w.sum(dim=(1, 2)).clamp_min(self.eps)
-        per_sample = num / den
-        return per_sample.mean()
 
 
 class EMA:
