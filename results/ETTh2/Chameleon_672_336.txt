@@ -1,77 +1,102 @@
 
 Args in experiment:
-Namespace(model_id='ETTh2_672_336_0', model='Chameleon', dataset='etth2', data_path='../../dataset/ETT-small/ETTh2.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=672, label_len=672, pred_len=336, n_layers=1, dropout=0.25, mixer=True, norm_len=96, layernorm=False, de_mean=False, revin=True, decompose='ma', decomp_kernel_size=95, patch_len=48, patch_stride=48, embed_dropout=0.0, d_model=48, expand=1.0, d_state=1, d_kernel=64, epochs=40, patience=40, weight_decay=5e-05, batch_size=128, grad_accum=1, lr=0.0002, min_lr=2e-05, opt='Adam', step_size=1, gamma=0.85, loss_fn='SMOOTH_L1', beta=0.45, channel_dropout=0.0, save_test_results=False, compile=True, seed=0, deterministic=False)
+Namespace(model_id='ETTh2_672_336_9', model='Chameleon', dataset='etth2', data_path='../../dataset/ETT-small/ETTh2.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=672, label_len=672, pred_len=336, n_layers=1, dropout=0.25, mixer=True, norm_len=96, layernorm=False, de_mean=False, revin=True, decompose='ma', decomp_kernel_size=95, patch_len=48, patch_stride=48, embed_dropout=0.25, d_model=48, expand=1.0, d_state=2, d_kernel=64, epochs=40, warmup_epochs=0, patience=40, weight_decay=5e-05, step_size=1, gamma=0.85, batch_size=128, grad_accum=1, lr=0.0002, min_lr=2e-05, opt='Adam', loss_fn='SMOOTH_L1', beta=0.5, channel_dropout=0.0, save_test_results=False, compile=True, seed=9, deterministic=False)
 Data size:
 train 7633
 val 2545
 test 2545
 [compile] mixer=True: trying options-only (cudagraphs=OFF)...
 [compile] success: options-only(cudagraphs=OFF)
-number of parameters: 246329
+number of parameters: 246473
 Compiled with torch.compile mode="options-only(cudagraphs=OFF)", cudagraphs=OFF (mixer=True)
+>>>>>>>start training : ETTh2_672_336_9_Chameleon_sl672_pl336>>>>>>>>>>>>>>>>>>>>>>>>>>
+Epoch: 1 | Train Loss 0.33325 | Vali Loss 0.28118 | Test MSE 0.46231 MAE 0.46138
+Validation loss decreased (inf --> 0.281183).  Saving model ...
+Epoch: 2 | Train Loss 0.30882 | Vali Loss 0.27009 | Test MSE 0.42996 MAE 0.44298
+Validation loss decreased (0.281183 --> 0.270089).  Saving model ...
+Epoch: 3 | Train Loss 0.30211 | Vali Loss 0.26337 | Test MSE 0.40751 MAE 0.42966
+Validation loss decreased (0.270089 --> 0.263365).  Saving model ...
+Epoch: 4 | Train Loss 0.29718 | Vali Loss 0.25922 | Test MSE 0.39230 MAE 0.42035
+Validation loss decreased (0.263365 --> 0.259223).  Saving model ...
+Epoch: 5 | Train Loss 0.29358 | Vali Loss 0.25646 | Test MSE 0.38176 MAE 0.41372
+Validation loss decreased (0.259223 --> 0.256458).  Saving model ...
+Epoch: 6 | Train Loss 0.29020 | Vali Loss 0.25424 | Test MSE 0.37444 MAE 0.40898
+Validation loss decreased (0.256458 --> 0.254242).  Saving model ...
+Epoch: 7 | Train Loss 0.28786 | Vali Loss 0.25238 | Test MSE 0.36934 MAE 0.40549
+Validation loss decreased (0.254242 --> 0.252383).  Saving model ...
+Epoch: 8 | Train Loss 0.28599 | Vali Loss 0.25088 | Test MSE 0.36569 MAE 0.40279
+Validation loss decreased (0.252383 --> 0.250883).  Saving model ...
+Epoch: 9 | Train Loss 0.28434 | Vali Loss 0.24970 | Test MSE 0.36283 MAE 0.40059
+Validation loss decreased (0.250883 --> 0.249703).  Saving model ...
+Epoch: 10 | Train Loss 0.28324 | Vali Loss 0.24889 | Test MSE 0.36067 MAE 0.39883
+Validation loss decreased (0.249703 --> 0.248887).  Saving model ...
+Epoch: 11 | Train Loss 0.28223 | Vali Loss 0.24822 | Test MSE 0.35925 MAE 0.39758
+Validation loss decreased (0.248887 --> 0.248215).  Saving model ...
+Epoch: 12 | Train Loss 0.28170 | Vali Loss 0.24767 | Test MSE 0.35864 MAE 0.39680
+Validation loss decreased (0.248215 --> 0.247670).  Saving model ...
+Epoch: 13 | Train Loss 0.28082 | Vali Loss 0.24757 | Test MSE 0.35798 MAE 0.39610
+Validation loss decreased (0.247670 --> 0.247573).  Saving model ...
+Epoch: 14 | Train Loss 0.28124 | Vali Loss 0.24740 | Test MSE 0.35801 MAE 0.39581
+Validation loss decreased (0.247573 --> 0.247403).  Saving model ...
+Epoch: 15 | Train Loss 0.28049 | Vali Loss 0.24747 | Test MSE 0.35811 MAE 0.39561
+Epoch: 16 | Train Loss 0.27997 | Vali Loss 0.24761 | Test MSE 0.35827 MAE 0.39561
+Epoch: 17 | Train Loss 0.27999 | Vali Loss 0.24771 | Test MSE 0.35865 MAE 0.39573
+Epoch: 18 | Train Loss 0.27959 | Vali Loss 0.24804 | Test MSE 0.35895 MAE 0.39580
+Epoch: 19 | Train Loss 0.27992 | Vali Loss 0.24823 | Test MSE 0.35941 MAE 0.39592
+Epoch: 20 | Train Loss 0.27912 | Vali Loss 0.24830 | Test MSE 0.35983 MAE 0.39611
+Epoch: 21 | Train Loss 0.27894 | Vali Loss 0.24844 | Test MSE 0.36006 MAE 0.39625
+Epoch: 22 | Train Loss 0.27833 | Vali Loss 0.24854 | Test MSE 0.36037 MAE 0.39638
+Epoch: 23 | Train Loss 0.27806 | Vali Loss 0.24873 | Test MSE 0.36063 MAE 0.39649
+Epoch: 24 | Train Loss 0.27762 | Vali Loss 0.24869 | Test MSE 0.36093 MAE 0.39670
+Epoch: 25 | Train Loss 0.27828 | Vali Loss 0.24882 | Test MSE 0.36104 MAE 0.39675
+Epoch: 26 | Train Loss 0.27728 | Vali Loss 0.24875 | Test MSE 0.36114 MAE 0.39683
+Epoch: 27 | Train Loss 0.27797 | Vali Loss 0.24881 | Test MSE 0.36111 MAE 0.39683
+Epoch: 28 | Train Loss 0.27686 | Vali Loss 0.24881 | Test MSE 0.36126 MAE 0.39689
+Epoch: 29 | Train Loss 0.27737 | Vali Loss 0.24889 | Test MSE 0.36127 MAE 0.39692
+Epoch: 30 | Train Loss 0.27661 | Vali Loss 0.24888 | Test MSE 0.36126 MAE 0.39691
+Epoch: 31 | Train Loss 0.27624 | Vali Loss 0.24894 | Test MSE 0.36126 MAE 0.39689
+Epoch: 32 | Train Loss 0.27558 | Vali Loss 0.24886 | Test MSE 0.36118 MAE 0.39696
+Epoch: 33 | Train Loss 0.27592 | Vali Loss 0.24892 | Test MSE 0.36124 MAE 0.39697
+Epoch: 34 | Train Loss 0.27672 | Vali Loss 0.24900 | Test MSE 0.36125 MAE 0.39693
+Epoch: 35 | Train Loss 0.27549 | Vali Loss 0.24902 | Test MSE 0.36138 MAE 0.39696
+Epoch: 36 | Train Loss 0.27536 | Vali Loss 0.24902 | Test MSE 0.36146 MAE 0.39694
+Epoch: 37 | Train Loss 0.27519 | Vali Loss 0.24891 | Test MSE 0.36148 MAE 0.39691
+Epoch: 38 | Train Loss 0.27563 | Vali Loss 0.24892 | Test MSE 0.36121 MAE 0.39686
 Traceback (most recent call last):
-  File "/home/ycw1031/Downloads/sota_models/Chameleon/run.py", line 182, in <module>
-    exp = Exp(args)
-          ^^^^^^^^^
-  File "/home/ycw1031/Downloads/sota_models/Chameleon/experiments/exp_long_term_forecasting.py", line 26, in __init__
-    super(Exp_Long_Term_Forecast, self).__init__(args)
-  File "/home/ycw1031/Downloads/sota_models/Chameleon/experiments/exp_basic.py", line 321, in __init__
-    self._stateless_warmup_with_last_batches()
-  File "/home/ycw1031/Downloads/sota_models/Chameleon/experiments/exp_basic.py", line 430, in _stateless_warmup_with_last_batches
-    _do_warmup_body()
-  File "/home/ycw1031/Downloads/sota_models/Chameleon/experiments/exp_basic.py", line 365, in _do_warmup_body
-    _ = self.model(xb)
-        ^^^^^^^^^^^^^^
-  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1736, in _wrapped_call_impl
-    return self._call_impl(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1747, in _call_impl
-    return forward_call(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py", line 465, in _fn
-    return fn(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^
-  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1736, in _wrapped_call_impl
-    return self._call_impl(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1747, in _call_impl
-    return forward_call(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ycw1031/Downloads/sota_models/Chameleon/models/Chameleon.py", line 138, in forward
-    def forward(self, x):
-  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1736, in _wrapped_call_impl
-    return self._call_impl(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1747, in _call_impl
-    return forward_call(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ycw1031/Downloads/sota_models/Chameleon/models/Chameleon.py", line 82, in forward
-    def forward(self, x: torch.Tensor, require_P: bool = False):
-  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py", line 632, in _fn
-    return fn(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^
-  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/_functorch/aot_autograd.py", line 1100, in forward
-    return compiled_fn(full_args)
-           ^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 321, in runtime_wrapper
-    all_outs = call_func_at_runtime_with_args(
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/utils.py", line 124, in call_func_at_runtime_with_args
-    out = normalize_as_list(f(args))
-                            ^^^^^^^
-  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 667, in inner_fn
-    outs = compiled_fn(args)
+  File "/home/ycw1031/Downloads/sota_models/Chameleon/run.py", line 186, in <module>
+    exp.train(setting)
+  File "/home/ycw1031/Downloads/sota_models/Chameleon/experiments/exp_long_term_forecasting.py", line 190, in train
+    vali_mse_loss, vali_mae_loss, vali_s1_loss = self.vali(None, vali_loader)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/Downloads/sota_models/Chameleon/experiments/exp_long_term_forecasting.py", line 48, in vali
+    for i, (batch_x, batch_y) in enumerate(vali_loader):
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/utils/data/dataloader.py", line 701, in __next__
+    data = self._next_data()
            ^^^^^^^^^^^^^^^^^
-  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 488, in wrapper
-    return compiled_fn(runtime_args)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/_inductor/codecache.py", line 1478, in __call__
-    return self.current_callable(inputs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/_inductor/utils.py", line 1977, in run
-    return model(new_inputs)
-           ^^^^^^^^^^^^^^^^^
-  File "/tmp/torchinductor_ycw1031/yc/cycbmujs45prgngm4ss2azvrq6sihctzjxkbaos4ou3hid5q3gcm.py", line 208, in call
-    buf1 = extern_kernels.convolution(buf0, arg1_1, stride=(1,), padding=(0,), dilation=(1,), transposed=False, output_padding=(0,), groups=1, bias=None)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/utils/data/dataloader.py", line 757, in _next_data
+    data = self._dataset_fetcher.fetch(index)  # may raise StopIteration
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/utils/data/_utils/fetch.py", line 55, in fetch
+    return self.collate_fn(data)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/utils/data/_utils/collate.py", line 398, in default_collate
+    return collate(batch, collate_fn_map=default_collate_fn_map)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/utils/data/_utils/collate.py", line 211, in collate
+    return [
+           ^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/utils/data/_utils/collate.py", line 212, in <listcomp>
+    collate(samples, collate_fn_map=collate_fn_map)
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/utils/data/_utils/collate.py", line 155, in collate
+    return collate_fn_map[elem_type](batch, collate_fn_map=collate_fn_map)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/utils/data/_utils/collate.py", line 285, in collate_numpy_array_fn
+    return collate([torch.as_tensor(b) for b in batch], collate_fn_map=collate_fn_map)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/utils/data/_utils/collate.py", line 155, in collate
+    return collate_fn_map[elem_type](batch, collate_fn_map=collate_fn_map)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/utils/data/_utils/collate.py", line 272, in collate_tensor_fn
+    return torch.stack(batch, 0, out=out)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 KeyboardInterrupt

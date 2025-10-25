@@ -6,7 +6,7 @@ dataset=ETTh2
 for sl in 672; do
     for pl in 336; do
         echo > ./results/$dataset/$model_name'_'$sl'_'$pl'.txt'
-        for rid in {0..9} ; do
+        for rid in {9..0} ; do
             python -u run.py >> ./results/$dataset/$model_name'_'$sl'_'$pl'.txt' 2>&1 \
             --seed $rid \
             --data_path ../../dataset/ETT-small/"$dataset".csv \
@@ -24,7 +24,7 @@ for sl in 672; do
             --decompose ma \
             --decomp_kernel_size 95 \
             --norm_len 96 \
-            --d_state 1 \
+            --d_state 2 \
             --expand 1.0 \
             --d_kernel 64 \
             --batch_size 128 \
@@ -37,7 +37,7 @@ for sl in 672; do
             --weight_decay 5e-5 \
             --gamma 0.85 \
             --loss_fn SMOOTH_L1 \
-            --beta 0.525 \
+            --beta 0.5 \
             --compile \
             --mixer
         done

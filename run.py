@@ -71,15 +71,16 @@ if __name__ == '__main__':
     # Optimization & training
     # -----------------------
     parser.add_argument('--epochs', type=int, default=10, help='Training epochs')
+    parser.add_argument('--warmup_epochs', type=int, default=0, help='Warm-up epochs')
     parser.add_argument('--patience', type=int, default=20, help='Early stopping patience (epochs)')
     parser.add_argument('--weight_decay', type=float, default=0.0, help='Optimizer weight decay')
+    parser.add_argument('--step_size', type=int, default=1, help='StepLR step size (epochs)')
+    parser.add_argument('--gamma', type=float, default=0.9, help='StepLR decay factor')
     parser.add_argument('--batch_size', type=int, default=32, help='Training batch size')
     parser.add_argument('--grad_accum', type=int, default=1, help='Gradient accumulation steps (batches)')
     parser.add_argument('--lr', type=float, default=1e-3, help='Initial learning rate')
     parser.add_argument('--min_lr', type=float, default=5e-5, help='Minimum LR (for schedulers with floors)')
     parser.add_argument('--opt', type=str, default='Adam', help='Optimizer: [AdamW, Adam]')
-    parser.add_argument('--step_size', type=int, default=1, help='StepLR step size (epochs)')
-    parser.add_argument('--gamma', type=float, default=0.9, help='StepLR decay factor')
     parser.add_argument('--loss_fn', type=str, default='MSE', help='Loss: [MSE, MAE, SMOOTH_L1]')
     parser.add_argument('--beta', type=float, default=1.0, help='Beta for SmoothL1Loss')
     parser.add_argument('--channel_dropout', type=float, default=0.0, help='Channel dropout rate')
@@ -120,6 +121,7 @@ if __name__ == '__main__':
     # -----------------------
     # Validate & normalize options
     # -----------------------
+    assert args.warmup_epochs < args.epochs, "Warm-up epochs must be less than total epochs"
 
     args.label_len = args.seq_len
 

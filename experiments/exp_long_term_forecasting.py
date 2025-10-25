@@ -25,7 +25,6 @@ class Exp_Long_Term_Forecast(Exp_Basic):
     def __init__(self, args):
         super(Exp_Long_Term_Forecast, self).__init__(args)
         self.ema = EMA(self.model, decay=0.995)
-        # self.ema = EMA(self.model, decay=0)
 
     def _build_model(self):
         model = self.model_dict[self.args.model].Model(self.args).float()
@@ -81,7 +80,7 @@ class Exp_Long_Term_Forecast(Exp_Basic):
         vali_loader  = getattr(self, '_val_loader')
         test_loader  = getattr(self, '_test_loader')
 
-        # warmup is deprecated/unused
+        warmup_epochs = self.args.warmup_epochs
 
         path = os.path.join(self.args.ckpt_path, setting)
         if not os.path.exists(path):
@@ -110,12 +109,29 @@ class Exp_Long_Term_Forecast(Exp_Basic):
         if opt is None:
             opt = optim.Adam(param_groups, lr=self.args.lr)
             self.optimizer = opt
-        # StepLR scheduler
-        sch = optim.lr_scheduler.StepLR(
-            self.optimizer,
-            step_size=self.args.step_size,
-            gamma=self.args.gamma,
-        )
+        if warmup_epochs > 0:
+            warmup_sch = optim.lr_scheduler.LinearLR(
+                self.optimizer,
+                start_factor=0.1,
+                end_factor=1.0,
+                total_iters=warmup_epochs,
+            )
+            main_sch = optim.lr_scheduler.StepLR(
+                self.optimizer,
+                self.args.step_size,
+                self.args.gamma,
+            )
+            sch = optim.lr_scheduler.SequentialLR(
+                self.optimizer,
+                [warmup_sch, main_sch],
+                milestones=[warmup_epochs],
+            )
+        else:
+            sch = optim.lr_scheduler.StepLR(
+                self.optimizer,
+                self.args.step_size,
+                self.args.gamma,
+            )
 
         num_channels = next(iter(train_loader))[0].shape[-1]
         channel_dropout = self.args.channel_dropout > 0.0
@@ -167,7 +183,9 @@ class Exp_Long_Term_Forecast(Exp_Basic):
 
             train_loss = (train_num / max(train_den, 1)) if train_den > 0 else 0.0
 
-            # no warmup branch
+            if epoch <= warmup_epochs:
+                print("Epoch: {0} | Train Loss {1:.5f} | Warm-up".format(epoch, train_loss))
+                continue
 
             vali_mse_loss, vali_mae_loss, vali_s1_loss = self.vali(None, vali_loader)
             test_mse_loss, test_mae_loss, test_s1_loss = self.vali(None, test_loader)
