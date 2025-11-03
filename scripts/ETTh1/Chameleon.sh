@@ -109,7 +109,7 @@ for sl in 1344; do
     #         --lr 2e-4 \
     #         --min_lr 4e-5 \
     #         --weight_decay 8e-5 \
-    #         --gamma 0.85 \
+    #         --gamma 0.9 \
     #         --loss_fn MAE \
     #         --compile \
     #         --mixer
@@ -146,7 +146,7 @@ for sl in 1344; do
             --lr 2e-4 \
             --min_lr 1e-5 \
             --weight_decay 1.5e-4 \
-            --gamma 0.85 \
+            --gamma 0.9 \
             --loss_fn MAE \
             --compile \
             --mixer
