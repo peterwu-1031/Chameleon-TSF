@@ -25,21 +25,16 @@ data_dict = {
 def data_provider(args, flag):
     Data = data_dict[args.dataset]
 
-    if flag == 'test':
-        shuffle_flag = False
-        drop_last = True
-        batch_size = 1  # bsz=1 for evaluation
-        freq = args.freq
-    elif flag == 'val':
+    if flag == 'test' or flag == 'val':
         shuffle_flag = False
         drop_last = False
-        batch_size = args.batch_size  # bsz for train and valid
-        freq = args.freq
     else:
         shuffle_flag = True
         drop_last = True
-        batch_size = args.batch_size  # bsz for train and valid
-        freq = args.freq
+
+    freq = args.freq
+    batch_size = args.batch_size
+    pin_memory = True
 
     data_set = Data(
         root_path='',
@@ -50,10 +45,12 @@ def data_provider(args, flag):
         target=args.target,
         freq=freq,
     )
-    print(flag, len(data_set))
+    # Size printing handled centrally after all splits are loaded
     data_loader = DataLoader(
         data_set,
         batch_size=batch_size,
         shuffle=shuffle_flag,
-        drop_last=drop_last)
+        drop_last=drop_last,
+        pin_memory=pin_memory
+    )
     return data_set, data_loader

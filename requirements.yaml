@@ -1,0 +1,8 @@
+name: chameleon
+python: ">=3.9,<3.12"
+dependencies:
+  - torch >= 2.3.0
+  - einops
+  - numpy
+  - pandas
+  - scikit-learn

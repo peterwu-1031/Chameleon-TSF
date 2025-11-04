@@ -1,4 +1,5 @@
 import argparse
+import os
 import torch
 import random
 import numpy as np
@@ -60,7 +61,7 @@ if __name__ == '__main__':
     parser.add_argument('--decomp_kernel_size', type=int, default=None, help='Decomposition kernel size')
     parser.add_argument('--patch_len', type=int, default=48, help='Patch length')
     parser.add_argument('--patch_stride', type=int, default=None, help='Stride between patches; defaults to patch_len')
-    parser.add_argument('--a0', type=float, default=0.85, help='Initial state decay A ∈ (0,1).')
+    parser.add_argument('--embed_dropout', type=float, default=None, help='Embedding dropout rate')
     parser.add_argument('--d_model', type=int, default=None, help='Token/embedding dimension; defaults to patch_len')
     parser.add_argument('--expand', type=float, default=2.0, help='Expansion ratio for Mamba')
     parser.add_argument('--d_state', type=int, default=None, help='Mamba hidden state dimension; defaults to ceil(seq_len / patch_len)')
@@ -70,6 +71,7 @@ if __name__ == '__main__':
     # Optimization & training
     # -----------------------
     parser.add_argument('--epochs', type=int, default=10, help='Training epochs')
+    parser.add_argument('--warmup_epochs', type=int, default=0, help='Warm-up epochs')
     parser.add_argument('--patience', type=int, default=20, help='Early stopping patience (epochs)')
     parser.add_argument('--weight_decay', type=float, default=0.0, help='Optimizer weight decay')
     parser.add_argument('--step_size', type=int, default=1, help='StepLR step size (epochs)')
@@ -78,50 +80,78 @@ if __name__ == '__main__':
     parser.add_argument('--grad_accum', type=int, default=1, help='Gradient accumulation steps (batches)')
     parser.add_argument('--lr', type=float, default=1e-3, help='Initial learning rate')
     parser.add_argument('--min_lr', type=float, default=5e-5, help='Minimum LR (for schedulers with floors)')
-    parser.add_argument('--opt', type=str, default='Adam', help='Optimizer: [RAdamW, AdamW, Adam]')
-    parser.add_argument('--loss_fn', type=str, default='MSE', help='Loss: [MSE, MAE]')
+    parser.add_argument('--opt', type=str, default='Adam', help='Optimizer: [AdamW, Adam]')
+    parser.add_argument('--loss_fn', type=str, default='MSE', help='Loss: [MSE, MAE, SMOOTH_L1]')
+    parser.add_argument('--beta', type=float, default=1.0, help='Beta for SmoothL1Loss')
+    parser.add_argument('--channel_dropout', type=float, default=0.0, help='Channel dropout rate')
     parser.add_argument('--save_test_results', action='store_true', help='Save test results to ./')
+    parser.add_argument('--compile', action='store_true', default=False, help='Use torch.compile')
     parser.add_argument('--seed', type=int, default=None, help='Random seed (Python/NumPy/PyTorch)')
+    parser.add_argument('--deterministic', action='store_true', default=False, help='Enable fully deterministic (slower) kernels')
 
     args = parser.parse_args()
 
     # -----------------------
     # Reproducibility
     # -----------------------
+    torch.backends.cudnn.benchmark = True
     if args.seed is not None:
+        os.environ["PYTHONHASHSEED"] = str(args.seed)
         random.seed(args.seed)
-        torch.manual_seed(args.seed)
         np.random.seed(args.seed)
+        torch.manual_seed(args.seed)
+        if torch.cuda.is_available():
+            torch.cuda.manual_seed_all(args.seed)
+        if args.deterministic:
+            # Enable full determinism (may slow down training)
+            if torch.cuda.is_available():
+                os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":16:8")
+            try:
+                torch.use_deterministic_algorithms(True)
+            except Exception:
+                pass
+            torch.backends.cudnn.deterministic = True
+            torch.backends.cudnn.benchmark = False
+            try:
+                torch.backends.cuda.matmul.allow_tf32 = False
+                torch.backends.cudnn.allow_tf32 = False
+            except Exception:
+                pass
 
     # -----------------------
     # Validate & normalize options
     # -----------------------
-    if args.loss_fn not in ('MSE', 'MAE', 'Huber'):
-        raise ValueError("Loss function not recognized. Choose from ['MSE', 'MAE'].")
+    assert args.warmup_epochs < args.epochs, "Warm-up epochs must be less than total epochs"
+
+    args.label_len = args.seq_len
 
     # Derive dataset periods
     args.dataset = args.dataset.lower()
     if args.dataset in ('etth1', 'etth2', 'traffic', 'electricity'):
-        args.period = 168     # weekly seasonality (hourly)
-        args.decomp_kernel_size = 95
+        period = 168     # weekly seasonality (hourly)
+        decomp_kernel_size = 95
     elif args.dataset in ('solar', 'weather'):
-        args.period = 144     # daily seasonality (10-min)
-        args.decomp_kernel_size = 73
+        period = 144     # daily seasonality (10-min)
+        decomp_kernel_size = 73
     elif args.dataset in ('ettm1', 'ettm2'):
-        args.period = 96      # daily seasonality (15-min)
-        args.decomp_kernel_size = 47
+        period = 96      # daily seasonality (15-min)
+        decomp_kernel_size = 47
     elif args.dataset in ('ili'):
-        args.period = 52      # annual seasonality (weekly)
-        args.decomp_kernel_size = 27
+        period = 52      # annual seasonality (weekly)
+        decomp_kernel_size = 27
     elif args.dataset in ('exchange'):
-        args.period = 5       # weekly seasonality (daily(business day))
-        args.decomp_kernel_size = 3
+        period = 5       # weekly seasonality (daily(business day))
+        decomp_kernel_size = 3
     else:
         raise ValueError(f"Unrecognized dataset: {args.dataset}")
 
     # Default RevIN normalization length → dataset period
     if args.norm_len is None:
-        args.norm_len = args.period
+        args.norm_len = period
+
+    # Default decomposition kernel size → roughly 0.5~0.6 times of dataset period
+    if args.decomp_kernel_size is None:
+        args.decomp_kernel_size = decomp_kernel_size
 
     # Default patch stride → patch length
     if args.patch_stride is None:
@@ -139,13 +169,17 @@ if __name__ == '__main__':
     if args.d_kernel is None:
         args.d_kernel = args.d_model
 
+    # Default embedding dropout rate → global dropout rate
+    if args.embed_dropout is None:
+        args.embed_dropout = args.dropout
+
     # -----------------------
     # Run experiment
     # -----------------------
     print('Args in experiment:')
     print(args)
 
-    setting = f'{args.model_id}_{args.model}_sl{args.seq_len}_prl{args.pred_len}'
+    setting = f'{args.model_id}_{args.model}_sl{args.seq_len}_pl{args.pred_len}'
 
     exp = Exp(args)
     print(f'>>>>>>>start training : {setting}>>>>>>>>>>>>>>>>>>>>>>>>>>')
