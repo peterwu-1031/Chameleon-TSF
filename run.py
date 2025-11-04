@@ -179,7 +179,7 @@ if __name__ == '__main__':
     print('Args in experiment:')
     print(args)
 
-    setting = f'{args.model_id}_{args.model}_sl{args.seq_len}_pl{args.pred_len}'
+    setting = f'{args.model_id}'
 
     exp = Exp(args)
     print(f'>>>>>>>start training : {setting}>>>>>>>>>>>>>>>>>>>>>>>>>>')

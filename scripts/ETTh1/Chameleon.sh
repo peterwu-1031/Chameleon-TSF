@@ -10,7 +10,7 @@ for sl in 1344; do
     #         python -u run.py >> ./results/$dataset/$model_name'_'$sl'_'$pl'.txt' 2>&1 \
     #         --seed $rid \
     #         --data_path ../../dataset/ETT-small/"$dataset".csv \
-    #         --model_id "$dataset"_"$sl"_"$pl"_"$rid" \
+    #         --model_id "$model_name"_"$dataset"_"$sl"_"$pl" \
     #         --model $model_name \
     #         --dataset $dataset \
     #         --ckpt_path ./checkpoints/ \
@@ -47,7 +47,7 @@ for sl in 1344; do
     #         python -u run.py >> ./results/$dataset/$model_name'_'$sl'_'$pl'.txt' 2>&1 \
     #         --seed $rid \
     #         --data_path ../../dataset/ETT-small/"$dataset".csv \
-    #         --model_id "$dataset"_"$sl"_"$pl"_"$rid" \
+    #         --model_id "$model_name"_"$dataset"_"$sl"_"$pl" \
     #         --model $model_name \
     #         --dataset $dataset \
     #         --ckpt_path ./checkpoints/ \
@@ -84,7 +84,7 @@ for sl in 1344; do
     #         python -u run.py >> ./results/$dataset/$model_name'_'$sl'_'$pl'.txt' 2>&1 \
     #         --seed $rid \
     #         --data_path ../../dataset/ETT-small/"$dataset".csv \
-    #         --model_id "$dataset"_"$sl"_"$pl"_"$rid" \
+    #         --model_id "$model_name"_"$dataset"_"$sl"_"$pl" \
     #         --model $model_name \
     #         --dataset $dataset \
     #         --ckpt_path ./checkpoints/ \
@@ -121,7 +121,7 @@ for sl in 1344; do
             python -u run.py >> ./results/$dataset/$model_name'_'$sl'_'$pl'.txt' 2>&1 \
             --seed $rid \
             --data_path ../../dataset/ETT-small/"$dataset".csv \
-            --model_id "$dataset"_"$sl"_"$pl"_"$rid" \
+            --model_id "$model_name"_"$dataset"_"$sl"_"$pl" \
             --model $model_name \
             --dataset $dataset \
             --ckpt_path ./checkpoints/ \

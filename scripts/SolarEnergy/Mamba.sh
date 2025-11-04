@@ -15,7 +15,7 @@ for rid in {0} ; do
             fi
             python -u run.py \
             --data_path ../../dataset/"$datapath"/"$dataset".csv \
-            --model_id "$dataset"_"$sl"_"$pl"_"$rid" \
+            --model_id "$model_name"_"$dataset"_"$sl"_"$pl" \
             --model $model_name \
             --dataset $dataset \
             --seq_len $sl \
