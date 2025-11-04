@@ -81,8 +81,6 @@ class Exp_Long_Term_Forecast(Exp_Basic):
         vali_loader  = getattr(self, '_val_loader')
         test_loader  = getattr(self, '_test_loader')
 
-        warmup_epochs = self.args.warmup_epochs
-
         path = os.path.join(self.args.ckpt_path, setting)
         if not os.path.exists(path):
             os.makedirs(path)
@@ -110,33 +108,17 @@ class Exp_Long_Term_Forecast(Exp_Basic):
         if opt is None:
             opt = optim.Adam(param_groups, lr=self.args.lr)
             self.optimizer = opt
-        if warmup_epochs > 0:
-            warmup_sch = optim.lr_scheduler.LinearLR(
-                self.optimizer,
-                start_factor=0.1,
-                end_factor=1.0,
-                total_iters=warmup_epochs,
-            )
-            main_sch = optim.lr_scheduler.StepLR(
-                self.optimizer,
-                self.args.step_size,
-                self.args.gamma,
-            )
-            sch = optim.lr_scheduler.SequentialLR(
-                self.optimizer,
-                [warmup_sch, main_sch],
-                milestones=[warmup_epochs],
-            )
-        else:
-            sch = optim.lr_scheduler.StepLR(
-                self.optimizer,
-                self.args.step_size,
-                self.args.gamma,
-            )
+        sch = optim.lr_scheduler.StepLR(
+            self.optimizer,
+            self.args.step_size,
+            self.args.gamma,
+        )
 
         num_channels = next(iter(train_loader))[0].shape[-1]
-        channel_dropout = self.args.channel_dropout > 0.0
-        left_ch = int(num_channels * (1 - self.args.channel_dropout))
+        left_ch = int(num_channels * (1.0 - float(self.args.channel_dropout)))
+        channel_dropout = left_ch < num_channels
+        if channel_dropout:
+            assert left_ch >= 2, "Less than 2 channels left. Reduce channel dropout or turn off the mixer."
 
         # -----------------------
         # Resume from checkpoint if available
@@ -192,7 +174,9 @@ class Exp_Long_Term_Forecast(Exp_Basic):
             self.optimizer.zero_grad()
             for i, (batch_x, batch_y) in enumerate(train_loader):
 
+                # Channel dropout via slicing for training (reduces memory/compute)
                 if channel_dropout:
+                    # Random subset of channels
                     idx = torch.randperm(num_channels)[:left_ch]
                     batch_x = batch_x[:, :, idx]
                     batch_y = batch_y[:, :, idx]
@@ -227,11 +211,7 @@ class Exp_Long_Term_Forecast(Exp_Basic):
             if self.optimizer.param_groups[0]['lr'] < self.args.min_lr:
                 self.optimizer.param_groups[0]['lr'] = self.args.min_lr
 
-            train_loss = (train_num / max(train_den, 1)) if train_den > 0 else 0.0
-
-            if epoch <= warmup_epochs:
-                print("Epoch: {0} | Train Loss {1:.5f} | Warm-up".format(epoch, train_loss))
-                continue
+            train_loss = (train_num / max(train_den, 1)) if train_den > 0 else 0.
 
             vali_mse_loss, vali_mae_loss, vali_s1_loss = self.vali(None, vali_loader)
             test_mse_loss, test_mae_loss, test_s1_loss = self.vali(None, test_loader)
@@ -289,7 +269,7 @@ class Exp_Long_Term_Forecast(Exp_Basic):
 
         best_model_path = path + '/' + 'checkpoint.pth'
         if not os.path.exists(best_model_path):
-            # Fallback: save a full checkpoint if none was saved (e.g., all warmup)
+            # Fallback: save a full checkpoint if none was saved
             backup = {k: v.detach().clone() for k, v in self.model.state_dict().items() if torch.is_floating_point(v)}
             self.ema.swap_inplace(self.model, backup)
             state = {
