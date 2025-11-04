@@ -16,7 +16,7 @@ for rid in {0..9} ; do
             fi
             python -u run.py >> ./results/$dataset/$model_name.txt 2>&1 \
               --data_path ./dataset/"$datapath"/"$dataset".csv \
-              --model_id "$dataset"_"$sl"_"$pl"_"$rid" \
+              --model_id "$model_name"_"$dataset"_"$sl"_"$pl" \
               --model $model_name \
               --dataset $dataset \
               --features M \

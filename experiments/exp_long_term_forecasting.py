@@ -16,6 +16,7 @@ from torch import optim
 import os
 import warnings
 import numpy as np
+import random
 
 
 warnings.filterwarnings('ignore')
@@ -136,8 +137,53 @@ class Exp_Long_Term_Forecast(Exp_Basic):
         num_channels = next(iter(train_loader))[0].shape[-1]
         channel_dropout = self.args.channel_dropout > 0.0
         left_ch = int(num_channels * (1 - self.args.channel_dropout))
-        
-        for epoch in range(1, self.args.epochs+1):
+
+        # -----------------------
+        # Resume from checkpoint if available
+        # -----------------------
+        start_epoch = 1
+        ckpt_file = os.path.join(path, 'checkpoint.pth')
+        if os.path.exists(ckpt_file):
+            try:
+                ckpt = torch.load(ckpt_file, map_location='cpu')
+                if isinstance(ckpt, dict) and 'model' in ckpt:
+                    self.model.load_state_dict(ckpt['model'])
+                    if 'optimizer' in ckpt and ckpt['optimizer'] is not None:
+                        self.optimizer.load_state_dict(ckpt['optimizer'])
+                    if 'scheduler' in ckpt and ckpt['scheduler'] is not None:
+                        try:
+                            sch.load_state_dict(ckpt['scheduler'])
+                        except Exception:
+                            pass
+                    if 'ema' in ckpt and isinstance(ckpt['ema'], dict) and 'shadow' in ckpt['ema']:
+                        self.ema.decay = ckpt['ema'].get('decay', self.ema.decay)
+                        device = next(self.model.parameters()).device
+                        self.ema.shadow = {k: v.to(device) for k, v in ckpt['ema']['shadow'].items()}
+                    if 'early_stopping' in ckpt and isinstance(ckpt['early_stopping'], dict):
+                        es = ckpt['early_stopping']
+                        early_stopping.best_score = es.get('best_score', early_stopping.best_score)
+                        early_stopping.val_loss_min = es.get('val_loss_min', early_stopping.val_loss_min)
+                        early_stopping.counter = es.get('counter', early_stopping.counter)
+                    if 'rng' in ckpt and isinstance(ckpt['rng'], dict):
+                        try:
+                            if 'python' in ckpt['rng'] and ckpt['rng']['python'] is not None:
+                                random.setstate(ckpt['rng']['python'])
+                            if 'numpy' in ckpt['rng'] and ckpt['rng']['numpy'] is not None:
+                                np.random.set_state(ckpt['rng']['numpy'])
+                            if 'torch' in ckpt['rng'] and ckpt['rng']['torch'] is not None:
+                                torch.set_rng_state(ckpt['rng']['torch'])
+                            if 'cuda' in ckpt['rng'] and ckpt['rng']['cuda'] is not None and torch.cuda.is_available():
+                                torch.cuda.set_rng_state_all(ckpt['rng']['cuda'])
+                        except Exception:
+                            pass
+                    start_epoch = int(ckpt.get('epoch', 0)) + 1
+                else:
+                    # Legacy weights-only checkpoint; load weights and start fresh for optimizer/scheduler
+                    self.model.load_state_dict(ckpt)
+            except Exception:
+                pass
+
+        for epoch in range(start_epoch, self.args.epochs+1):
             # Track unbiased train loss: sum over elements / count
             train_num = 0.0
             train_den = 0
@@ -209,24 +255,80 @@ class Exp_Long_Term_Forecast(Exp_Basic):
             if will_save:
                 backup = {k: v.detach().clone() for k, v in self.model.state_dict().items() if torch.is_floating_point(v)}
                 self.ema.swap_inplace(self.model, backup)
-                early_stopping(vali_loss, self.model, path)
+                # Prepare comprehensive checkpoint state
+                state = {
+                    'epoch': epoch,
+                    'model': self.model.state_dict(),
+                    'optimizer': self.optimizer.state_dict(),
+                    'scheduler': sch.state_dict() if hasattr(sch, 'state_dict') else None,
+                    'ema': {
+                        'decay': self.ema.decay,
+                        'shadow': {k: v.detach().clone().cpu() for k, v in self.ema.shadow.items()},
+                    },
+                    'early_stopping': {
+                        'best_score': early_stopping.best_score,
+                        'val_loss_min': early_stopping.val_loss_min,
+                        'counter': early_stopping.counter,
+                        'delta': early_stopping.delta,
+                    },
+                    'args': vars(self.args),
+                    'rng': {
+                        'python': random.getstate(),
+                        'numpy': np.random.get_state(),
+                        'torch': torch.get_rng_state(),
+                        'cuda': torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None,
+                    },
+                }
+                early_stopping(vali_loss, self.model, path, state)
                 self.ema.restore_inplace(self.model, backup)
             else:
-                early_stopping(vali_loss, self.model, path)
+                early_stopping(vali_loss, self.model, path, None)
             if early_stopping.early_stop:
                 print("Early stopping")
                 break
 
         best_model_path = path + '/' + 'checkpoint.pth'
         if not os.path.exists(best_model_path):
-            # Fallback: save EMA weights if no checkpoint was saved during training
+            # Fallback: save a full checkpoint if none was saved (e.g., all warmup)
             backup = {k: v.detach().clone() for k, v in self.model.state_dict().items() if torch.is_floating_point(v)}
             self.ema.swap_inplace(self.model, backup)
-            torch.save(self.model.state_dict(), best_model_path)
+            state = {
+                'epoch': epoch if 'epoch' in locals() else 0,
+                'model': self.model.state_dict(),
+                'optimizer': self.optimizer.state_dict(),
+                'scheduler': sch.state_dict() if hasattr(sch, 'state_dict') else None,
+                'ema': {
+                    'decay': self.ema.decay,
+                    'shadow': {k: v.detach().clone().cpu() for k, v in self.ema.shadow.items()},
+                },
+                'early_stopping': {
+                    'best_score': early_stopping.best_score,
+                    'val_loss_min': early_stopping.val_loss_min,
+                    'counter': early_stopping.counter,
+                    'delta': early_stopping.delta,
+                },
+                'args': vars(self.args),
+                'rng': {
+                    'python': random.getstate(),
+                    'numpy': np.random.get_state(),
+                    'torch': torch.get_rng_state(),
+                    'cuda': torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None,
+                },
+            }
+            torch.save(state, best_model_path)
             self.ema.restore_inplace(self.model, backup)
-        self.model.load_state_dict(torch.load(best_model_path))
-        # Ensure EMA shadow matches the loaded checkpoint (which stores EMA weights)
-        self.ema = EMA(self.model, decay=self.ema.decay)
+        # Load best checkpoint for returning model (weights only)
+        ckpt = torch.load(best_model_path, map_location='cpu')
+        if isinstance(ckpt, dict) and 'model' in ckpt:
+            self.model.load_state_dict(ckpt['model'])
+            # Rebuild EMA to match checkpoint
+            self.ema = EMA(self.model, decay=ckpt.get('ema', {}).get('decay', self.ema.decay))
+            if 'ema' in ckpt and 'shadow' in ckpt['ema']:
+                device = next(self.model.parameters()).device
+                self.ema.shadow = {k: v.to(device) for k, v in ckpt['ema']['shadow'].items()}
+        else:
+            self.model.load_state_dict(ckpt)
+            self.ema = EMA(self.model, decay=self.ema.decay)
 
         return self.model
 
@@ -234,9 +336,17 @@ class Exp_Long_Term_Forecast(Exp_Basic):
         test_data, test_loader = self._get_data(flag='test')
         if test:
             print('loading model')
-            self.model.load_state_dict(torch.load(os.path.join(self.args.ckpt_path, setting, 'checkpoint.pth')))
-            # Keep EMA shadow in sync with the just-loaded weights
-            self.ema = EMA(self.model, decay=self.ema.decay)
+            ckpt_path = os.path.join(self.args.ckpt_path, setting, 'checkpoint.pth')
+            ckpt = torch.load(ckpt_path, map_location='cpu')
+            if isinstance(ckpt, dict) and 'model' in ckpt:
+                self.model.load_state_dict(ckpt['model'])
+                self.ema = EMA(self.model, decay=ckpt.get('ema', {}).get('decay', self.ema.decay))
+                if 'ema' in ckpt and 'shadow' in ckpt['ema']:
+                    device = next(self.model.parameters()).device
+                    self.ema.shadow = {k: v.to(device) for k, v in ckpt['ema']['shadow'].items()}
+            else:
+                self.model.load_state_dict(ckpt)
+                self.ema = EMA(self.model, decay=self.ema.decay)
 
         preds = []
         trues = []
