@@ -27,8 +27,8 @@ for sl in 672; do
             --expand 1.0 \
             --d_kernel 64 \
             --batch_size 128 \
-            --embed_dropout 0.6 \
-            --dropout 0.6 \
+            --embed_dropout 0.7 \
+            --dropout 0.7 \
             --epochs 50 \
             --patience 50 \
             --lr 1.5e-4 \
