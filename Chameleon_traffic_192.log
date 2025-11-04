@@ -1,0 +1,23 @@
+Args in experiment:
+Namespace(model_id='traffic_1344_96_{0}', model='Chameleon', dataset='traffic', data_path='../dataset/traffic/traffic.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=1344, label_len=1, pred_len=96, n_layers=1, dropout=0.1, mixer=False, norm_len=168, layernorm=False, de_mean=False, revin=True, decompose='none', decomp_kernel_size=95, patch_len=168, patch_stride=168, a0=0.5, d_model=168, expand=1.0, d_state=4, d_kernel=128, epochs=100, patience=100, weight_decay=4e-05, step_size=1, gamma=0.9, batch_size=1, grad_accum=32, lr=0.0004, min_lr=1e-05, opt='Adam', loss_fn='MSE', save_test_results=False, seed=None, period=168)
+device: cuda
+train 10841
+number of parameters: 273104
+>>>>>>>start training : traffic_1344_96_{0}_Chameleon_sl1344_prl96>>>>>>>>>>>>>>>>>>>>>>>>>>
+train 10841
+val 1661
+test 3413
+/var/spool/slurmd/job4949423/slurm_script: line 14: 1030017 Killed                  python -u run.py --data_path ../dataset/traffic/"$dataset".csv --model_id "$dataset"_"$sl"_"$pl"_"$rid" --model $model_name --dataset $dataset --ckpt_path ./checkpoints/ --seq_len $sl --pred_len $pl --n_layers 1 --patch_len 168 --patch_stride 168 --d_model 168 --revin --decompose none --decomp_kernel_size 95 --norm_len 168 --a0 0.5 --d_state 4 --expand 1.0 --d_kernel 128 --batch_size 1 --grad_accum 32 --dropout 0.1 --epochs 100 --patience 100 --lr 4e-4 --min_lr 1e-5 --weight_decay 4e-5 --gamma 0.9 --loss_fn MSE
+Args in experiment:
+Namespace(model_id='traffic_1344_96_{0}', model='Chameleon', dataset='traffic', data_path='../dataset/traffic/traffic.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=1344, label_len=1, pred_len=96, n_layers=1, dropout=0.1, mixer=True, norm_len=168, layernorm=False, de_mean=False, revin=True, decompose='none', decomp_kernel_size=95, patch_len=168, patch_stride=168, a0=0.5, d_model=168, expand=1.0, d_state=4, d_kernel=128, epochs=100, patience=100, weight_decay=4e-05, step_size=1, gamma=0.9, batch_size=1, grad_accum=32, lr=0.0004, min_lr=1e-05, opt='Adam', loss_fn='MSE', save_test_results=False, seed=None, period=168)
+device: cuda
+train 10841
+number of parameters: 295929
+>>>>>>>start training : traffic_1344_96_{0}_Chameleon_sl1344_prl96>>>>>>>>>>>>>>>>>>>>>>>>>>
+train 10841
+val 1661
+test 3413
+/var/spool/slurmd/job4949423/slurm_script: line 48: 1030119 Killed                  python -u run.py --data_path ../dataset/traffic/"$dataset".csv --model_id "$dataset"_"$sl"_"$pl"_"$rid" --model $model_name --dataset $dataset --ckpt_path ./checkpoints/ --seq_len $sl --pred_len $pl --n_layers 1 --patch_len 168 --patch_stride 168 --d_model 168 --revin --decompose none --decomp_kernel_size 95 --norm_len 168 --a0 0.5 --d_state 4 --expand 1.0 --d_kernel 128 --batch_size 1 --grad_accum 32 --dropout 0.1 --epochs 100 --patience 100 --lr 4e-4 --min_lr 1e-5 --weight_decay 4e-5 --gamma 0.9 --loss_fn MSE --mixer
+/var/spool/slurmd/job4949423/slurm_script: line 252: syntax error near unexpected token `done'
+/var/spool/slurmd/job4949423/slurm_script: line 252: `    done'
+slurmstepd: error: Detected 2 oom_kill events in StepId=4949423.batch. Some of the step tasks have been OOM Killed.

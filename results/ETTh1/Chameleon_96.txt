@@ -1,0 +1,66 @@
+
+Args in experiment:
+Namespace(model_id='ETTh1_1344_96_0', model='Chameleon', dataset='etth1', data_path='../dataset/ETT-small/ETTh1.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=1344, label_len=1, pred_len=96, n_layers=1, dropout=0.5, mixer=False, norm_len=168, layernorm=False, de_mean=False, revin=True, decompose='ma', decomp_kernel_size=95, patch_len=336, patch_stride=336, a0=0.5, d_model=336, expand=1.0, d_state=2, d_kernel=64, epochs=150, patience=100, weight_decay=0.0005, step_size=1, gamma=0.7, batch_size=64, grad_accum=1, lr=0.00025, min_lr=5e-05, opt='Adam', loss_fn='MAE', save_test_results=False, seed=None, period=168)
+train 7201
+number of parameters: 1394600
+>>>>>>>start training : ETTh1_1344_96_0_Chameleon_sl1344_prl96>>>>>>>>>>>>>>>>>>>>>>>>>>
+train 7201
+val 2785
+test 2785
+Epoch: 1 | Train Loss 0.52091 | Vali Loss 0.59024 | Test MSE 0.37442 MAE 0.41119
+Validation loss decreased (inf --> 0.590241).  Saving model ...
+Epoch: 2 | Train Loss 0.46515 | Vali Loss 0.57995 | Test MSE 0.36018 MAE 0.39932
+Validation loss decreased (0.590241 --> 0.579954).  Saving model ...
+Epoch: 3 | Train Loss 0.44613 | Vali Loss 0.57804 | Test MSE 0.35785 MAE 0.39712
+Validation loss decreased (0.579954 --> 0.578042).  Saving model ...
+Epoch: 4 | Train Loss 0.43517 | Vali Loss 0.57645 | Test MSE 0.35647 MAE 0.39609
+Validation loss decreased (0.578042 --> 0.576447).  Saving model ...
+Traceback (most recent call last):
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/run.py", line 152, in <module>
+    exp.train(setting)
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_long_term_forecasting.py", line 142, in train
+    test_mse_loss, test_mae_loss = self.vali(test_data, test_loader)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_long_term_forecasting.py", line 46, in vali
+    outputs = self.model(batch_x)
+              ^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/.conda/envs/tsf/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1773, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/.conda/envs/tsf/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1784, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/models/Chameleon.py", line 152, in forward
+    x, _ = self.encoder(x)
+           ^^^^^^^^^^^^^^^
+  File "/home/ycw1031/.conda/envs/tsf/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1773, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/.conda/envs/tsf/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1784, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/models/Chameleon.py", line 84, in forward
+    x = self.patch_embedding(x)
+        ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/.conda/envs/tsf/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1773, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/.conda/envs/tsf/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1784, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/layers/embed.py", line 55, in forward
+    x = self.padding_patch_layer(x)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/.conda/envs/tsf/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1773, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/.conda/envs/tsf/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1784, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/.conda/envs/tsf/lib/python3.11/site-packages/torch/nn/modules/padding.py", line 532, in forward
+    return F.pad(input, self.padding, "replicate")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/.conda/envs/tsf/lib/python3.11/site-packages/torch/nn/functional.py", line 5290, in pad
+    return torch._C._nn.pad(input, pad, mode, value)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt
