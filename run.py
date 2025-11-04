@@ -71,7 +71,6 @@ if __name__ == '__main__':
     # Optimization & training
     # -----------------------
     parser.add_argument('--epochs', type=int, default=10, help='Training epochs')
-    parser.add_argument('--warmup_epochs', type=int, default=0, help='Warm-up epochs')
     parser.add_argument('--patience', type=int, default=20, help='Early stopping patience (epochs)')
     parser.add_argument('--weight_decay', type=float, default=0.0, help='Optimizer weight decay')
     parser.add_argument('--step_size', type=int, default=1, help='StepLR step size (epochs)')
@@ -121,8 +120,6 @@ if __name__ == '__main__':
     # -----------------------
     # Validate & normalize options
     # -----------------------
-    assert args.warmup_epochs < args.epochs, "Warm-up epochs must be less than total epochs"
-
     args.label_len = args.seq_len
 
     # Derive dataset periods
