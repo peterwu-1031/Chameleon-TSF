@@ -1,0 +1,15 @@
+Args in experiment:
+Namespace(model_id='Chameleon_traffic_1344_96', model='Chameleon', dataset='traffic', data_path='../dataset/traffic/traffic.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=1344, label_len=1344, pred_len=96, n_layers=2, dropout=0.15, mixer=True, norm_len=168, layernorm=False, de_mean=False, revin=True, decompose='ma', decomp_kernel_size=95, patch_len=168, patch_stride=168, embed_dropout=0.15, d_model=168, expand=1.0, d_state=8, d_kernel=128, kernel_tile=1024, stream_mixer=False, amp=True, epochs=200, patience=200, weight_decay=5e-05, step_size=1, gamma=0.925, batch_size=32, grad_accum=1, lr=0.0005, min_lr=2e-05, opt='Adam', loss_fn='Smooth_L1', beta=1.5, channel_dropout=0.0, save_test_results=False, compile=True, seed=0, deterministic=False)
+Data size:
+train 10841
+val 1661
+test 3413
+[compile] mixer=True: trying options-only (cudagraphs=OFF)...
+[compile] success: options-only(cudagraphs=OFF)
+number of parameters: 471027
+Compiled with torch.compile mode="options-only(cudagraphs=OFF)", cudagraphs=OFF (mixer=True, warmup=synthetic)
+>>>>>>>start training : Chameleon_traffic_1344_96_seed0>>>>>>>>>>>>>>>>>>>>>>>>>>
+Epoch: 1 | Train Loss 0.08963 | Vali Loss 0.09005 | Test MSE 0.49118 MAE 0.36851
+Validation loss decreased (inf --> 0.090050).  Saving model ...
+Epoch: 2 | Train Loss 0.07043 | Vali Loss 0.07324 | Test MSE 0.41140 MAE 0.29923
+Validation loss decreased (0.090050 --> 0.073240).  Saving model ...

@@ -1,8 +1,8 @@
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-# from utils.tools import Scan_matmul, Scan_matmatmul, Scan_ewmul
-from utils.Pscan import Pscan_matmul as Scan_matmul, Pscan_matmatmul as Scan_matmatmul, Pscan_ewmul as Scan_ewmul
+from utils.tools import Scan_matmul, Scan_matmatmul, Scan_ewmul
+# from utils.Pscan import Pscan_matmul as Scan_matmul, Pscan_matmatmul as Scan_matmatmul, Pscan_ewmul as Scan_ewmul
 from layers.mamba import CorrRQKernel, chol_inv_psd, chol_solve_psd
 from einops import rearrange
 
@@ -31,11 +31,13 @@ class GatedDeltaNet(nn.Module):
         y_t = Σ_s S_t[s, :, v] * q_t[v, s]  -> [B, L, V, d_ff]
         out = out_proj(y_t) ⊙ gate
     """
-    def __init__(self, d_model: int, d_ff: int, d_state: int, d_kernel: int=None, mixer: bool=False):
+    def __init__(self, d_model: int, d_ff: int, d_state: int, d_kernel: int=None, mixer: bool=False,
+                 kernel_tile: int = 8, stream_mixer: bool = False):
         super().__init__()
         self.d_model = d_model
         self.d_ff = d_ff
         self.d_state = d_state
+        self.stream_mixer = bool(stream_mixer)
 
         # Projections
         self.in_proj  = nn.Linear(d_model, 2 * d_model, bias=True)   # -> [x_feat, gate]
@@ -66,7 +68,7 @@ class GatedDeltaNet(nn.Module):
 
             # Kernel producing SPD-like measurement covariances (use d_model features)
             d_kernel = d_kernel if d_kernel is not None else d_model
-            self.kernel = CorrRQKernel(d_model, d_kernel)
+            self.kernel = CorrRQKernel(d_model, d_kernel, tile_size=int(kernel_tile))
 
         # Parallel scans
         self.scan = Scan_matmul()
@@ -99,36 +101,44 @@ class GatedDeltaNet(nn.Module):
         """Kalman-like measurement mixing: build R, precision-scan, and return K."""
         nB, L, V, _ = x_feat.shape
 
-        # Kernel-derived measurement covariance
-        R_raw = self.kernel(x_feat.detach())
-        _assert_finite("kernel/R_raw", R_raw)
-
-        dtype = R_raw.dtype
-        device = R_raw.device
-
+        dtype = x_feat.dtype
+        device = x_feat.device
         gate = (0.05 + 0.90 * torch.sigmoid(self.mix_scale_R)).to(dtype)
         I_V = torch.eye(V, device=device, dtype=dtype)
-        R = gate * R_raw + (1.0 - gate) * I_V
-
-        # Invert R (fp32) and precision scan: Y_t = f·Y_{t-1} + (1−f)·inv(R_t)
-        R_flat = rearrange(R, 'b l u v -> (b l) u v')
-        inv_R_flat = chol_inv_psd(R_flat)
-
         f = (0.05 + 0.90 * torch.sigmoid(self.F)).to(dtype)
-        inv_R_scan = rearrange(inv_R_flat, '(b l) u v -> b l 1 u v', b=nB, l=L) * (1.0 - f)
-        F_scan     = f.expand(nB, L, 1, V, V)
-        Y0_scan    = (self.Y_init.to(dtype) * I_V).expand(nB, 1, V, V)
-        ys = self.scan_Y(F_scan, inv_R_scan, Y0_scan).squeeze(2)  # [B, L, V, V]
 
-        # Kalman gain: K = Y^{-1} @ inv(R)
-        ys_flat = rearrange(ys, 'b l u v -> (b l) u v')
-        K_flat = chol_solve_psd(ys_flat, inv_R_flat)
-        K = rearrange(K_flat, '(b l) u v -> b l u v', b=nB, l=L).to(dtype)
+        if self.stream_mixer:
+            # Stream over time to avoid storing [L,V,V] for R/inv_R/ys
+            K = torch.empty(nB, L, V, V, dtype=dtype, device=device)
+            Y_t_prev = (self.Y_init.to(dtype) * I_V).expand(nB, V, V).contiguous()
+            for t in range(L):
+                R_t = self.kernel(x_feat[:, t:t+1].detach()).squeeze(1).to(dtype)
+                _assert_finite("kernel/R_t", R_t)
+                R_t = gate * R_t + (1.0 - gate) * I_V
+                inv_R_t = chol_inv_psd(R_t)
+                Y_t = f * Y_t_prev + (1.0 - f) * inv_R_t
+                K_t = chol_solve_psd(Y_t, inv_R_t)
+                K[:, t] = K_t.to(dtype)
+                Y_t_prev = Y_t
+        else:
+            # Batched path (stores [L,V,V])
+            R_raw = self.kernel(x_feat.detach()).to(dtype)
+            _assert_finite("kernel/R_raw", R_raw)
+            R = gate * R_raw + (1.0 - gate) * I_V
+            R_flat = rearrange(R, 'b l u v -> (b l) u v')
+            inv_R_flat = chol_inv_psd(R_flat)
+            inv_R_scan = rearrange(inv_R_flat, '(b l) u v -> b l 1 u v', b=nB, l=L) * (1.0 - f)
+            F_scan     = f.expand(nB, L, 1, V, V)
+            Y0_scan    = (self.Y_init.to(dtype) * I_V).expand(nB, 1, V, V)
+            Ys = self.scan_Y(F_scan, inv_R_scan, Y0_scan).squeeze(2)  # [B, L, V, V]
+            Ys_flat = rearrange(Ys, 'b l u v -> (b l) u v')
+            K_flat = chol_solve_psd(Ys_flat, inv_R_flat)
+            K = rearrange(K_flat, '(b l) u v -> b l u v', b=nB, l=L).to(dtype)
 
         P_last = None
         if require_P:
-            ys_last = ys[:, -1, :, :]
-            P_last = chol_inv_psd(ys_last)
+            Y_last = Y_t_prev if self.stream_mixer else Ys[:, -1, :, :]
+            P_last = chol_inv_psd(Y_last)
         return K, P_last
 
     # ------------------------------- forward -------------------------------

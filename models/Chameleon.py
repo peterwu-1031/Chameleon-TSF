@@ -73,6 +73,8 @@ class ChameleonEncoder(nn.Module):
                             d_state=configs.d_state,
                             d_kernel=configs.d_kernel,
                             mixer=configs.mixer and i == 0,
+                            kernel_tile=getattr(configs, 'kernel_tile', 8),
+                            stream_mixer=getattr(configs, 'stream_mixer', False),
                         ),
                         "drop": nn.Dropout(configs.dropout),
                     }
@@ -143,10 +145,10 @@ class Model(nn.Module):
                 mean = tail.mean(dim=1, keepdim=True)
                 std = tail.std(dim=1, keepdim=True)
                 std = std.clamp_min(1e-6)
-                if self.training:
-                    mean = mean + 0.1 * torch.randn_like(mean)
-                    std  = std * torch.exp(0.02 * torch.randn_like(std))
-                    std = std.clamp_min(1e-6)
+                # if self.training:
+                #     mean = mean + 0.1 * torch.randn_like(mean)
+                #     std  = std * torch.exp(0.02 * torch.randn_like(std))
+                #     std = std.clamp_min(1e-6)
                 x = (x - mean) / std
 
         # Encoding

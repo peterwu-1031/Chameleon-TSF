@@ -1,23 +1,33 @@
-Args in experiment:
-Namespace(model_id='traffic_1344_96_{0}', model='Chameleon', dataset='traffic', data_path='../dataset/traffic/traffic.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=1344, label_len=1, pred_len=96, n_layers=1, dropout=0.1, mixer=False, norm_len=168, layernorm=False, de_mean=False, revin=True, decompose='none', decomp_kernel_size=95, patch_len=168, patch_stride=168, a0=0.5, d_model=168, expand=1.0, d_state=4, d_kernel=128, epochs=100, patience=100, weight_decay=4e-05, step_size=1, gamma=0.9, batch_size=1, grad_accum=32, lr=0.0004, min_lr=1e-05, opt='Adam', loss_fn='MSE', save_test_results=False, seed=None, period=168)
-device: cuda
-train 10841
-number of parameters: 273104
->>>>>>>start training : traffic_1344_96_{0}_Chameleon_sl1344_prl96>>>>>>>>>>>>>>>>>>>>>>>>>>
+Data size:
 train 10841
 val 1661
 test 3413
-/var/spool/slurmd/job4949423/slurm_script: line 14: 1030017 Killed                  python -u run.py --data_path ../dataset/traffic/"$dataset".csv --model_id "$dataset"_"$sl"_"$pl"_"$rid" --model $model_name --dataset $dataset --ckpt_path ./checkpoints/ --seq_len $sl --pred_len $pl --n_layers 1 --patch_len 168 --patch_stride 168 --d_model 168 --revin --decompose none --decomp_kernel_size 95 --norm_len 168 --a0 0.5 --d_state 4 --expand 1.0 --d_kernel 128 --batch_size 1 --grad_accum 32 --dropout 0.1 --epochs 100 --patience 100 --lr 4e-4 --min_lr 1e-5 --weight_decay 4e-5 --gamma 0.9 --loss_fn MSE
+[compile] mixer=True: trying options-only (cudagraphs=OFF)...
+[compile] success: options-only(cudagraphs=OFF)
+number of parameters: 471027
+Compiled with torch.compile mode="options-only(cudagraphs=OFF)", cudagraphs=OFF (mixer=True, warmup=synthetic)
 Args in experiment:
-Namespace(model_id='traffic_1344_96_{0}', model='Chameleon', dataset='traffic', data_path='../dataset/traffic/traffic.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=1344, label_len=1, pred_len=96, n_layers=1, dropout=0.1, mixer=True, norm_len=168, layernorm=False, de_mean=False, revin=True, decompose='none', decomp_kernel_size=95, patch_len=168, patch_stride=168, a0=0.5, d_model=168, expand=1.0, d_state=4, d_kernel=128, epochs=100, patience=100, weight_decay=4e-05, step_size=1, gamma=0.9, batch_size=1, grad_accum=32, lr=0.0004, min_lr=1e-05, opt='Adam', loss_fn='MSE', save_test_results=False, seed=None, period=168)
-device: cuda
-train 10841
-number of parameters: 295929
->>>>>>>start training : traffic_1344_96_{0}_Chameleon_sl1344_prl96>>>>>>>>>>>>>>>>>>>>>>>>>>
-train 10841
-val 1661
-test 3413
-/var/spool/slurmd/job4949423/slurm_script: line 48: 1030119 Killed                  python -u run.py --data_path ../dataset/traffic/"$dataset".csv --model_id "$dataset"_"$sl"_"$pl"_"$rid" --model $model_name --dataset $dataset --ckpt_path ./checkpoints/ --seq_len $sl --pred_len $pl --n_layers 1 --patch_len 168 --patch_stride 168 --d_model 168 --revin --decompose none --decomp_kernel_size 95 --norm_len 168 --a0 0.5 --d_state 4 --expand 1.0 --d_kernel 128 --batch_size 1 --grad_accum 32 --dropout 0.1 --epochs 100 --patience 100 --lr 4e-4 --min_lr 1e-5 --weight_decay 4e-5 --gamma 0.9 --loss_fn MSE --mixer
-/var/spool/slurmd/job4949423/slurm_script: line 252: syntax error near unexpected token `done'
-/var/spool/slurmd/job4949423/slurm_script: line 252: `    done'
-slurmstepd: error: Detected 2 oom_kill events in StepId=4949423.batch. Some of the step tasks have been OOM Killed.
+Namespace(model_id='Chameleon_traffic_1344_96', model='Chameleon', dataset='traffic', data_path='../dataset/traffic/traffic.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=1344, label_len=1344, pred_len=96, n_layers=2, dropout=0.1, mixer=True, norm_len=168, layernorm=False, de_mean=False, revin=True, decompose='ma', decomp_kernel_size=95, patch_len=168, patch_stride=168, embed_dropout=0.1, d_model=168, expand=1.0, d_state=8, d_kernel=128, kernel_tile=512, stream_mixer=False, amp=True, epochs=200, patience=200, weight_decay=4e-05, step_size=1, gamma=0.95, batch_size=32, grad_accum=1, lr=0.0004, min_lr=1e-05, opt='Adam', loss_fn='Smooth_L1', beta=1.0, channel_dropout=0.5, save_test_results=False, compile=True, seed=0, deterministic=False, n_series=862)
+>>>>>>>start training : Chameleon_traffic_1344_96_seed0>>>>>>>>>>>>>>>>>>>>>>>>>>
+Epoch: 1 | Train Loss 0.11900 | Vali Loss 0.11997 | Test MSE 0.50397 MAE 0.37388
+Validation loss decreased (inf --> 0.119969).  Saving model ...
+Epoch: 2 | Train Loss 0.09232 | Vali Loss 0.09378 | Test MSE 0.41179 MAE 0.29854
+Validation loss decreased (0.119969 --> 0.093781).  Saving model ...
+Epoch: 3 | Train Loss 0.08827 | Vali Loss 0.09018 | Test MSE 0.39589 MAE 0.28328
+Validation loss decreased (0.093781 --> 0.090178).  Saving model ...
+Epoch: 4 | Train Loss 0.08642 | Vali Loss 0.08898 | Test MSE 0.38987 MAE 0.27742
+Validation loss decreased (0.090178 --> 0.088979).  Saving model ...
+Epoch: 5 | Train Loss 0.08525 | Vali Loss 0.08841 | Test MSE 0.38674 MAE 0.27438
+Validation loss decreased (0.088979 --> 0.088412).  Saving model ...
+Epoch: 6 | Train Loss 0.08479 | Vali Loss 0.08808 | Test MSE 0.38486 MAE 0.27256
+Validation loss decreased (0.088412 --> 0.088076).  Saving model ...
+Epoch: 7 | Train Loss 0.08426 | Vali Loss 0.08788 | Test MSE 0.38374 MAE 0.27143
+Validation loss decreased (0.088076 --> 0.087878).  Saving model ...
+Epoch: 8 | Train Loss 0.08376 | Vali Loss 0.08772 | Test MSE 0.38276 MAE 0.27058
+Validation loss decreased (0.087878 --> 0.087715).  Saving model ...
+Epoch: 9 | Train Loss 0.08359 | Vali Loss 0.08761 | Test MSE 0.38211 MAE 0.26997
+Validation loss decreased (0.087715 --> 0.087611).  Saving model ...
+Epoch: 10 | Train Loss 0.08327 | Vali Loss 0.08751 | Test MSE 0.38159 MAE 0.26948
+Validation loss decreased (0.087611 --> 0.087509).  Saving model ...
+Epoch: 11 | Train Loss 0.08308 | Vali Loss 0.08743 | Test MSE 0.38105 MAE 0.26904
+Validation loss decreased (0.087509 --> 0.087429).  Saving model ...

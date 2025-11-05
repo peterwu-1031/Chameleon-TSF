@@ -50,9 +50,9 @@ def chol_solve_psd(M: torch.Tensor, RHS: torch.Tensor) -> torch.Tensor:
 
 
 def _sanitize_all(M: torch.Tensor, nan_val: float = 0.0, clip: float = 1e6) -> torch.Tensor:
-    """Replace NaN/±Inf and clip magnitudes; in-place friendly."""
-    M = torch.nan_to_num(M, nan=nan_val, posinf=clip, neginf=-clip)
-    return M.clamp_(-clip, clip)
+    """Replace NaN/±Inf and clip magnitudes; avoid in-place ops to keep autograd safe."""
+    M2 = torch.nan_to_num(M, nan=nan_val, posinf=clip, neginf=-clip)
+    return M2.clamp(-clip, clip)
 
 def _col_norm(B: torch.Tensor, eps: float = 1e-8) -> torch.Tensor:
     """Column-normalize a K×r matrix."""
@@ -88,7 +88,7 @@ class CorrRQKernel(nn.Module):
       5) Blend: R_base = (1−λ) * Corr + λ * (Corr ⊙ W)
       6) Finish: unit diag → soft sparsify → Gershgorin shrink → SPD polish
     """
-    def __init__(self, d_ff: int, d_kernel: int):
+    def __init__(self, d_ff: int, d_kernel: int, tile_size: int = 8):
         super().__init__()
         self.d_ff = d_ff
         self.d_kernel = d_kernel
@@ -118,8 +118,8 @@ class CorrRQKernel(nn.Module):
         self.soft_tau = 0.01
 
         # Tiled path thresholds
-        self.tile_threshold = 64
-        self.tile_size = 64
+        self.tile_threshold = int(tile_size)
+        self.tile_size = int(tile_size)
 
     # ----- helpers -----
 
@@ -173,13 +173,12 @@ class CorrRQKernel(nn.Module):
     # ----- forward -----
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        """Dispatch to dense/tiled path depending on V; keep numerics in fp32."""
+        """Dispatch to dense/tiled path depending on V; keep small numerics in fp32, bulk in x.dtype."""
         V = x.size(2)
-        with torch.cuda.amp.autocast(enabled=False):
-            if V > self.tile_threshold:
-                R = self._forward_tiled(x, tile=self.tile_size)
-            else:
-                R = self._forward_dense(x)
+        if V > self.tile_threshold:
+            R = self._forward_tiled(x, tile=self.tile_size)
+        else:
+            R = self._forward_dense(x)
         return R.to(x.dtype)
 
     def _embed_norm_fp32(self, x: torch.Tensor) -> torch.Tensor:
@@ -204,64 +203,64 @@ class CorrRQKernel(nn.Module):
 
     def _features(self, E: torch.Tensor):
         """Assemble metric features: EL = concat([E * S, E @ B]) with col-normalized B."""
-        with torch.no_grad():
-            torch.nan_to_num_(self.B_raw, nan=0.0, posinf=1e3, neginf=-1e3)
-        Bfac = _col_norm(self.B_raw)                      # [K, r]
+        Bclean = torch.nan_to_num(self.B_raw, nan=0.0, posinf=1e3, neginf=-1e3)
+        Bfac = _col_norm(Bclean)                          # [K, r]
         EL = torch.cat([E * self.S, E @ Bfac], dim=-1)    # [B, L, V, K+r]
         EL = _sanitize_all(EL)
         return Bfac, EL
 
     def _forward_dense(self, x: torch.Tensor) -> torch.Tensor:
-        E = self._embed_norm_fp32(x)                          # [B, L, V, K], fp32
-        Corr = (E @ E.transpose(-1, -2)).clamp(-1.0, 1.0)     # [B, L, V, V]
+        out_dtype = x.dtype
+        E32 = self._embed_norm_fp32(x)                          # [B, L, V, K], fp32
+        Corr = (E32 @ E32.transpose(-1, -2)).clamp(-1.0, 1.0).to(out_dtype)  # [B, L, V, V]
 
-        _, EL = self._features(E)                             # fp32
+        _, EL32 = self._features(E32)                           # fp32
 
         # Pairwise squared distances (variance-normalized per (B,L))
-        sq  = (EL ** 2).sum(dim=-1, keepdim=True)             # [B, L, V, 1]
-        dot = EL @ EL.transpose(-1, -2)                       # [B, L, V, V]
-        D2  = (sq + sq.transpose(-1, -2) - 2.0 * dot).clamp_min(0.0)
+        sq32  = (EL32 ** 2).sum(dim=-1, keepdim=True)           # [B, L, V, 1]
+        dot32 = EL32 @ EL32.transpose(-1, -2)                   # [B, L, V, V]
+        D2_32 = (sq32 + sq32.transpose(-1, -2) - 2.0 * dot32).clamp_min(0.0)
 
-        denom = self._pair_scale(EL).detach()                 # [B, L, 1, 1]
-        D2n = _sanitize_all((D2 / denom).clamp_(0.0, 1e6))
+        denom32 = self._pair_scale(EL32).detach()               # [B, L, 1, 1]
+        D2n = _sanitize_all((D2_32 / denom32).clamp_(0.0, 1e6)).to(out_dtype)
 
         # RQ weights and blend with cosine Corr
-        a = self.alpha.to(D2n.dtype)
-        W = (1.0 + 0.5 * D2n).pow(-a)                         # [B, L, V, V]
+        a = self.alpha.to(out_dtype)
+        W = (1.0 + 0.5 * D2n).pow(-a)                           # [B, L, V, V]
         W = 0.5 * (W + W.transpose(-1, -2))
 
         R_base = (1.0 - self.lam) * Corr + self.lam * (Corr * W)
         R_base = 0.5 * (R_base + R_base.transpose(-1, -2))
         R_base = _sanitize_all(R_base)
 
-        return self._finish_R(R_base).float()
+        return self._finish_R(R_base).to(out_dtype)
 
     def _forward_tiled(self, x: torch.Tensor, tile: int) -> torch.Tensor:
         B, L, V, _ = x.shape
-        E = self._embed_norm_fp32(x)
-        _, EL = self._features(E)
-        denom = self._pair_scale(EL).detach()                 # [B, L, 1, 1]
-        a = self.alpha.to(EL.dtype)
+        out_dtype = x.dtype
+        E32 = self._embed_norm_fp32(x)
+        _, EL32 = self._features(E32)
+        denom32 = self._pair_scale(EL32).detach()             # [B, L, 1, 1]
+        a = self.alpha.to(out_dtype)
 
-        R_base = x.new_zeros((B, L, V, V), dtype=torch.float32)
+        R_base = x.new_zeros((B, L, V, V), dtype=out_dtype)
         for i0 in range(0, V, tile):
             i1 = min(i0 + tile, V)
-            Ei, ELi = E[..., i0:i1, :], EL[..., i0:i1, :]
-            sq_i = (ELi ** 2).sum(dim=-1, keepdim=True)
+            Ei32, ELi32 = E32[..., i0:i1, :], EL32[..., i0:i1, :]
+            sq_i = (ELi32 ** 2).sum(dim=-1, keepdim=True)
 
             for j0 in range(i0, V, tile):
                 j1 = min(j0 + tile, V)
-                Ej, ELj = E[..., j0:j1, :], EL[..., j0:j1, :]
-                sq_j = (ELj ** 2).sum(dim=-1, keepdim=True)
+                Ej32, ELj32 = E32[..., j0:j1, :], EL32[..., j0:j1, :]
+                sq_j = (ELj32 ** 2).sum(dim=-1, keepdim=True)
 
-                Corr_block = (Ei @ Ej.transpose(-1, -2)).clamp(-1.0, 1.0)
+                Corr_block = (Ei32 @ Ej32.transpose(-1, -2)).clamp(-1.0, 1.0).to(out_dtype)
 
-                dot_block  = ELi @ ELj.transpose(-1, -2)
-                D2_block   = (sq_i + sq_j.transpose(-1, -2) - 2.0 * dot_block).clamp_min(0.0)
-                D2n_block  = _sanitize_all((D2_block / denom).clamp_(0.0, 1e6))
+                dot_block32  = ELi32 @ ELj32.transpose(-1, -2)
+                D2_block32   = (sq_i + sq_j.transpose(-1, -2) - 2.0 * dot_block32).clamp_min(0.0)
+                D2n_block    = _sanitize_all((D2_block32 / denom32).clamp_(0.0, 1e6)).to(out_dtype)
 
                 W_block    = (1.0 + 0.5 * D2n_block).pow(-a)
-                W_block    = 0.5 * (W_block + W_block.transpose(-1, -2))
 
                 Rb = (1.0 - self.lam) * Corr_block + self.lam * (Corr_block * W_block)
 
@@ -271,7 +270,7 @@ class CorrRQKernel(nn.Module):
 
         R_base = 0.5 * (R_base + R_base.transpose(-1, -2))
         R_base = _sanitize_all(R_base)
-        return self._finish_R(R_base).float()
+        return self._finish_R(R_base).to(out_dtype)
 
     def _finish_R(self, R_base: torch.Tensor) -> torch.Tensor:
         """

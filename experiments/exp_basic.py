@@ -1,4 +1,5 @@
 import os
+import sys
 import io
 import re
 import logging
@@ -7,6 +8,10 @@ from contextlib import contextmanager, redirect_stdout, redirect_stderr
 import torch
 import torch.nn as nn
 import torch._dynamo as _dynamo
+try:
+    import torch.distributed as dist
+except Exception:
+    dist = None
 
 from models import SFNN, Chameleon
 
@@ -46,10 +51,16 @@ class _MsgFilter(logging.Filter):
 
 def install_quiet_inductor_logging():
     """
-    Suppress Triton/Inductor autotune logs while keeping true failures visible.
+    Suppress autotune logs while keeping true failures visible.
     Call once early (before compiling / warmup).
     """
-    targets = ["torch._inductor", "torch._inductor.select_algorithm", "torch._dynamo", "triton"]
+    targets = [
+        "torch._inductor",
+        "torch._inductor.select_algorithm",
+        "torch._dynamo",
+        "triton",
+        "torch.fx.experimental.symbolic_shapes",
+    ]
     for name in targets:
         lg = logging.getLogger(name)
         lg.setLevel(logging.CRITICAL)
@@ -177,6 +188,15 @@ class Exp_Basic(object):
         self.args = args
         self.model_dict = {'SFNN': SFNN, 'Chameleon': Chameleon}
 
+        # Distributed init (if torchrun provided env) and silence non-main ranks early
+        self._setup_distributed()
+        try:
+            if getattr(self, 'rank', 0) != 0:
+                sys.stdout = open(os.devnull, 'w')
+                sys.stderr = open(os.devnull, 'w')
+        except Exception:
+            pass
+
         # Global defaults (avoid stray float64; allow fast matmul kernels)
         try:
             torch.set_default_dtype(torch.float32)
@@ -198,17 +218,26 @@ class Exp_Basic(object):
         val_data,   val_loader   = self._get_data(flag='val')
         test_data,  test_loader  = self._get_data(flag='test')
 
-        # Consolidated data sizes printout
-        try:
-            tr_n = len(train_data) if train_data is not None else 0
-            va_n = len(val_data) if val_data is not None else 0
-            te_n = len(test_data) if test_data is not None else 0
-            print("Data size:")
-            print(f"train {tr_n}")
-            print(f"val {va_n}")
-            print(f"test {te_n}")
-        except Exception:
-            pass
+        # Print args first (rank-0 only), after enriching with n_series when available
+        if self.is_main_process():
+            try:
+                print('Args in experiment:')
+                print(self.args)
+            except Exception:
+                pass
+
+        # Consolidated data sizes printout (rank-0 only)
+        if self.is_main_process():
+            try:
+                tr_n = len(train_data) if train_data is not None else 0
+                va_n = len(val_data) if val_data is not None else 0
+                te_n = len(test_data) if test_data is not None else 0
+                print("Data size:")
+                print(f"train {tr_n}")
+                print(f"val {va_n}")
+                print(f"test {te_n}")
+            except Exception:
+                pass
 
         # Record series count if available
         if hasattr(train_data, "data_x"):
@@ -220,6 +249,13 @@ class Exp_Basic(object):
 
         # Build model on target device
         self.model = self._build_model().to(self.device, dtype=torch.float32)
+
+        # Wrap with DDP if distributed
+        self.is_distributed = bool((dist is not None) and dist.is_available() and dist.is_initialized())
+        if self.is_distributed and (self.world_size or 1) > 1:
+            from torch.nn.parallel import DistributedDataParallel as DDP
+            device_ids = [self.device.index] if (self.device.type == 'cuda') else None
+            self.model = DDP(self.model, device_ids=device_ids)
 
         # Switches
         mixer_on   = bool(self.args.mixer)     # cudagraphs if False
@@ -294,9 +330,10 @@ class Exp_Basic(object):
         except Exception as e:
             self._compile_error = repr(e)
 
-        # Reports
-        n_para = sum(p.numel() for p in self.model.parameters())
-        print(f'number of parameters: {n_para}')
+        # Reports (rank-0 only)
+        if self.is_main_process():
+            n_para = sum(p.numel() for p in self.model.parameters())
+            print(f'number of parameters: {n_para}')
 
         compiled_wrapper = False
         try:
@@ -305,16 +342,17 @@ class Exp_Basic(object):
         except Exception:
             pass
 
-        if compiled_wrapper:
-            cg = "OFF" if mixer_on else "ON"
-            origin = getattr(self, "_warmup_origin", None) or "synthetic"
-            print(f'Compiled with torch.compile mode="{self._compiled_mode or "unknown"}", cudagraphs={cg} (mixer={mixer_on}, warmup={origin})')
-        else:
-            if compile_on:
+        if self.is_main_process():
+            if compiled_wrapper:
+                cg = "OFF" if mixer_on else "ON"
                 origin = getattr(self, "_warmup_origin", None) or "synthetic"
-                print(f"Running in eager mode (no torch.compile wrapper). warmup={origin}")
+                print(f'Compiled with torch.compile mode="{self._compiled_mode or "unknown"}", cudagraphs={cg} (mixer={mixer_on}, warmup={origin})')
             else:
-                print("Compile disabled by args.compile=False → running eager mode.")
+                if compile_on:
+                    origin = getattr(self, "_warmup_origin", None) or "synthetic"
+                    print(f"Running in eager mode (no torch.compile wrapper). warmup={origin}")
+                else:
+                    print("Compile disabled by args.compile=False → running eager mode.")
 
         # ---------------------- optimizer / loss before warmups ----------------------
         self.optimizer, self.loss_fn = self._build_optimizer_and_loss()
@@ -593,7 +631,40 @@ class Exp_Basic(object):
         return opt, loss_fn
 
     def _acquire_device(self):
-        return torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+        # Prefer local_rank device when distributed
+        if (dist is not None) and dist.is_available() and dist.is_initialized() and torch.cuda.is_available():
+            local_rank = int(os.environ.get('LOCAL_RANK', '0'))
+            torch.cuda.set_device(local_rank)
+            return torch.device(f'cuda:{local_rank}')
+        if torch.cuda.is_available():
+            return torch.device('cuda')
+        return torch.device('cpu')
+
+    # -------------------------- distributed helpers --------------------------
+    def _setup_distributed(self):
+        self.rank = 0
+        self.world_size = 1
+        self.local_rank = 0
+        if (dist is None) or (not torch.cuda.is_available() and (os.environ.get('RANK') is None)):
+            return
+        # Detect torchrun env
+        rank = os.environ.get('RANK')
+        world = os.environ.get('WORLD_SIZE')
+        local = os.environ.get('LOCAL_RANK')
+        if rank is None or world is None:
+            return
+        self.rank = int(rank)
+        self.world_size = int(world)
+        self.local_rank = int(local or 0)
+        if not ((dist is not None) and dist.is_available() and dist.is_initialized()):
+            backend = 'nccl' if torch.cuda.is_available() else 'gloo'
+            dist.init_process_group(backend=backend, rank=self.rank, world_size=self.world_size)
+
+    def is_main_process(self) -> bool:
+        try:
+            return (self.rank == 0)
+        except Exception:
+            return True
 
     def _get_data(self, flag='train'):
         """

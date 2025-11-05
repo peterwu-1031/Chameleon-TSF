@@ -16,6 +16,11 @@ import torch.nn as nn
 import torch.nn.functional as F
 from typing import Optional, Tuple
 
+
+def _unwrap_model(model: nn.Module) -> nn.Module:
+    """Return the underlying module if wrapped in DataParallel/DDP; else the model itself."""
+    return getattr(model, 'module', model)
+
 class Scan_ewmul(nn.Module):
     """
     Fully vectorized scan for h_t = A_t * h_{t-1} + X_t (elementwise over all features).
@@ -244,7 +249,7 @@ class Scan_matmatmul(nn.Module):
 
 
 class EarlyStopping:
-    def __init__(self, patience=10, verbose=False, delta=0):
+    def __init__(self, patience=10, verbose=False, delta=0, enable_save: bool = True):
         self.patience = patience
         self.verbose = verbose
         self.counter = 0
@@ -252,6 +257,7 @@ class EarlyStopping:
         self.early_stop = False
         self.val_loss_min = np.inf
         self.delta = delta
+        self.enable_save = enable_save
 
     def __call__(self, val_loss, model, path, state: dict | None = None):
         score = -val_loss
@@ -268,10 +274,14 @@ class EarlyStopping:
             self.counter = 0
 
     def save_checkpoint(self, val_loss, model, path, state: dict | None = None):
+        if not self.enable_save:
+            # Skip disk IO on non-main ranks; still track current best
+            self.val_loss_min = val_loss
+            return
         if self.verbose:
             print(f'Validation loss decreased ({self.val_loss_min:.6f} --> {val_loss:.6f}).  Saving model ...')
-        # Save full training state if provided; otherwise save model weights only
-        save_obj = state if state is not None else model.state_dict()
+        # Save full training state if provided; otherwise save unwrapped model weights
+        save_obj = state if state is not None else _unwrap_model(model).state_dict()
         torch.save(save_obj, path + '/' + 'checkpoint.pth')
         self.val_loss_min = val_loss
 

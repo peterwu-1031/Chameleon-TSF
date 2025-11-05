@@ -63,9 +63,12 @@ if __name__ == '__main__':
     parser.add_argument('--patch_stride', type=int, default=None, help='Stride between patches; defaults to patch_len')
     parser.add_argument('--embed_dropout', type=float, default=None, help='Embedding dropout rate')
     parser.add_argument('--d_model', type=int, default=None, help='Token/embedding dimension; defaults to patch_len')
-    parser.add_argument('--expand', type=float, default=2.0, help='Expansion ratio for Mamba')
+    parser.add_argument('--expand', type=float, default=1.0, help='Expansion ratio for Mamba')
     parser.add_argument('--d_state', type=int, default=None, help='Mamba hidden state dimension; defaults to ceil(seq_len / patch_len)')
     parser.add_argument('--d_kernel', type=int, default=None, help='Mamba kernel/channel-mixing dimension; defaults to d_model')
+    parser.add_argument('--kernel_tile', type=int, default=8, help='Tile size for Corr kernel; sets both tile size and threshold')
+    parser.add_argument('--stream_mixer', action='store_true', default=False, help='Stream mixer over time to avoid storing [L,V,V] tensors')
+    parser.add_argument('--amp', action='store_true', default=False, help='Enable mixed precision (bf16 autocast)')
 
     # -----------------------
     # Optimization & training
@@ -83,7 +86,7 @@ if __name__ == '__main__':
     parser.add_argument('--loss_fn', type=str, default='MSE', help='Loss: [MSE, MAE, SMOOTH_L1]')
     parser.add_argument('--beta', type=float, default=1.0, help='Beta for SmoothL1Loss')
     parser.add_argument('--channel_dropout', type=float, default=0.0, help='Channel dropout rate')
-    parser.add_argument('--save_test_results', action='store_true', help='Save test results to ./')
+    parser.add_argument('--save_test_results', action='store_true', default=False, help='Save test results to ./')
     parser.add_argument('--compile', action='store_true', default=False, help='Use torch.compile')
     parser.add_argument('--seed', type=int, default=None, help='Random seed (Python/NumPy/PyTorch)')
     parser.add_argument('--deterministic', action='store_true', default=False, help='Enable fully deterministic (slower) kernels')
@@ -173,14 +176,21 @@ if __name__ == '__main__':
     # -----------------------
     # Run experiment
     # -----------------------
-    print('Args in experiment:')
-    print(args)
-
     setting = f'{args.model_id}'
 
     exp = Exp(args)
-    print(f'>>>>>>>start training : {setting}>>>>>>>>>>>>>>>>>>>>>>>>>>')
+
+    # Rank-0 only prints to avoid duplicates under DDP
+    try:
+        is_main = exp.is_main_process()
+    except Exception:
+        is_main = True
+
+    seed = f'_seed{args.seed}' if args.seed is not None else ''
+    if is_main:
+        print(f'>>>>>>>start training : {setting}{seed}>>>>>>>>>>>>>>>>>>>>>>>>>>')
     exp.train(setting)
-    print(f'>>>>>>>testing : {setting}<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<')
+    if is_main:
+        print(f'>>>>>>>testing : {setting}{seed}<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<')
     exp.test(setting)
 

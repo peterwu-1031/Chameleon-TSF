@@ -7,6 +7,10 @@ Sections:
 """
 from data_provider.data_loader import Dataset_ETT_hour, Dataset_ETT_minute, Dataset_Custom, Dataset_Solar, Dataset_PEMS
 from torch.utils.data import DataLoader
+try:
+    import torch.distributed as dist
+except Exception:
+    dist = None
 
 data_dict = {
     'etth1': Dataset_ETT_hour,
@@ -45,11 +49,23 @@ def data_provider(args, flag):
         target=args.target,
         freq=freq,
     )
+    # Distributed sampler if process group initialized
+    sampler = None
+    if (dist is not None) and dist.is_available() and dist.is_initialized():
+        from torch.utils.data.distributed import DistributedSampler
+        sampler = DistributedSampler(
+            dataset=data_set,
+            shuffle=shuffle_flag,
+            drop_last=drop_last,
+        )
+        shuffle_flag = False
+
     # Size printing handled centrally after all splits are loaded
     data_loader = DataLoader(
         data_set,
         batch_size=batch_size,
         shuffle=shuffle_flag,
+        sampler=sampler,
         drop_last=drop_last,
         pin_memory=pin_memory
     )
