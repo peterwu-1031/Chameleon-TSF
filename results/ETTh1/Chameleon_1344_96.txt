@@ -105,3 +105,190 @@ Epoch: 78 | Train Loss 0.38439 | Vali Loss 0.56925 | Test MSE 0.34448 MAE 0.3849
 Epoch: 79 | Train Loss 0.38437 | Vali Loss 0.56922 | Test MSE 0.34446 MAE 0.38489
 Epoch: 80 | Train Loss 0.38448 | Vali Loss 0.56943 | Test MSE 0.34446 MAE 0.38490
 Epoch: 81 | Train Loss 0.38415 | Vali Loss 0.56930 | Test MSE 0.34446 MAE 0.38490
+Epoch: 82 | Train Loss 0.38431 | Vali Loss 0.56935 | Test MSE 0.34441 MAE 0.38486
+Epoch: 83 | Train Loss 0.38407 | Vali Loss 0.56943 | Test MSE 0.34440 MAE 0.38486
+Epoch: 84 | Train Loss 0.38407 | Vali Loss 0.56921 | Test MSE 0.34440 MAE 0.38487
+Epoch: 85 | Train Loss 0.38439 | Vali Loss 0.56932 | Test MSE 0.34438 MAE 0.38486
+Epoch: 86 | Train Loss 0.38405 | Vali Loss 0.56946 | Test MSE 0.34441 MAE 0.38487
+Epoch: 87 | Train Loss 0.38374 | Vali Loss 0.56940 | Test MSE 0.34440 MAE 0.38489
+Epoch: 88 | Train Loss 0.38370 | Vali Loss 0.56929 | Test MSE 0.34442 MAE 0.38487
+Epoch: 89 | Train Loss 0.38357 | Vali Loss 0.56948 | Test MSE 0.34446 MAE 0.38491
+Epoch: 90 | Train Loss 0.38362 | Vali Loss 0.56937 | Test MSE 0.34442 MAE 0.38489
+Epoch: 91 | Train Loss 0.38390 | Vali Loss 0.56945 | Test MSE 0.34442 MAE 0.38492
+Epoch: 92 | Train Loss 0.38370 | Vali Loss 0.56952 | Test MSE 0.34443 MAE 0.38494
+Epoch: 93 | Train Loss 0.38383 | Vali Loss 0.56928 | Test MSE 0.34437 MAE 0.38489
+Epoch: 94 | Train Loss 0.38364 | Vali Loss 0.56919 | Test MSE 0.34436 MAE 0.38490
+Epoch: 95 | Train Loss 0.38361 | Vali Loss 0.56904 | Test MSE 0.34432 MAE 0.38490
+Epoch: 96 | Train Loss 0.38384 | Vali Loss 0.56909 | Test MSE 0.34433 MAE 0.38488
+Epoch: 97 | Train Loss 0.38391 | Vali Loss 0.56929 | Test MSE 0.34429 MAE 0.38486
+Epoch: 98 | Train Loss 0.38371 | Vali Loss 0.56927 | Test MSE 0.34430 MAE 0.38487
+Epoch: 99 | Train Loss 0.38371 | Vali Loss 0.56933 | Test MSE 0.34430 MAE 0.38486
+Epoch: 100 | Train Loss 0.38394 | Vali Loss 0.56927 | Test MSE 0.34429 MAE 0.38484
+Epoch: 101 | Train Loss 0.38370 | Vali Loss 0.56915 | Test MSE 0.34424 MAE 0.38481
+Epoch: 102 | Train Loss 0.38324 | Vali Loss 0.56938 | Test MSE 0.34428 MAE 0.38483
+Epoch: 103 | Train Loss 0.38346 | Vali Loss 0.56918 | Test MSE 0.34428 MAE 0.38482
+Epoch: 104 | Train Loss 0.38327 | Vali Loss 0.56922 | Test MSE 0.34426 MAE 0.38482
+Epoch: 105 | Train Loss 0.38358 | Vali Loss 0.56949 | Test MSE 0.34436 MAE 0.38488
+Epoch: 106 | Train Loss 0.38327 | Vali Loss 0.56946 | Test MSE 0.34434 MAE 0.38489
+Epoch: 107 | Train Loss 0.38351 | Vali Loss 0.56941 | Test MSE 0.34436 MAE 0.38493
+Epoch: 108 | Train Loss 0.38313 | Vali Loss 0.56934 | Test MSE 0.34437 MAE 0.38492
+Epoch: 109 | Train Loss 0.38309 | Vali Loss 0.56941 | Test MSE 0.34439 MAE 0.38493
+Epoch: 110 | Train Loss 0.38330 | Vali Loss 0.56935 | Test MSE 0.34441 MAE 0.38493
+Epoch: 111 | Train Loss 0.38314 | Vali Loss 0.56944 | Test MSE 0.34441 MAE 0.38492
+Epoch: 112 | Train Loss 0.38312 | Vali Loss 0.56937 | Test MSE 0.34433 MAE 0.38490
+Epoch: 113 | Train Loss 0.38302 | Vali Loss 0.56934 | Test MSE 0.34441 MAE 0.38493
+Epoch: 114 | Train Loss 0.38297 | Vali Loss 0.56931 | Test MSE 0.34442 MAE 0.38496
+Epoch: 115 | Train Loss 0.38303 | Vali Loss 0.56947 | Test MSE 0.34432 MAE 0.38490
+Epoch: 116 | Train Loss 0.38339 | Vali Loss 0.56950 | Test MSE 0.34431 MAE 0.38490
+Epoch: 117 | Train Loss 0.38287 | Vali Loss 0.56953 | Test MSE 0.34431 MAE 0.38491
+Epoch: 118 | Train Loss 0.38306 | Vali Loss 0.56943 | Test MSE 0.34434 MAE 0.38492
+Epoch: 119 | Train Loss 0.38288 | Vali Loss 0.56935 | Test MSE 0.34428 MAE 0.38492
+Epoch: 120 | Train Loss 0.38301 | Vali Loss 0.56937 | Test MSE 0.34432 MAE 0.38493
+Epoch: 121 | Train Loss 0.38309 | Vali Loss 0.56922 | Test MSE 0.34428 MAE 0.38492
+Epoch: 122 | Train Loss 0.38244 | Vali Loss 0.56927 | Test MSE 0.34428 MAE 0.38491
+Epoch: 123 | Train Loss 0.38258 | Vali Loss 0.56943 | Test MSE 0.34427 MAE 0.38492
+Epoch: 124 | Train Loss 0.38279 | Vali Loss 0.56939 | Test MSE 0.34426 MAE 0.38491
+Epoch: 125 | Train Loss 0.38273 | Vali Loss 0.56955 | Test MSE 0.34428 MAE 0.38493
+Epoch: 126 | Train Loss 0.38281 | Vali Loss 0.56942 | Test MSE 0.34429 MAE 0.38494
+Epoch: 127 | Train Loss 0.38270 | Vali Loss 0.56936 | Test MSE 0.34425 MAE 0.38493
+Epoch: 128 | Train Loss 0.38277 | Vali Loss 0.56923 | Test MSE 0.34425 MAE 0.38492
+Epoch: 129 | Train Loss 0.38241 | Vali Loss 0.56916 | Test MSE 0.34430 MAE 0.38494
+Epoch: 130 | Train Loss 0.38280 | Vali Loss 0.56911 | Test MSE 0.34425 MAE 0.38492
+Epoch: 131 | Train Loss 0.38273 | Vali Loss 0.56913 | Test MSE 0.34428 MAE 0.38492
+Epoch: 132 | Train Loss 0.38247 | Vali Loss 0.56912 | Test MSE 0.34427 MAE 0.38492
+Epoch: 133 | Train Loss 0.38270 | Vali Loss 0.56912 | Test MSE 0.34422 MAE 0.38490
+Epoch: 134 | Train Loss 0.38256 | Vali Loss 0.56922 | Test MSE 0.34429 MAE 0.38494
+Epoch: 135 | Train Loss 0.38246 | Vali Loss 0.56928 | Test MSE 0.34427 MAE 0.38491
+Epoch: 136 | Train Loss 0.38241 | Vali Loss 0.56919 | Test MSE 0.34423 MAE 0.38490
+Epoch: 137 | Train Loss 0.38243 | Vali Loss 0.56934 | Test MSE 0.34424 MAE 0.38493
+Epoch: 138 | Train Loss 0.38278 | Vali Loss 0.56944 | Test MSE 0.34424 MAE 0.38492
+Epoch: 139 | Train Loss 0.38218 | Vali Loss 0.56954 | Test MSE 0.34424 MAE 0.38495
+Epoch: 140 | Train Loss 0.38224 | Vali Loss 0.56926 | Test MSE 0.34421 MAE 0.38492
+Epoch: 141 | Train Loss 0.38242 | Vali Loss 0.56930 | Test MSE 0.34420 MAE 0.38493
+Epoch: 142 | Train Loss 0.38193 | Vali Loss 0.56936 | Test MSE 0.34424 MAE 0.38497
+Epoch: 143 | Train Loss 0.38227 | Vali Loss 0.56920 | Test MSE 0.34421 MAE 0.38496
+Epoch: 144 | Train Loss 0.38195 | Vali Loss 0.56930 | Test MSE 0.34428 MAE 0.38498
+Epoch: 145 | Train Loss 0.38230 | Vali Loss 0.56925 | Test MSE 0.34423 MAE 0.38495
+Epoch: 146 | Train Loss 0.38236 | Vali Loss 0.56913 | Test MSE 0.34424 MAE 0.38495
+Epoch: 147 | Train Loss 0.38238 | Vali Loss 0.56892 | Test MSE 0.34422 MAE 0.38493
+Epoch: 148 | Train Loss 0.38223 | Vali Loss 0.56902 | Test MSE 0.34424 MAE 0.38494
+Epoch: 149 | Train Loss 0.38246 | Vali Loss 0.56904 | Test MSE 0.34425 MAE 0.38496
+Epoch: 150 | Train Loss 0.38217 | Vali Loss 0.56908 | Test MSE 0.34422 MAE 0.38494
+>>>>>>>testing : Chameleon_ETTh1_1344_96_seed9<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+[test] mse:0.34597604299413043, mae:0.38555832802765266
+Args in experiment:
+Namespace(model_id='Chameleon_ETTh1_1344_96', model='Chameleon', dataset='etth1', data_path='../dataset/ETT-small/ETTh1.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=1344, label_len=1344, pred_len=96, e_layers=1, dropout=0.5, mixer=True, norm_len=168, layernorm=False, de_mean=False, revin=True, decompose='ma', decomp_kernel_size=49, patch_len=336, patch_stride=336, d_model=336, expand=1.0, d_state=8, d_kernel=64, d_layers=0, enc_dropout=0.5, kernel_tile=8, amp=False, epochs=150, patience=150, weight_decay=0.00025, step_size=1, gamma=0.95, batch_size=64, grad_accum=1, lr=0.00015, min_lr=1.5e-05, opt='Adam', loss_fn='MAE', beta=0.0, channel_dropout=0.0, resume=False, save_test_results=False, compile=True, seed=8, deterministic=False)
+Data size:
+train 7201
+val 2785
+test 2785
+[compile] mixer=True: trying options-only (cudagraphs=OFF)...
+[compile] success: options-only(cudagraphs=OFF)
+number of parameters: 951834
+Compiled with torch.compile mode="options-only(cudagraphs=OFF)", cudagraphs=OFF (mixer=True, warmup=synthetic)
+>>>>>>>start training : Chameleon_ETTh1_1344_96_seed8>>>>>>>>>>>>>>>>>>>>>>>>>>
+Epoch: 1 | Train Loss 0.51530 | Vali Loss 0.73445 | Test MSE 0.58684 MAE 0.51309
+Validation loss decreased (inf --> 0.734454).  Saving model ...
+Epoch: 2 | Train Loss 0.46364 | Vali Loss 0.66058 | Test MSE 0.45759 MAE 0.45469
+Validation loss decreased (0.734454 --> 0.660583).  Saving model ...
+Epoch: 3 | Train Loss 0.44242 | Vali Loss 0.61907 | Test MSE 0.39919 MAE 0.42349
+Validation loss decreased (0.660583 --> 0.619068).  Saving model ...
+Epoch: 4 | Train Loss 0.42987 | Vali Loss 0.59596 | Test MSE 0.37279 MAE 0.40720
+Validation loss decreased (0.619068 --> 0.595956).  Saving model ...
+Epoch: 5 | Train Loss 0.42070 | Vali Loss 0.58357 | Test MSE 0.36024 MAE 0.39848
+Validation loss decreased (0.595956 --> 0.583569).  Saving model ...
+Epoch: 6 | Train Loss 0.41428 | Vali Loss 0.57670 | Test MSE 0.35408 MAE 0.39367
+Validation loss decreased (0.583569 --> 0.576696).  Saving model ...
+Epoch: 7 | Train Loss 0.40960 | Vali Loss 0.57287 | Test MSE 0.35080 MAE 0.39082
+Validation loss decreased (0.576696 --> 0.572871).  Saving model ...
+Epoch: 8 | Train Loss 0.40582 | Vali Loss 0.57075 | Test MSE 0.34887 MAE 0.38899
+Validation loss decreased (0.572871 --> 0.570754).  Saving model ...
+Epoch: 9 | Train Loss 0.40323 | Vali Loss 0.56973 | Test MSE 0.34778 MAE 0.38779
+Validation loss decreased (0.570754 --> 0.569733).  Saving model ...
+Epoch: 10 | Train Loss 0.40049 | Vali Loss 0.56911 | Test MSE 0.34701 MAE 0.38693
+Validation loss decreased (0.569733 --> 0.569108).  Saving model ...
+Epoch: 11 | Train Loss 0.39862 | Vali Loss 0.56878 | Test MSE 0.34642 MAE 0.38629
+Validation loss decreased (0.569108 --> 0.568776).  Saving model ...
+Epoch: 12 | Train Loss 0.39747 | Vali Loss 0.56859 | Test MSE 0.34610 MAE 0.38590
+Validation loss decreased (0.568776 --> 0.568587).  Saving model ...
+Epoch: 13 | Train Loss 0.39575 | Vali Loss 0.56877 | Test MSE 0.34586 MAE 0.38562
+Epoch: 14 | Train Loss 0.39465 | Vali Loss 0.56904 | Test MSE 0.34571 MAE 0.38549
+Epoch: 15 | Train Loss 0.39394 | Vali Loss 0.56920 | Test MSE 0.34569 MAE 0.38540
+Epoch: 16 | Train Loss 0.39294 | Vali Loss 0.56915 | Test MSE 0.34562 MAE 0.38533
+Epoch: 17 | Train Loss 0.39202 | Vali Loss 0.56960 | Test MSE 0.34557 MAE 0.38529
+Epoch: 18 | Train Loss 0.39181 | Vali Loss 0.56989 | Test MSE 0.34554 MAE 0.38527
+Epoch: 19 | Train Loss 0.39087 | Vali Loss 0.56981 | Test MSE 0.34543 MAE 0.38519
+Epoch: 20 | Train Loss 0.39068 | Vali Loss 0.56986 | Test MSE 0.34529 MAE 0.38512
+Epoch: 21 | Train Loss 0.39025 | Vali Loss 0.56996 | Test MSE 0.34521 MAE 0.38507
+Epoch: 22 | Train Loss 0.38934 | Vali Loss 0.56998 | Test MSE 0.34517 MAE 0.38505
+Epoch: 23 | Train Loss 0.38936 | Vali Loss 0.57023 | Test MSE 0.34504 MAE 0.38497
+Epoch: 24 | Train Loss 0.38885 | Vali Loss 0.57000 | Test MSE 0.34502 MAE 0.38495
+Epoch: 25 | Train Loss 0.38886 | Vali Loss 0.57031 | Test MSE 0.34497 MAE 0.38494
+Epoch: 26 | Train Loss 0.38836 | Vali Loss 0.57044 | Test MSE 0.34489 MAE 0.38494
+Epoch: 27 | Train Loss 0.38843 | Vali Loss 0.57024 | Test MSE 0.34480 MAE 0.38488
+Epoch: 28 | Train Loss 0.38817 | Vali Loss 0.57036 | Test MSE 0.34476 MAE 0.38488
+Epoch: 29 | Train Loss 0.38768 | Vali Loss 0.57051 | Test MSE 0.34479 MAE 0.38488
+Epoch: 30 | Train Loss 0.38787 | Vali Loss 0.57045 | Test MSE 0.34479 MAE 0.38491
+Epoch: 31 | Train Loss 0.38752 | Vali Loss 0.57058 | Test MSE 0.34478 MAE 0.38489
+Epoch: 32 | Train Loss 0.38758 | Vali Loss 0.57054 | Test MSE 0.34471 MAE 0.38488
+Epoch: 33 | Train Loss 0.38722 | Vali Loss 0.57039 | Test MSE 0.34463 MAE 0.38481
+Epoch: 34 | Train Loss 0.38698 | Vali Loss 0.57028 | Test MSE 0.34465 MAE 0.38482
+Epoch: 35 | Train Loss 0.38685 | Vali Loss 0.57013 | Test MSE 0.34457 MAE 0.38477
+Epoch: 36 | Train Loss 0.38654 | Vali Loss 0.57032 | Test MSE 0.34458 MAE 0.38480
+Epoch: 37 | Train Loss 0.38673 | Vali Loss 0.57052 | Test MSE 0.34461 MAE 0.38483
+Epoch: 38 | Train Loss 0.38631 | Vali Loss 0.57030 | Test MSE 0.34451 MAE 0.38478
+Epoch: 39 | Train Loss 0.38625 | Vali Loss 0.57044 | Test MSE 0.34451 MAE 0.38480
+Epoch: 40 | Train Loss 0.38617 | Vali Loss 0.57055 | Test MSE 0.34454 MAE 0.38482
+Epoch: 41 | Train Loss 0.38616 | Vali Loss 0.57089 | Test MSE 0.34457 MAE 0.38488
+Epoch: 42 | Train Loss 0.38630 | Vali Loss 0.57051 | Test MSE 0.34451 MAE 0.38484
+Epoch: 43 | Train Loss 0.38589 | Vali Loss 0.57048 | Test MSE 0.34444 MAE 0.38480
+Epoch: 44 | Train Loss 0.38607 | Vali Loss 0.57053 | Test MSE 0.34448 MAE 0.38483
+Epoch: 45 | Train Loss 0.38600 | Vali Loss 0.57049 | Test MSE 0.34440 MAE 0.38479
+Epoch: 46 | Train Loss 0.38593 | Vali Loss 0.57033 | Test MSE 0.34442 MAE 0.38481
+Epoch: 47 | Train Loss 0.38574 | Vali Loss 0.57035 | Test MSE 0.34441 MAE 0.38481
+Traceback (most recent call last):
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/run.py", line 193, in <module>
+    exp.train(setting)
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_long_term_forecasting.py", line 264, in train
+    test_mse_loss, test_mae_loss, test_s1_loss = self.vali(test_loader)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_long_term_forecasting.py", line 74, in vali
+    for i, (batch_x, batch_y) in enumerate(vali_loader):
+  File "/home/ycw1031/.conda/envs/tsf/lib/python3.11/site-packages/torch/utils/data/dataloader.py", line 734, in __next__
+    data = self._next_data()
+           ^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/.conda/envs/tsf/lib/python3.11/site-packages/torch/utils/data/dataloader.py", line 790, in _next_data
+    data = self._dataset_fetcher.fetch(index)  # may raise StopIteration
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/.conda/envs/tsf/lib/python3.11/site-packages/torch/utils/data/_utils/fetch.py", line 55, in fetch
+    return self.collate_fn(data)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/.conda/envs/tsf/lib/python3.11/site-packages/torch/utils/data/_utils/collate.py", line 398, in default_collate
+    return collate(batch, collate_fn_map=default_collate_fn_map)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/.conda/envs/tsf/lib/python3.11/site-packages/torch/utils/data/_utils/collate.py", line 211, in collate
+    return [
+           ^
+  File "/home/ycw1031/.conda/envs/tsf/lib/python3.11/site-packages/torch/utils/data/_utils/collate.py", line 212, in <listcomp>
+    collate(samples, collate_fn_map=collate_fn_map)
+  File "/home/ycw1031/.conda/envs/tsf/lib/python3.11/site-packages/torch/utils/data/_utils/collate.py", line 155, in collate
+    return collate_fn_map[elem_type](batch, collate_fn_map=collate_fn_map)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/.conda/envs/tsf/lib/python3.11/site-packages/torch/utils/data/_utils/collate.py", line 285, in collate_numpy_array_fn
+    return collate([torch.as_tensor(b) for b in batch], collate_fn_map=collate_fn_map)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/.conda/envs/tsf/lib/python3.11/site-packages/torch/utils/data/_utils/collate.py", line 285, in <listcomp>
+    return collate([torch.as_tensor(b) for b in batch], collate_fn_map=collate_fn_map)
+                    ^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt
+Exception ignored in atexit callback: <function shutdown_compile_workers at 0x150a39771c60>
+Traceback (most recent call last):
+  File "/home/ycw1031/.conda/envs/tsf/lib/python3.11/site-packages/torch/_inductor/async_compile.py", line 142, in shutdown_compile_workers
+    pool.shutdown()
+  File "/home/ycw1031/.conda/envs/tsf/lib/python3.11/site-packages/torch/_inductor/compile_worker/subproc_pool.py", line 243, in shutdown
+    self.process.wait(300)
+  File "/home/ycw1031/.conda/envs/tsf/lib/python3.11/subprocess.py", line 1277, in wait
+    self._wait(timeout=sigint_timeout)
+  File "/home/ycw1031/.conda/envs/tsf/lib/python3.11/subprocess.py", line 2047, in _wait
+    time.sleep(delay)
+KeyboardInterrupt: 
