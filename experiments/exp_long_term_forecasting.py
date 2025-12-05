@@ -66,7 +66,7 @@ class Exp_Long_Term_Forecast(Exp_Basic):
         denom = 0
         self.model.eval()
         with torch.no_grad():
-            amp_enabled = bool(getattr(self.args, 'amp', False) and torch.cuda.is_available())
+            amp_enabled = bool(self.args.amp and torch.cuda.is_available())
             amp_dtype = torch.bfloat16
             # Swap EMA weights once for the whole validation pass
             backup = {k: v.detach().clone() for k, v in self.model.state_dict().items() if torch.is_floating_point(v)}
@@ -162,9 +162,9 @@ class Exp_Long_Term_Forecast(Exp_Basic):
         # -----------------------
         start_epoch = 1
         ckpt_file = os.path.join(path, 'checkpoint.pth')
-        if os.path.exists(ckpt_file):
+        if self.args.resume and os.path.exists(ckpt_file):
             try:
-                ckpt = torch.load(ckpt_file, map_location='cpu')
+                ckpt = torch.load(ckpt_file, map_location='cpu', weights_only=False)
                 if isinstance(ckpt, dict) and 'model' in ckpt:
                     self._load_model_flexible(self.model, ckpt['model'])
                     if 'optimizer' in ckpt and ckpt['optimizer'] is not None:
@@ -202,7 +202,7 @@ class Exp_Long_Term_Forecast(Exp_Basic):
             except Exception:
                 pass
 
-        amp_enabled = bool(getattr(self.args, 'amp', False) and torch.cuda.is_available())
+        amp_enabled = bool(self.args.amp and torch.cuda.is_available())
         amp_dtype = torch.bfloat16
 
         for epoch in range(start_epoch, self.args.epochs+1):
@@ -348,7 +348,7 @@ class Exp_Long_Term_Forecast(Exp_Basic):
                 torch.save(state, best_model_path)
                 self.ema.restore_inplace(self.model, backup)
             # Load best checkpoint for returning model (weights only)
-            ckpt = torch.load(best_model_path, map_location='cpu')
+            ckpt = torch.load(best_model_path, map_location='cpu', weights_only=False)
             if isinstance(ckpt, dict) and 'model' in ckpt:
                 self._load_model_flexible(self.model, ckpt['model'])
                 # Rebuild EMA to match checkpoint
@@ -368,7 +368,7 @@ class Exp_Long_Term_Forecast(Exp_Basic):
             if self.is_main_process():
                 print('loading model')
             ckpt_path = os.path.join(self.args.ckpt_path, setting, 'checkpoint.pth')
-            ckpt = torch.load(ckpt_path, map_location='cpu')
+            ckpt = torch.load(ckpt_path, map_location='cpu', weights_only=False)
             if isinstance(ckpt, dict) and 'model' in ckpt:
                 self._load_model_flexible(self.model, ckpt['model'])
                 self.ema = EMA(self.model, decay=ckpt.get('ema', {}).get('decay', self.ema.decay))

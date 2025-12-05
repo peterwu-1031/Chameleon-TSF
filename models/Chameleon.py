@@ -35,7 +35,7 @@ class ChameleonEncoder(nn.Module):
     A stack of Mamba layers with pre-norm residual connections and SiLU.
 
     Args (from configs):
-        n_layers (int): number of Mamba blocks
+        e_layers (int): number of Mamba blocks
         d_model (int): token/feature dimension D
         expand (float): FFN expansion ratio
         d_state (int): Mamba state dimension (defaults to ceil(seq_len/patch_len))
@@ -52,10 +52,10 @@ class ChameleonEncoder(nn.Module):
         # Patching & Embedding
         patch_num = ceil((configs.seq_len - configs.patch_len) / configs.patch_stride) + 1
         padding = configs.patch_len + configs.patch_stride * (patch_num - 1) - configs.seq_len
-        self.patch_embedding = PatchEmbedding(configs.d_model, configs.patch_len, configs.patch_stride, padding, configs.embed_dropout, configs.decompose, configs.decomp_kernel_size)
+        self.patch_embedding = PatchEmbedding(configs.d_model, configs.patch_len, configs.patch_stride, padding, configs.enc_dropout, configs.decompose, configs.decomp_kernel_size)
         # Mamba Blocks
         self.layers = nn.ModuleList()
-        for i in range(configs.n_layers):
+        for i in range(configs.e_layers):
             layer = nn.ModuleDict(
                     {
                         "norm": RMSNorm(configs.d_model),
@@ -73,10 +73,9 @@ class ChameleonEncoder(nn.Module):
                             d_state=configs.d_state,
                             d_kernel=configs.d_kernel,
                             mixer=configs.mixer and i == 0,
-                            kernel_tile=getattr(configs, 'kernel_tile', 8),
-                            stream_mixer=getattr(configs, 'stream_mixer', False),
+                            kernel_tile=configs.kernel_tile,
                         ),
-                        "drop": nn.Dropout(configs.dropout),
+                        "drop": nn.Dropout(configs.enc_dropout),
                     }
                 )
             self.layers.append(layer)
@@ -145,10 +144,10 @@ class Model(nn.Module):
                 mean = tail.mean(dim=1, keepdim=True)
                 std = tail.std(dim=1, keepdim=True)
                 std = std.clamp_min(1e-6)
-                # if self.training:
-                #     mean = mean + 0.1 * torch.randn_like(mean)
-                #     std  = std * torch.exp(0.02 * torch.randn_like(std))
-                #     std = std.clamp_min(1e-6)
+                if self.training:
+                    mean = mean + 0.1 * torch.randn_like(mean)
+                    std  = std * torch.exp(0.02 * torch.randn_like(std))
+                    std = std.clamp_min(1e-6)
                 x = (x - mean) / std
 
         # Encoding

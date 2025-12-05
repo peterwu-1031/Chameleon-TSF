@@ -17,7 +17,7 @@ for rid in {0..9} ; do
               --seq_len $sl \
               --label_len 1 \
               --pred_len $pl \
-              --n_layers 3 \
+              --e_layers 3 \
               --batch_size 16 \
               --grad_accum 1 \
               --epochs 100 \

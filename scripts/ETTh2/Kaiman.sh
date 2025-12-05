@@ -50,7 +50,10 @@ for sl in 672; do
             --dataset $dataset \
             --seq_len $sl \
             --pred_len $pl \
-            --n_layers 1 \
+            --e_layers 1 \
+            --e_layers 1 \
+            --e_layers 1 \
+            --e_layers 1 \
             --patch_len $patch_len \
             --d_ff $patch_len \
             --d_kernel 2 \

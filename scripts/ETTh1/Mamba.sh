@@ -30,7 +30,7 @@ for sl in 1344; do
             --dataset $dataset \
             --seq_len $sl \
             --pred_len $pl \
-            --n_layers 1 \
+            --e_layers 1 \
             --patch_len $patch_len \
             --batch_size $bs \
             --dropout 0.7 \

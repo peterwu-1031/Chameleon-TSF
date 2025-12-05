@@ -12,7 +12,7 @@ for rid in {0..9} ; do
               --dataset $dataset \
               --seq_len $sl \
               --pred_len $pl \
-              --n_layers 1 \
+              --e_layers 1 \
               --de_mean \
               --layernorm \
               --batch_size 64 \

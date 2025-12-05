@@ -20,7 +20,7 @@ for rid in {0} ; do
             --dataset $dataset \
             --seq_len $sl \
             --pred_len $pl \
-            --n_layers 3 \
+            --e_layers 3 \
             --patch_len 36 \
             --batch_size 64 \
             --grad_accum 8 \

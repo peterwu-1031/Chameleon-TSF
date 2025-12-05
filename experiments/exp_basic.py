@@ -409,7 +409,7 @@ class Exp_Basic(object):
             # Optional: warm up reduced-channel shape if channel dropout is active
             try:
                 C = xb.shape[2]
-                chd = float(getattr(self.args, "channel_dropout", 0.0))
+                chd = float(self.args.channel_dropout)
                 if C > 0 and chd > 0.0:
                     left_ch = int(C * (1.0 - chd))
                     if 2 <= left_ch < C:
@@ -433,7 +433,7 @@ class Exp_Basic(object):
                         # Also train-warmup reduced-channel shape if applicable
                         try:
                             C = xb.shape[2]
-                            chd = float(getattr(self.args, "channel_dropout", 0.0))
+                            chd = float(self.args.channel_dropout)
                             if C > 0 and chd > 0.0:
                                 left_ch = int(C * (1.0 - chd))
                                 if 2 <= left_ch < C:
@@ -496,7 +496,7 @@ class Exp_Basic(object):
                             # Reduced-channel warmup (eval + dummy train) for real train-batch shape
                             try:
                                 C = xb_ld.shape[2] if xb_ld.dim() >= 3 else None
-                                chd = float(getattr(self.args, "channel_dropout", 0.0))
+                                chd = float(self.args.channel_dropout)
                                 if C is not None and C > 0 and chd > 0.0:
                                     left_ch = int(C * (1.0 - chd))
                                     if 2 <= left_ch < C:
@@ -674,11 +674,11 @@ class Exp_Basic(object):
         raise NotImplementedError
 
     # -------------------------- training API stubs --------------------------
-    def train(self):  # fill in as needed
+    def train(self):
         pass
 
-    def vali(self):   # fill in as needed
+    def vali(self):
         pass
 
-    def test(self):   # fill in as needed
+    def test(self):
         pass

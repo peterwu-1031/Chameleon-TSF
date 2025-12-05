@@ -3,8 +3,10 @@ datapath=ETT-small
 dataset=ETTm1
 
 for rid in {0..9} ; do
-    for sl in 96 192 384 672 1344 ; do
-        for pl in 96 192 336 720 ; do
+    # for sl in 96 192 384 672 1344 ; do
+    #     for pl in 96 192 336 720 ; do
+    for sl in 1344 ; do
+        for pl in 720 ; do
             if [ $pl -eq 96 ] ; then
                 wd=0.0003
             elif [ $pl -eq 192 ] ; then
@@ -12,10 +14,10 @@ for rid in {0..9} ; do
             elif [ $pl -eq 336 ] ; then
                 wd=0.0009
             elif [ $pl -eq 720 ] ; then
-                wd=0.0012
+                wd=0.00012
             fi
             python -u run.py >> ./results/$dataset/$model_name.txt 2>&1 \
-              --data_path ./dataset/"$datapath"/"$dataset".csv \
+              --data_path ../dataset/"$datapath"/"$dataset".csv \
               --model_id "$model_name"_"$dataset"_"$sl"_"$pl" \
               --model $model_name \
               --dataset $dataset \
@@ -26,7 +28,7 @@ for rid in {0..9} ; do
               --seq_len $sl \
               --label_len 1 \
               --pred_len $pl \
-              --n_layers 2 \
+              --e_layers 2 \
               --de_mean \
               --layernorm \
               --batch_size 256 \

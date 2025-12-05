@@ -42,7 +42,7 @@ if __name__ == '__main__':
     # -----------------------
     # Model definition (generic)
     # -----------------------
-    parser.add_argument('--n_layers', type=int, default=1, help='Number of stacked model layers/blocks')
+    parser.add_argument('--e_layers', type=int, default=1, help='Number of hidden layers (SFNN) or encoder blocks (Chameleon)')
     parser.add_argument('--dropout', type=float, default=0.0, help='Global dropout rate')
     parser.add_argument('--mixer', action='store_true', default=False, help='Use cross-channel/series mixing')
     parser.add_argument('--norm_len', type=int, default=None, help='Look-back length for de-mean/revin stats derivation; defaults to dataset period, <= seq_len')
@@ -61,13 +61,13 @@ if __name__ == '__main__':
     parser.add_argument('--decomp_kernel_size', type=int, default=None, help='Decomposition kernel size')
     parser.add_argument('--patch_len', type=int, default=48, help='Patch length')
     parser.add_argument('--patch_stride', type=int, default=None, help='Stride between patches; defaults to patch_len')
-    parser.add_argument('--embed_dropout', type=float, default=None, help='Embedding dropout rate')
     parser.add_argument('--d_model', type=int, default=None, help='Token/embedding dimension; defaults to patch_len')
     parser.add_argument('--expand', type=float, default=1.0, help='Expansion ratio for Mamba')
     parser.add_argument('--d_state', type=int, default=None, help='Mamba hidden state dimension; defaults to ceil(seq_len / patch_len)')
     parser.add_argument('--d_kernel', type=int, default=None, help='Mamba kernel/channel-mixing dimension; defaults to d_model')
+    parser.add_argument('--d_layers', type=int, default=0, help='Number of additional MLP blocks in decoder')
+    parser.add_argument('--enc_dropout', type=float, default=None, help='Encoder dropout rate (applies to embedding and encoder blocks)')
     parser.add_argument('--kernel_tile', type=int, default=8, help='Tile size for Corr kernel; sets both tile size and threshold')
-    parser.add_argument('--stream_mixer', action='store_true', default=False, help='Stream mixer over time to avoid storing [L,V,V] tensors')
     parser.add_argument('--amp', action='store_true', default=False, help='Enable mixed precision (bf16 autocast)')
 
     # -----------------------
@@ -84,8 +84,9 @@ if __name__ == '__main__':
     parser.add_argument('--min_lr', type=float, default=5e-5, help='Minimum LR (for schedulers with floors)')
     parser.add_argument('--opt', type=str, default='Adam', help='Optimizer: [AdamW, Adam]')
     parser.add_argument('--loss_fn', type=str, default='MSE', help='Loss: [MSE, MAE, SMOOTH_L1]')
-    parser.add_argument('--beta', type=float, default=1.0, help='Beta for SmoothL1Loss')
+    parser.add_argument('--beta', type=float, default=0.0, help='Beta for SmoothL1Loss')
     parser.add_argument('--channel_dropout', type=float, default=0.0, help='Channel dropout rate')
+    parser.add_argument('--resume', action='store_true', default=False, help='Resume training from checkpoint')
     parser.add_argument('--save_test_results', action='store_true', default=False, help='Save test results to ./')
     parser.add_argument('--compile', action='store_true', default=False, help='Use torch.compile')
     parser.add_argument('--seed', type=int, default=None, help='Random seed (Python/NumPy/PyTorch)')
@@ -169,9 +170,9 @@ if __name__ == '__main__':
     if args.d_kernel is None:
         args.d_kernel = args.d_model
 
-    # Default embedding dropout rate → global dropout rate
-    if args.embed_dropout is None:
-        args.embed_dropout = args.dropout
+    # Default encoder dropout rate → global dropout rate
+    if args.enc_dropout is None:
+        args.enc_dropout = args.dropout
 
     # -----------------------
     # Run experiment

@@ -26,7 +26,7 @@ for rid in {0..9} ; do
               --seq_len $sl \
               --label_len 1 \
               --pred_len $pl \
-              --n_layers 1 \
+              --e_layers 1 \
               $mixer \
               --de_mean \
               --layernorm \

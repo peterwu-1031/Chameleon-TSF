@@ -1,4 +1,11 @@
-export CUDA_VISIBLE_DEVICES=0
+#!/usr/bin/env bash
+#SBATCH --job-name=tsf
+#SBATCH --partition=mit_preemptable
+#SBATCH --gres=gpu:h200:1
+#SBATCH --mem=32G
+eval "$(conda shell.bash hook)" && conda activate tsf
+export PYTHONUNBUFFERED=1
+# export CUDA_VISIBLE_DEVICES=0
 
 model_name=Chameleon
 dataset=ETTh1
@@ -9,27 +16,26 @@ for sl in 1344; do
     #     for rid in {0..9} ; do
     #         python -u run.py >> ./results/$dataset/$model_name'_'$sl'_'$pl'.txt' 2>&1 \
     #         --seed $rid \
-    #         --data_path ../../dataset/ETT-small/"$dataset".csv \
+    #         --data_path ../dataset/ETT-small/"$dataset".csv \
     #         --model_id "$model_name"_"$dataset"_"$sl"_"$pl" \
     #         --model $model_name \
     #         --dataset $dataset \
     #         --ckpt_path ./checkpoints/ \
     #         --seq_len $sl \
     #         --pred_len $pl \
-    #         --n_layers 1 \
+    #         --e_layers 1 \
     #         --patch_len 192 \
     #         --patch_stride 192 \
     #         --d_model 192 \
     #         --revin \
     #         --decompose ma \
     #         --decomp_kernel_size 95 \
-    #         --norm_len 168 \
+    #         --norm_len 192 \
     #         --d_state 12 \
     #         --expand 1.0 \
     #         --d_kernel 64 \
     #         --batch_size 128 \
-    #         --dropout 0.75 \
-    #         --warmup_epochs 0 \
+    #         --dropout 0.7 \
     #         --epochs 25 \
     #         --patience 25 \
     #         --lr 4e-4 \
@@ -46,33 +52,32 @@ for sl in 1344; do
     #     for rid in {0..9} ; do
     #         python -u run.py >> ./results/$dataset/$model_name'_'$sl'_'$pl'.txt' 2>&1 \
     #         --seed $rid \
-    #         --data_path ../../dataset/ETT-small/"$dataset".csv \
+    #         --data_path ../dataset/ETT-small/"$dataset".csv \
     #         --model_id "$model_name"_"$dataset"_"$sl"_"$pl" \
     #         --model $model_name \
     #         --dataset $dataset \
     #         --ckpt_path ./checkpoints/ \
     #         --seq_len $sl \
     #         --pred_len $pl \
-    #         --n_layers 1 \
+    #         --e_layers 1 \
     #         --patch_len 192 \
     #         --patch_stride 192 \
     #         --d_model 192 \
     #         --revin \
     #         --decompose ma \
-    #         --decomp_kernel_size 167 \
-    #         --norm_len 168 \
+    #         --decomp_kernel_size 95 \
+    #         --norm_len 192 \
     #         --d_state 12 \
     #         --expand 1.0 \
     #         --d_kernel 64 \
     #         --batch_size 128 \
-    #         --dropout 0.7 \
-    #         --warmup_epochs 0 \
-    #         --epochs 30 \
-    #         --patience 30 \
-    #         --lr 2.75e-4 \
+    #         --dropout 0.75 \
+    #         --epochs 25 \
+    #         --patience 25 \
+    #         --lr 4.5e-4 \
     #         --min_lr 1.5e-5 \
     #         --weight_decay 1.5e-4 \
-    #         --gamma 0.875 \
+    #         --gamma 0.9 \
     #         --loss_fn MAE \
     #         --compile \
     #         --mixer
@@ -80,17 +85,17 @@ for sl in 1344; do
     # done
     # for pl in 192; do
     #     echo > ./results/$dataset/$model_name'_'$sl'_'$pl'.txt'
-    #     for rid in {0..9} ; do
+    #     for rid in {9..0} ; do
     #         python -u run.py >> ./results/$dataset/$model_name'_'$sl'_'$pl'.txt' 2>&1 \
     #         --seed $rid \
-    #         --data_path ../../dataset/ETT-small/"$dataset".csv \
+    #         --data_path ../dataset/ETT-small/"$dataset".csv \
     #         --model_id "$model_name"_"$dataset"_"$sl"_"$pl" \
     #         --model $model_name \
     #         --dataset $dataset \
     #         --ckpt_path ./checkpoints/ \
     #         --seq_len $sl \
     #         --pred_len $pl \
-    #         --n_layers 1 \
+    #         --e_layers 1 \
     #         --patch_len 336 \
     #         --patch_stride 336 \
     #         --d_model 336 \
@@ -102,14 +107,13 @@ for sl in 1344; do
     #         --expand 1.0 \
     #         --d_kernel 64 \
     #         --batch_size 64 \
-    #         --dropout 0.75 \
-    #         --warmup_epochs 0 \
+    #         --dropout 0.7 \
     #         --epochs 200 \
     #         --patience 200 \
-    #         --lr 2e-4 \
-    #         --min_lr 4e-5 \
-    #         --weight_decay 8e-5 \
-    #         --gamma 0.9 \
+    #         --lr 3e-4 \
+    #         --min_lr 6e-5 \
+    #         --weight_decay 1.5e-4 \
+    #         --gamma 0.75 \
     #         --loss_fn MAE \
     #         --compile \
     #         --mixer
@@ -117,36 +121,35 @@ for sl in 1344; do
     # done
     for pl in 96; do
         echo > ./results/$dataset/$model_name'_'$sl'_'$pl'.txt'
-        for rid in {0..9} ; do
+        for rid in {9..0} ; do
             python -u run.py >> ./results/$dataset/$model_name'_'$sl'_'$pl'.txt' 2>&1 \
             --seed $rid \
-            --data_path ../../dataset/ETT-small/"$dataset".csv \
+            --data_path ../dataset/ETT-small/"$dataset".csv \
             --model_id "$model_name"_"$dataset"_"$sl"_"$pl" \
             --model $model_name \
             --dataset $dataset \
             --ckpt_path ./checkpoints/ \
             --seq_len $sl \
             --pred_len $pl \
-            --n_layers 1 \
+            --e_layers 1 \
             --patch_len 336 \
             --patch_stride 336 \
             --d_model 336 \
             --revin \
             --decompose ma \
-            --decomp_kernel_size 95 \
+            --decomp_kernel_size 49 \
             --norm_len 168 \
             --d_state 8 \
             --expand 1.0 \
             --d_kernel 64 \
             --batch_size 64 \
-            --embed_dropout 0.5 \
             --dropout 0.5 \
-            --epochs 200 \
-            --patience 200 \
-            --lr 2e-4 \
-            --min_lr 1e-5 \
-            --weight_decay 1.5e-4 \
-            --gamma 0.9 \
+            --epochs 150 \
+            --patience 150 \
+            --lr 1.5e-4 \
+            --min_lr 1.5e-5 \
+            --weight_decay 2.5e-4 \
+            --gamma 0.95 \
             --loss_fn MAE \
             --compile \
             --mixer

@@ -34,7 +34,7 @@ for rid in {0} ; do
               --seq_len $sl \
               --label_len 1 \
               --pred_len $pl \
-              --n_layers 3 \
+              --e_layers 3 \
               --mixer \
               --de_mean \
               --batch_size 128 \

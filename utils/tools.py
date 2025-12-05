@@ -13,8 +13,6 @@ Classes:
 import numpy as np
 import torch
 import torch.nn as nn
-import torch.nn.functional as F
-from typing import Optional, Tuple
 
 
 def _unwrap_model(model: nn.Module) -> nn.Module:
@@ -42,7 +40,7 @@ class Scan_ewmul(nn.Module):
         a = A.reshape(B, L, F)
         x = X.reshape(B, L, F)
 
-        # Exclusive cumprod trick:
+        # Exclusive cumprod trick (compute in fp32 for stability):
         # For t>=0: P_t = prod_{i=0..t} a_i
         # Closed-form: h_t = P_t * (h_(-1) + sum_{k=0..t} x_k / P_k)
         P = torch.cumprod(a, dim=1)  # (B,L,F)
@@ -54,10 +52,8 @@ class Scan_ewmul(nn.Module):
 
         # Safe division when products can be zero:
         if self.eps > 0:
-            P_safe = P.clamp_min(self.eps)
-            y = x / P_safe
+            y = x / P.clamp_min(self.eps)
         else:
-            # Let PyTorch handle inf/NaN gradients if zeros appear; often fine with learned a in (0,1)
             y = x / P
 
         c = torch.cumsum(y, dim=1)                   # (B,L,F)
@@ -94,9 +90,9 @@ class Scan_matewmul(nn.Module):
         B, L, V, D, S = A.shape
         F = D * S
 
-        a = A.reshape(B, L, V, F).contiguous()     # (B,L,V,F)
-        x = X.reshape(B, L, V, F).contiguous()     # (B,L,V,F)
-        K = K.contiguous()                          # (B,L,V,V)
+        a = A.reshape(B, L, V, F).contiguous()   # (B,L,V,F)
+        x = X.reshape(B, L, V, F).contiguous()   # (B,L,V,F)
+        K = K.contiguous()                       # (B,L,V,V)
 
         if H_init is None:
             h_prev = torch.zeros(B, V, F, dtype=X.dtype, device=X.device)

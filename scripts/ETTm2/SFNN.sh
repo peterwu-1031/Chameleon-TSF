@@ -34,7 +34,7 @@ for rid in {0..9} ; do
               --seq_len $sl \
               --label_len 1 \
               --pred_len $pl \
-              --n_layers 2 \
+              --e_layers 2 \
               $mixer \
               --de_mean \
               --layernorm \

@@ -1,0 +1,107 @@
+
+Args in experiment:
+Namespace(model_id='Chameleon_ETTh1_1344_96', model='Chameleon', dataset='etth1', data_path='../dataset/ETT-small/ETTh1.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=1344, label_len=1344, pred_len=96, e_layers=1, dropout=0.5, mixer=True, norm_len=168, layernorm=False, de_mean=False, revin=True, decompose='ma', decomp_kernel_size=49, patch_len=336, patch_stride=336, d_model=336, expand=1.0, d_state=8, d_kernel=64, d_layers=0, enc_dropout=0.5, kernel_tile=8, amp=False, epochs=150, patience=150, weight_decay=0.00025, step_size=1, gamma=0.95, batch_size=64, grad_accum=1, lr=0.00015, min_lr=1.5e-05, opt='Adam', loss_fn='MAE', beta=0.0, channel_dropout=0.0, resume=False, save_test_results=False, compile=True, seed=9, deterministic=False)
+Data size:
+train 7201
+val 2785
+test 2785
+[compile] mixer=True: trying options-only (cudagraphs=OFF)...
+[compile] success: options-only(cudagraphs=OFF)
+number of parameters: 951834
+Compiled with torch.compile mode="options-only(cudagraphs=OFF)", cudagraphs=OFF (mixer=True, warmup=synthetic)
+>>>>>>>start training : Chameleon_ETTh1_1344_96_seed9>>>>>>>>>>>>>>>>>>>>>>>>>>
+Epoch: 1 | Train Loss 0.51424 | Vali Loss 0.73784 | Test MSE 0.58417 MAE 0.51696
+Validation loss decreased (inf --> 0.737838).  Saving model ...
+Epoch: 2 | Train Loss 0.46244 | Vali Loss 0.66050 | Test MSE 0.45486 MAE 0.45602
+Validation loss decreased (0.737838 --> 0.660499).  Saving model ...
+Epoch: 3 | Train Loss 0.44195 | Vali Loss 0.61832 | Test MSE 0.39792 MAE 0.42423
+Validation loss decreased (0.660499 --> 0.618322).  Saving model ...
+Epoch: 4 | Train Loss 0.42905 | Vali Loss 0.59523 | Test MSE 0.37241 MAE 0.40770
+Validation loss decreased (0.618322 --> 0.595226).  Saving model ...
+Epoch: 5 | Train Loss 0.42064 | Vali Loss 0.58280 | Test MSE 0.36057 MAE 0.39897
+Validation loss decreased (0.595226 --> 0.582805).  Saving model ...
+Epoch: 6 | Train Loss 0.41446 | Vali Loss 0.57573 | Test MSE 0.35455 MAE 0.39407
+Validation loss decreased (0.582805 --> 0.575730).  Saving model ...
+Epoch: 7 | Train Loss 0.40937 | Vali Loss 0.57225 | Test MSE 0.35130 MAE 0.39111
+Validation loss decreased (0.575730 --> 0.572248).  Saving model ...
+Epoch: 8 | Train Loss 0.40578 | Vali Loss 0.56995 | Test MSE 0.34939 MAE 0.38921
+Validation loss decreased (0.572248 --> 0.569952).  Saving model ...
+Epoch: 9 | Train Loss 0.40269 | Vali Loss 0.56897 | Test MSE 0.34832 MAE 0.38807
+Validation loss decreased (0.569952 --> 0.568971).  Saving model ...
+Epoch: 10 | Train Loss 0.40040 | Vali Loss 0.56859 | Test MSE 0.34752 MAE 0.38718
+Validation loss decreased (0.568971 --> 0.568589).  Saving model ...
+Epoch: 11 | Train Loss 0.39837 | Vali Loss 0.56831 | Test MSE 0.34704 MAE 0.38657
+Validation loss decreased (0.568589 --> 0.568306).  Saving model ...
+Epoch: 12 | Train Loss 0.39706 | Vali Loss 0.56812 | Test MSE 0.34673 MAE 0.38621
+Validation loss decreased (0.568306 --> 0.568125).  Saving model ...
+Epoch: 13 | Train Loss 0.39581 | Vali Loss 0.56820 | Test MSE 0.34644 MAE 0.38594
+Epoch: 14 | Train Loss 0.39457 | Vali Loss 0.56784 | Test MSE 0.34624 MAE 0.38578
+Validation loss decreased (0.568125 --> 0.567841).  Saving model ...
+Epoch: 15 | Train Loss 0.39359 | Vali Loss 0.56808 | Test MSE 0.34618 MAE 0.38568
+Epoch: 16 | Train Loss 0.39270 | Vali Loss 0.56781 | Test MSE 0.34598 MAE 0.38556
+Validation loss decreased (0.567841 --> 0.567806).  Saving model ...
+Epoch: 17 | Train Loss 0.39216 | Vali Loss 0.56814 | Test MSE 0.34592 MAE 0.38557
+Epoch: 18 | Train Loss 0.39155 | Vali Loss 0.56814 | Test MSE 0.34579 MAE 0.38546
+Epoch: 19 | Train Loss 0.39092 | Vali Loss 0.56788 | Test MSE 0.34571 MAE 0.38544
+Epoch: 20 | Train Loss 0.39042 | Vali Loss 0.56806 | Test MSE 0.34566 MAE 0.38537
+Epoch: 21 | Train Loss 0.39019 | Vali Loss 0.56788 | Test MSE 0.34558 MAE 0.38532
+Epoch: 22 | Train Loss 0.39024 | Vali Loss 0.56811 | Test MSE 0.34549 MAE 0.38527
+Epoch: 23 | Train Loss 0.38939 | Vali Loss 0.56847 | Test MSE 0.34544 MAE 0.38525
+Epoch: 24 | Train Loss 0.38907 | Vali Loss 0.56837 | Test MSE 0.34533 MAE 0.38521
+Epoch: 25 | Train Loss 0.38875 | Vali Loss 0.56871 | Test MSE 0.34527 MAE 0.38515
+Epoch: 26 | Train Loss 0.38834 | Vali Loss 0.56858 | Test MSE 0.34528 MAE 0.38517
+Epoch: 27 | Train Loss 0.38855 | Vali Loss 0.56857 | Test MSE 0.34520 MAE 0.38514
+Epoch: 28 | Train Loss 0.38803 | Vali Loss 0.56860 | Test MSE 0.34507 MAE 0.38509
+Epoch: 29 | Train Loss 0.38790 | Vali Loss 0.56872 | Test MSE 0.34504 MAE 0.38513
+Epoch: 30 | Train Loss 0.38741 | Vali Loss 0.56851 | Test MSE 0.34510 MAE 0.38514
+Epoch: 31 | Train Loss 0.38774 | Vali Loss 0.56873 | Test MSE 0.34513 MAE 0.38514
+Epoch: 32 | Train Loss 0.38733 | Vali Loss 0.56855 | Test MSE 0.34503 MAE 0.38511
+Epoch: 33 | Train Loss 0.38726 | Vali Loss 0.56859 | Test MSE 0.34499 MAE 0.38510
+Epoch: 34 | Train Loss 0.38699 | Vali Loss 0.56844 | Test MSE 0.34497 MAE 0.38508
+Epoch: 35 | Train Loss 0.38674 | Vali Loss 0.56848 | Test MSE 0.34494 MAE 0.38508
+Epoch: 36 | Train Loss 0.38681 | Vali Loss 0.56848 | Test MSE 0.34487 MAE 0.38506
+Epoch: 37 | Train Loss 0.38653 | Vali Loss 0.56870 | Test MSE 0.34481 MAE 0.38500
+Epoch: 38 | Train Loss 0.38643 | Vali Loss 0.56888 | Test MSE 0.34478 MAE 0.38498
+Epoch: 39 | Train Loss 0.38626 | Vali Loss 0.56909 | Test MSE 0.34484 MAE 0.38503
+Epoch: 40 | Train Loss 0.38604 | Vali Loss 0.56927 | Test MSE 0.34485 MAE 0.38503
+Epoch: 41 | Train Loss 0.38634 | Vali Loss 0.56887 | Test MSE 0.34482 MAE 0.38503
+Epoch: 42 | Train Loss 0.38598 | Vali Loss 0.56893 | Test MSE 0.34482 MAE 0.38505
+Epoch: 43 | Train Loss 0.38594 | Vali Loss 0.56882 | Test MSE 0.34478 MAE 0.38503
+Epoch: 44 | Train Loss 0.38620 | Vali Loss 0.56905 | Test MSE 0.34478 MAE 0.38503
+Epoch: 45 | Train Loss 0.38580 | Vali Loss 0.56908 | Test MSE 0.34479 MAE 0.38506
+Epoch: 46 | Train Loss 0.38575 | Vali Loss 0.56911 | Test MSE 0.34478 MAE 0.38504
+Epoch: 47 | Train Loss 0.38570 | Vali Loss 0.56903 | Test MSE 0.34475 MAE 0.38500
+Epoch: 48 | Train Loss 0.38550 | Vali Loss 0.56911 | Test MSE 0.34473 MAE 0.38499
+Epoch: 49 | Train Loss 0.38530 | Vali Loss 0.56925 | Test MSE 0.34476 MAE 0.38500
+Epoch: 50 | Train Loss 0.38561 | Vali Loss 0.56930 | Test MSE 0.34477 MAE 0.38501
+Epoch: 51 | Train Loss 0.38547 | Vali Loss 0.56927 | Test MSE 0.34471 MAE 0.38498
+Epoch: 52 | Train Loss 0.38521 | Vali Loss 0.56913 | Test MSE 0.34469 MAE 0.38497
+Epoch: 53 | Train Loss 0.38551 | Vali Loss 0.56904 | Test MSE 0.34463 MAE 0.38493
+Epoch: 54 | Train Loss 0.38561 | Vali Loss 0.56920 | Test MSE 0.34461 MAE 0.38491
+Epoch: 55 | Train Loss 0.38571 | Vali Loss 0.56930 | Test MSE 0.34462 MAE 0.38493
+Epoch: 56 | Train Loss 0.38527 | Vali Loss 0.56929 | Test MSE 0.34466 MAE 0.38494
+Epoch: 57 | Train Loss 0.38496 | Vali Loss 0.56920 | Test MSE 0.34462 MAE 0.38494
+Epoch: 58 | Train Loss 0.38535 | Vali Loss 0.56924 | Test MSE 0.34457 MAE 0.38494
+Epoch: 59 | Train Loss 0.38495 | Vali Loss 0.56932 | Test MSE 0.34451 MAE 0.38491
+Epoch: 60 | Train Loss 0.38508 | Vali Loss 0.56949 | Test MSE 0.34456 MAE 0.38492
+Epoch: 61 | Train Loss 0.38490 | Vali Loss 0.56925 | Test MSE 0.34455 MAE 0.38492
+Epoch: 62 | Train Loss 0.38475 | Vali Loss 0.56932 | Test MSE 0.34451 MAE 0.38490
+Epoch: 63 | Train Loss 0.38503 | Vali Loss 0.56936 | Test MSE 0.34455 MAE 0.38494
+Epoch: 64 | Train Loss 0.38477 | Vali Loss 0.56937 | Test MSE 0.34455 MAE 0.38492
+Epoch: 65 | Train Loss 0.38484 | Vali Loss 0.56931 | Test MSE 0.34455 MAE 0.38489
+Epoch: 66 | Train Loss 0.38502 | Vali Loss 0.56922 | Test MSE 0.34453 MAE 0.38487
+Epoch: 67 | Train Loss 0.38479 | Vali Loss 0.56931 | Test MSE 0.34453 MAE 0.38487
+Epoch: 68 | Train Loss 0.38492 | Vali Loss 0.56935 | Test MSE 0.34454 MAE 0.38487
+Epoch: 69 | Train Loss 0.38477 | Vali Loss 0.56924 | Test MSE 0.34450 MAE 0.38486
+Epoch: 70 | Train Loss 0.38454 | Vali Loss 0.56928 | Test MSE 0.34455 MAE 0.38490
+Epoch: 71 | Train Loss 0.38464 | Vali Loss 0.56941 | Test MSE 0.34455 MAE 0.38490
+Epoch: 72 | Train Loss 0.38471 | Vali Loss 0.56946 | Test MSE 0.34456 MAE 0.38492
+Epoch: 73 | Train Loss 0.38480 | Vali Loss 0.56941 | Test MSE 0.34452 MAE 0.38490
+Epoch: 74 | Train Loss 0.38443 | Vali Loss 0.56936 | Test MSE 0.34450 MAE 0.38491
+Epoch: 75 | Train Loss 0.38478 | Vali Loss 0.56956 | Test MSE 0.34447 MAE 0.38490
+Epoch: 76 | Train Loss 0.38438 | Vali Loss 0.56938 | Test MSE 0.34448 MAE 0.38491
+Epoch: 77 | Train Loss 0.38414 | Vali Loss 0.56938 | Test MSE 0.34446 MAE 0.38489
+Epoch: 78 | Train Loss 0.38439 | Vali Loss 0.56925 | Test MSE 0.34448 MAE 0.38490
+Epoch: 79 | Train Loss 0.38437 | Vali Loss 0.56922 | Test MSE 0.34446 MAE 0.38489
+Epoch: 80 | Train Loss 0.38448 | Vali Loss 0.56943 | Test MSE 0.34446 MAE 0.38490
+Epoch: 81 | Train Loss 0.38415 | Vali Loss 0.56930 | Test MSE 0.34446 MAE 0.38490

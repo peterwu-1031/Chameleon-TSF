@@ -21,13 +21,13 @@ class Model(nn.Module):
 
         self.dropout = nn.Dropout(configs.dropout)
         self.inp_proj = nn.Linear(configs.seq_len, configs.seq_len)
-        self.layers1 = nn.ModuleList([nn.Linear(configs.seq_len, configs.seq_len) for _ in range(configs.n_layers)])
+        self.layers1 = nn.ModuleList([nn.Linear(configs.seq_len, configs.seq_len) for _ in range(configs.e_layers)])
 
         if self.mixer:
-            self.layers2 = nn.ModuleList([nn.Linear(configs.n_series, configs.n_series) for _ in range(configs.n_layers)])
+            self.layers2 = nn.ModuleList([nn.Linear(configs.n_series, configs.n_series) for _ in range(configs.e_layers)])
 
         if self.layernorm:
-            self.layer_norms = nn.ModuleList([nn.LayerNorm([configs.n_series, configs.seq_len]) for _ in range(configs.n_layers)])
+            self.layer_norms = nn.ModuleList([nn.LayerNorm([configs.n_series, configs.seq_len]) for _ in range(configs.e_layers)])
 
         self.out_proj = nn.Linear(configs.seq_len, configs.pred_len)
 
