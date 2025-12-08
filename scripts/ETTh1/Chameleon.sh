@@ -121,7 +121,7 @@ for sl in 1344; do
     # done
     for pl in 96; do
         echo > ./results/$dataset/$model_name'_'$sl'_'$pl'.txt'
-        for rid in {9..0} ; do
+        for rid in {0..9} ; do
             python -u run.py >> ./results/$dataset/$model_name'_'$sl'_'$pl'.txt' 2>&1 \
             --seed $rid \
             --data_path ../dataset/ETT-small/"$dataset".csv \
@@ -144,12 +144,12 @@ for sl in 1344; do
             --d_kernel 64 \
             --batch_size 64 \
             --dropout 0.5 \
-            --epochs 150 \
-            --patience 150 \
-            --lr 1.5e-4 \
-            --min_lr 1.5e-5 \
+            --epochs 200 \
+            --patience 200 \
+            --lr 5e-4 \
+            --min_lr 2e-5 \
             --weight_decay 2.5e-4 \
-            --gamma 0.95 \
+            --gamma 0.8 \
             --loss_fn MAE \
             --compile \
             --mixer

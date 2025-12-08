@@ -1,19 +1,17 @@
 """
-Chameleon model: patch-embed, encoder, and prediction head.
+Chameleon model: patch-embed, encoder, and MLP decoder.
 
 Sections:
 - RMSNorm: Root Mean Square Layer Normalization
-- ChameleonEncoder: stack of residual Mamba blocks + SiLU
-- PredictionHead: flatten and linear projection to pred_len
+- ChameleonEncoder: stack of residual Mamba blocks
+- Decoder: residual MLP with SiLU + linear projection to pred_len
 - Model: patching, encoder, decoder, with simple instance normalization
 """
 import torch
 from torch import nn
 from layers.embed import PatchEmbedding
-from layers.mamba import Mamba2 as Mamba
 from einops import rearrange
 from math import ceil
-import torch.nn.functional as F
 from layers.gdnet import GatedDeltaNet
 
 
@@ -59,15 +57,7 @@ class ChameleonEncoder(nn.Module):
             layer = nn.ModuleDict(
                     {
                         "norm": RMSNorm(configs.d_model),
-                        # "mamba": Mamba(
-                        #     d_model=configs.d_model,
-                        #     d_ff=int(configs.expand * configs.d_model),
-                        #     steps=patch_num,
-                        #     d_state=configs.d_state,
-                        #     d_kernel=configs.d_kernel,
-                        #     mixer=configs.mixer and i == 0,
-                        # ),
-                        "mamba": GatedDeltaNet(
+                        "ssm": GatedDeltaNet(
                             d_model=configs.d_model,
                             d_ff=int(configs.expand * configs.d_model),
                             d_state=configs.d_state,
@@ -97,29 +87,42 @@ class ChameleonEncoder(nn.Module):
         P = None
         # First block (optionally returns P)
         layer0 = self.layers[0]
-        y0, P = layer0["mamba"](layer0["norm"](x), require_P=require_P)
+        y0, P = layer0["ssm"](layer0["norm"](x), require_P=require_P)
         x = x + layer0["drop"](y0)
 
         # Remaining blocks
         for layer in self.layers[1:]:
-            y, _ = layer["mamba"](layer["norm"](x))
+            y, _ = layer["ssm"](layer["norm"](x))
             x = x + layer["drop"](y)
 
-        x = F.silu(x)
         return x, P
 
 
-class PredictionHead(nn.Module):
-    def __init__(self, enc_dim, pred_len):
+class Decoder(nn.Module):
+    def __init__(self, enc_dim, pred_len, d_layers, dropout):
         super().__init__()
         self.flatten = nn.Flatten(start_dim=-2)
-        self.linear = nn.Linear(enc_dim, pred_len)
+        self.layers = nn.ModuleList()
+        for _ in range(d_layers):
+            layer = nn.Sequential(
+                RMSNorm(enc_dim),
+                nn.SiLU(),
+                nn.Linear(enc_dim, enc_dim),
+                nn.Dropout(dropout),
+            )
+            self.layers.append(layer)
+        self.pred_head = nn.Sequential(
+            nn.SiLU(),
+            nn.Linear(enc_dim, pred_len),
+        )
 
     def forward(self, x):
         x = self.flatten(x)
-        x = self.linear(x)
-        
-        return x
+
+        for layer in self.layers:
+            x = x + layer(x)
+
+        return self.pred_head(x)
 
 
 class Model(nn.Module):
@@ -133,7 +136,7 @@ class Model(nn.Module):
         self.encoder = ChameleonEncoder(configs)
         # Decoder
         patch_num = ceil((configs.seq_len - configs.patch_len) / configs.patch_stride) + 1
-        self.decoder = PredictionHead(configs.d_model * patch_num, configs.pred_len)
+        self.decoder = Decoder(configs.d_model * patch_num, configs.pred_len, configs.d_layers, configs.dropout)
         self.seq_len = configs.seq_len
 
     def forward(self, x):

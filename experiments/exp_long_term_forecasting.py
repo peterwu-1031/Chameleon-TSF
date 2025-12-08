@@ -43,7 +43,7 @@ class Exp_Long_Term_Forecast(Exp_Basic):
         """
         Load a state_dict into model, handling DataParallel 'module.' prefixes.
         """
-        target = getattr(model, 'module', model)
+        target = model.module if hasattr(model, 'module') else model
         try:
             target.load_state_dict(state_dict)
             return
@@ -109,9 +109,9 @@ class Exp_Long_Term_Forecast(Exp_Basic):
 
     def train(self, setting):
         # Use loaders prepared by the base class
-        train_loader = getattr(self, '_train_loader')
-        vali_loader  = getattr(self, '_val_loader')
-        test_loader  = getattr(self, '_test_loader')
+        train_loader = self._train_loader
+        vali_loader  = self._val_loader
+        test_loader  = self._test_loader
 
         path = os.path.join(self.args.ckpt_path, setting)
         if not os.path.exists(path):
@@ -123,13 +123,13 @@ class Exp_Long_Term_Forecast(Exp_Basic):
             early_stopping.enable_save = self.is_main_process()
         except Exception:
             pass
-        criterion = getattr(self, 'loss_fn', nn.L1Loss())
+        criterion = self.loss_fn if hasattr(self, 'loss_fn') else nn.L1Loss()
         # split params to avoid decaying biases/norm
         decay, no_decay = [], []
         for n, p in self.model.named_parameters():
             if not p.requires_grad:
                 continue
-            if getattr(p, "_no_weight_decay", False):
+            if hasattr(p, "_no_weight_decay") and p._no_weight_decay:
                 no_decay.append(p)
             elif n.endswith("bias") or "norm" in n.lower():
                 no_decay.append(p)
@@ -141,7 +141,7 @@ class Exp_Long_Term_Forecast(Exp_Basic):
         ]
 
         # Prefer optimizer from base; fallback to Adam if not set
-        opt = getattr(self, 'optimizer', None)
+        opt = self.optimizer if hasattr(self, 'optimizer') else None
         if opt is None:
             opt = optim.Adam(param_groups, lr=self.args.lr)
             self.optimizer = opt
@@ -255,8 +255,9 @@ class Exp_Long_Term_Forecast(Exp_Basic):
                     self.ema.update(self.model)
 
             sch.step()
-            if self.optimizer.param_groups[0]['lr'] < self.args.min_lr:
-                self.optimizer.param_groups[0]['lr'] = self.args.min_lr
+            for pg in self.optimizer.param_groups:
+                if pg.get('lr', 0.0) < self.args.min_lr:
+                    pg['lr'] = self.args.min_lr
 
             train_loss = (train_num / max(train_den, 1)) if train_den > 0 else 0.
 
