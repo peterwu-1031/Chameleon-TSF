@@ -119,40 +119,40 @@ for sl in 1344; do
     #         --mixer
     #     done
     # done
-    for pl in 96; do
-        echo > ./results/$dataset/$model_name'_'$sl'_'$pl'.txt'
-        for rid in {0..9} ; do
-            python -u run.py >> ./results/$dataset/$model_name'_'$sl'_'$pl'.txt' 2>&1 \
-            --seed $rid \
-            --data_path ../dataset/ETT-small/"$dataset".csv \
-            --model_id "$model_name"_"$dataset"_"$sl"_"$pl" \
-            --model $model_name \
-            --dataset $dataset \
-            --ckpt_path ./checkpoints/ \
-            --seq_len $sl \
-            --pred_len $pl \
-            --e_layers 1 \
-            --patch_len 336 \
-            --patch_stride 336 \
-            --d_model 336 \
-            --revin \
-            --decompose ma \
-            --decomp_kernel_size 49 \
-            --norm_len 168 \
-            --d_state 8 \
-            --expand 1.0 \
-            --d_kernel 64 \
-            --batch_size 64 \
-            --dropout 0.5 \
-            --epochs 200 \
-            --patience 200 \
-            --lr 5e-4 \
-            --min_lr 2e-5 \
-            --weight_decay 2.5e-4 \
-            --gamma 0.8 \
-            --loss_fn MAE \
-            --compile \
-            --mixer
-        done
-    done
+    # for pl in 96; do
+    #     echo > ./results/$dataset/$model_name'_'$sl'_'$pl'.txt'
+    #     for rid in {0..9} ; do
+    #         python -u run.py >> ./results/$dataset/$model_name'_'$sl'_'$pl'.txt' 2>&1 \
+    #         --seed $rid \
+    #         --data_path ../dataset/ETT-small/"$dataset".csv \
+    #         --model_id "$model_name"_"$dataset"_"$sl"_"$pl" \
+    #         --model $model_name \
+    #         --dataset $dataset \
+    #         --ckpt_path ./checkpoints/ \
+    #         --seq_len $sl \
+    #         --pred_len $pl \
+    #         --e_layers 1 \
+    #         --patch_len 336 \
+    #         --patch_stride 336 \
+    #         --d_model 336 \
+    #         --revin \
+    #         --decompose ma \
+    #         --decomp_kernel_size 49 \
+    #         --norm_len 168 \
+    #         --d_state 8 \
+    #         --expand 1.0 \
+    #         --d_kernel 64 \
+    #         --batch_size 64 \
+    #         --dropout 0.5 \
+    #         --epochs 200 \
+    #         --patience 200 \
+    #         --lr 5e-4 \
+    #         --min_lr 2e-5 \
+    #         --weight_decay 2.5e-4 \
+    #         --gamma 0.8 \
+    #         --loss_fn MAE \
+    #         --compile \
+    #         --mixer
+    #     done
+    # done
 done

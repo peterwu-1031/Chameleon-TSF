@@ -79,8 +79,8 @@ for sl in 672; do
     #         --dropout 0.25 \
     #         --epochs 200 \
     #         --patience 200 \
-    #         --lr 1.5e-4 \
-    #         --min_lr 3e-5 \
+    #         --lr 2e-4 \
+    #         --min_lr 2.5e-5 \
     #         --weight_decay 8e-5 \
     #         --gamma 0.9 \
     #         --loss_fn Smooth_L1 \
@@ -116,8 +116,8 @@ for sl in 672; do
     #         --dropout 0.25 \
     #         --epochs 200 \
     #         --patience 200 \
-    #         --lr 1.5e-4 \
-    #         --min_lr 3e-5 \
+    #         --lr 2e-4 \
+    #         --min_lr 2.5e-5 \
     #         --weight_decay 8e-5 \
     #         --gamma 0.9 \
     #         --loss_fn Smooth_L1 \
@@ -154,9 +154,9 @@ for sl in 672; do
             --epochs 150 \
             --patience 150 \
             --lr 1.5e-4 \
-            --min_lr 2e-5 \
+            --min_lr 2.5e-5 \
             --weight_decay 2.5e-5 \
-            --gamma 0.85 \
+            --gamma 0.8 \
             --loss_fn Smooth_L1 \
             --beta 0.3 \
             --compile \

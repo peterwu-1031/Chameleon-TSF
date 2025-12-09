@@ -88,7 +88,7 @@ class CorrRQKernel(nn.Module):
       5) Blend: R_base = (1−λ) * Corr + λ * (Corr ⊙ W)
       6) Finish: unit diag → soft sparsify → Gershgorin shrink → SPD polish
     """
-    def __init__(self, d_ff: int, d_kernel: int, tile_size: int = 8):
+    def __init__(self, d_ff: int, d_kernel: int, tile_size: int = 16):
         super().__init__()
         self.d_ff = d_ff
         self.d_kernel = d_kernel
@@ -99,9 +99,9 @@ class CorrRQKernel(nn.Module):
         self.E_proj.weight._no_weight_decay = True
 
         # Blend factor λ ∈ [lam_min, lam_max]
-        self.lambda_raw = nn.Parameter(torch.tensor(0.0))
+        self.lambda_raw = nn.Parameter(torch.tensor(-2.0))
         self.lambda_raw._no_weight_decay = True
-        self.lam_min, self.lam_max = 0.05, 0.95
+        self.lam_min, self.lam_max = 0.0, 1.0
 
         # Scale S for feature block [E * S] (bounded via sigmoid)
         self.S_max = 1.5
@@ -362,19 +362,21 @@ class GatedDeltaNet(nn.Module):
             self.mix_scale_state = nn.Parameter(torch.tensor(-2.0))
             self.mix_scale_state._no_weight_decay = True
             # Blend between Identity and kernel-derived R (logit)
-            self.mix_scale_R     = nn.Parameter(torch.tensor(-0.5))
+            self.mix_scale_R     = nn.Parameter(torch.tensor(-2.0))
             self.mix_scale_R._no_weight_decay = True
+            self.mix_scale_R_min = 0.05
+            self.mix_scale_R_max = 0.95
 
             # Precision decay f ∈ [f_min, f_max] from alpha (stop-grad; variable-wise)
-            self.f_min = 0.35
+            self.f_min = 0.05
             self.f_max = 0.95
-            self.f_w   = nn.Parameter(torch.tensor(0.0))
-            self.f_b   = nn.Parameter(torch.tensor(0.0))
+            self.f_w   = nn.Parameter(torch.tensor(1e-3))
+            self.f_b   = nn.Parameter(torch.tensor(-0.5))
             self.f_w._no_weight_decay = True
             self.f_b._no_weight_decay = True
 
             # Initial precision prior (avoid singular start)
-            self.register_buffer("Y_init", torch.tensor(1e-2))
+            self.register_buffer("Y_init", torch.tensor(1e-3))
 
             # Kernel producing SPD-like measurement covariances (use d_model features)
             d_kernel = d_kernel if d_kernel is not None else d_model
@@ -423,7 +425,7 @@ class GatedDeltaNet(nn.Module):
         device = x_feat.device
 
         # Blend between Identity and kernel-derived R
-        gate = (0.05 + 0.90 * torch.sigmoid(self.mix_scale_R)).to(dtype)
+        gate = (self.mix_scale_R_min + (self.mix_scale_R_max - self.mix_scale_R_min) * torch.sigmoid(self.mix_scale_R)).to(dtype)
         I_V  = torch.eye(V, device=device, dtype=dtype)
 
         # Variable-wise f from alpha (stop-grad)

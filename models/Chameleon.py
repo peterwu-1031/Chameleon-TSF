@@ -129,6 +129,7 @@ class Model(nn.Module):
 
     def __init__(self, configs):
         super().__init__()
+        self.configs = configs
         # Reversible Instance Normalization (RevIN)
         self.revin = configs.revin
         self.norm_len = configs.norm_len
@@ -148,8 +149,8 @@ class Model(nn.Module):
                 std = tail.std(dim=1, keepdim=True)
                 std = std.clamp_min(1e-6)
                 if self.training:
-                    mean = mean + 0.1 * torch.randn_like(mean)
-                    std  = std * torch.exp(0.02 * torch.randn_like(std))
+                    mean = mean + self.configs.revin_mean_jitter * torch.randn_like(mean)
+                    std  = std * torch.exp(self.configs.revin_std_jitter * torch.randn_like(std))
                     std = std.clamp_min(1e-6)
                 x = (x - mean) / std
 

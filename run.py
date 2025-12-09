@@ -57,6 +57,8 @@ if __name__ == '__main__':
     # Chameleon / SSM-related
     # -----------------------
     parser.add_argument('--revin', action='store_true', default=False, help='Use RevIN normalization')
+    parser.add_argument('--revin_mean_jitter', type=float, default=0.1, help='RevIN mean noise scale (multiplies randn)')
+    parser.add_argument('--revin_std_jitter', type=float, default=0.02, help='RevIN std log-noise scale (multiplies randn in exp)')
     parser.add_argument('--decompose', type=str, default='none', help='Decomposition mode: [none, ma, gaussian]')
     parser.add_argument('--decomp_kernel_size', type=int, default=None, help='Decomposition kernel size')
     parser.add_argument('--patch_len', type=int, default=48, help='Patch length')
@@ -67,7 +69,7 @@ if __name__ == '__main__':
     parser.add_argument('--d_kernel', type=int, default=None, help='Mamba kernel/channel-mixing dimension; defaults to d_model')
     parser.add_argument('--d_layers', type=int, default=0, help='Number of additional MLP blocks in decoder')
     parser.add_argument('--enc_dropout', type=float, default=None, help='Encoder dropout rate (applies to embedding and encoder blocks)')
-    parser.add_argument('--kernel_tile', type=int, default=8, help='Tile size for Corr kernel; sets both tile size and threshold')
+    parser.add_argument('--kernel_tile', type=int, default=16, help='Tile size for Corr kernel; sets both tile size and threshold')
     parser.add_argument('--amp', action='store_true', default=False, help='Enable mixed precision (bf16 autocast)')
 
     # -----------------------
@@ -87,6 +89,7 @@ if __name__ == '__main__':
     parser.add_argument('--beta', type=float, default=0.0, help='Beta for SmoothL1Loss')
     parser.add_argument('--channel_dropout', type=float, default=0.0, help='Channel dropout rate')
     parser.add_argument('--resume', action='store_true', default=False, help='Resume training from checkpoint')
+    parser.add_argument('--ema_decay', type=float, default=0.995, help='EMA decay for shadow weights')
     parser.add_argument('--save_test_results', action='store_true', default=False, help='Save test results to ./')
     parser.add_argument('--compile', action='store_true', default=False, help='Use torch.compile')
     parser.add_argument('--seed', type=int, default=None, help='Random seed (Python/NumPy/PyTorch)')

@@ -28,7 +28,7 @@ warnings.filterwarnings('ignore')
 class Exp_Long_Term_Forecast(Exp_Basic):
     def __init__(self, args):
         super(Exp_Long_Term_Forecast, self).__init__(args)
-        self.ema = EMA(self.model, decay=0.995)
+        self.ema = EMA(self.model, decay=self.args.ema_decay)
 
     def _build_model(self):
         model = self.model_dict[self.args.model].Model(self.args).float()
@@ -249,7 +249,7 @@ class Exp_Long_Term_Forecast(Exp_Basic):
                 (loss / self.args.grad_accum).backward()
                 if (i + 1) % self.args.grad_accum == 0:
                     # gradient clipping
-                    torch.nn.utils.clip_grad_norm_(self.model.parameters(), max_norm=2.0)
+                    torch.nn.utils.clip_grad_norm_(self.model.parameters(), max_norm=1.0)
                     self.optimizer.step()
                     self.optimizer.zero_grad(set_to_none=True)
                     self.ema.update(self.model)
