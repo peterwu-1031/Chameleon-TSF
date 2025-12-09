@@ -249,7 +249,7 @@ class Exp_Long_Term_Forecast(Exp_Basic):
                 (loss / self.args.grad_accum).backward()
                 if (i + 1) % self.args.grad_accum == 0:
                     # gradient clipping
-                    torch.nn.utils.clip_grad_norm_(self.model.parameters(), max_norm=1.0)
+                    torch.nn.utils.clip_grad_norm_(self.model.parameters(), max_norm=1.5)
                     self.optimizer.step()
                     self.optimizer.zero_grad(set_to_none=True)
                     self.ema.update(self.model)

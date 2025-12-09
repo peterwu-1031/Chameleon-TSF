@@ -371,7 +371,7 @@ class GatedDeltaNet(nn.Module):
             self.f_min = 0.05
             self.f_max = 0.95
             self.f_w   = nn.Parameter(torch.tensor(1e-3))
-            self.f_b   = nn.Parameter(torch.tensor(-0.5))
+            self.f_b   = nn.Parameter(torch.tensor(0.0))
             self.f_w._no_weight_decay = True
             self.f_b._no_weight_decay = True
 
