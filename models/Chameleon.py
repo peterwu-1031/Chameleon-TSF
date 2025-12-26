@@ -85,15 +85,16 @@ class ChameleonEncoder(nn.Module):
         x = rearrange(x, 'b v l d -> b l v d')
         
         P = None
-        # First block (optionally returns P)
-        layer0 = self.layers[0]
-        y0, P = layer0["ssm"](layer0["norm"](x), require_P=require_P)
-        x = x + layer0["drop"](y0)
+        if len(self.layers) > 0:
+            # First block (optionally returns P)
+            layer0 = self.layers[0]
+            y0, P = layer0["ssm"](layer0["norm"](x), require_P=require_P)
+            x = x + layer0["drop"](y0)
 
-        # Remaining blocks
-        for layer in self.layers[1:]:
-            y, _ = layer["ssm"](layer["norm"](x))
-            x = x + layer["drop"](y)
+            # Remaining blocks
+            for layer in self.layers[1:]:
+                y, _ = layer["ssm"](layer["norm"](x))
+                x = x + layer["drop"](y)
 
         return x, P
 

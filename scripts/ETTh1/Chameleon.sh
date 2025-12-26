@@ -5,7 +5,7 @@
 #SBATCH --mem=32G
 eval "$(conda shell.bash hook)" && conda activate tsf
 export PYTHONUNBUFFERED=1
-# export CUDA_VISIBLE_DEVICES=0
+export CUDA_VISIBLE_DEVICES=1
 
 model_name=Chameleon
 dataset=ETTh1
@@ -16,7 +16,7 @@ for sl in 1344; do
     #     for rid in {0..9} ; do
     #         python -u run.py >> ./results/$dataset/$model_name'_'$sl'_'$pl'.txt' 2>&1 \
     #         --seed $rid \
-    #         --data_path ../dataset/ETT-small/"$dataset".csv \
+    #         --data_path ../../dataset/ETT-small/"$dataset".csv \
     #         --model_id "$model_name"_"$dataset"_"$sl"_"$pl" \
     #         --model $model_name \
     #         --dataset $dataset \
@@ -52,7 +52,7 @@ for sl in 1344; do
     #     for rid in {0..9} ; do
     #         python -u run.py >> ./results/$dataset/$model_name'_'$sl'_'$pl'.txt' 2>&1 \
     #         --seed $rid \
-    #         --data_path ../dataset/ETT-small/"$dataset".csv \
+    #         --data_path ../../dataset/ETT-small/"$dataset".csv \
     #         --model_id "$model_name"_"$dataset"_"$sl"_"$pl" \
     #         --model $model_name \
     #         --dataset $dataset \
@@ -88,7 +88,7 @@ for sl in 1344; do
     #     for rid in {9..0} ; do
     #         python -u run.py >> ./results/$dataset/$model_name'_'$sl'_'$pl'.txt' 2>&1 \
     #         --seed $rid \
-    #         --data_path ../dataset/ETT-small/"$dataset".csv \
+    #         --data_path ../../dataset/ETT-small/"$dataset".csv \
     #         --model_id "$model_name"_"$dataset"_"$sl"_"$pl" \
     #         --model $model_name \
     #         --dataset $dataset \
@@ -106,14 +106,14 @@ for sl in 1344; do
     #         --d_state 8 \
     #         --expand 1.0 \
     #         --d_kernel 64 \
-    #         --batch_size 64 \
-    #         --dropout 0.7 \
+    #         --batch_size 128 \
+    #         --dropout 0.75 \
     #         --epochs 200 \
     #         --patience 200 \
-    #         --lr 3e-4 \
+    #         --lr 4e-4 \
     #         --min_lr 6e-5 \
     #         --weight_decay 1.5e-4 \
-    #         --gamma 0.75 \
+    #         --gamma 0.95 \
     #         --loss_fn MAE \
     #         --compile \
     #         --mixer
@@ -121,10 +121,10 @@ for sl in 1344; do
     # done
     # for pl in 96; do
     #     echo > ./results/$dataset/$model_name'_'$sl'_'$pl'.txt'
-    #     for rid in {0..9} ; do
+    #     for rid in {9..0} ; do
     #         python -u run.py >> ./results/$dataset/$model_name'_'$sl'_'$pl'.txt' 2>&1 \
     #         --seed $rid \
-    #         --data_path ../dataset/ETT-small/"$dataset".csv \
+    #         --data_path ../../dataset/ETT-small/"$dataset".csv \
     #         --model_id "$model_name"_"$dataset"_"$sl"_"$pl" \
     #         --model $model_name \
     #         --dataset $dataset \
@@ -142,14 +142,14 @@ for sl in 1344; do
     #         --d_state 8 \
     #         --expand 1.0 \
     #         --d_kernel 64 \
-    #         --batch_size 64 \
+    #         --batch_size 128 \
     #         --dropout 0.5 \
-    #         --epochs 200 \
-    #         --patience 200 \
-    #         --lr 5e-4 \
-    #         --min_lr 2e-5 \
+    #         --epochs 50 \
+    #         --patience 50 \
+    #         --lr 4.5e-4 \
+    #         --min_lr 1.5e-5 \
     #         --weight_decay 2.5e-4 \
-    #         --gamma 0.8 \
+    #         --gamma 0.95 \
     #         --loss_fn MAE \
     #         --compile \
     #         --mixer

@@ -5,7 +5,7 @@ export PYTHONUNBUFFERED=1
 model_name=Chameleon
 dataset=solar
 
-for sl in 672; do
+for sl in 576; do
     # for pl in 720; do
     #     echo > ./results/$dataset/$model_name'_'$sl'_'$pl'.txt'
     #     for rid in {0..9} ; do
@@ -117,7 +117,7 @@ for sl in 672; do
     for pl in 96; do
         mkdir -p ./results/$dataset/
         echo > ./results/$dataset/$model_name'_'$sl'_'$pl'.txt'
-        for rid in {1..0} ; do
+        for rid in {9..0} ; do
             python -u run.py >> ./results/$dataset/$model_name'_'$sl'_'$pl'.txt' 2>&1 \
             --seed $rid \
             --data_path ../dataset/ETT-small/"$dataset".csv \
@@ -127,27 +127,25 @@ for sl in 672; do
             --ckpt_path ./checkpoints/ \
             --seq_len $sl \
             --pred_len $pl \
-            --e_layers 2 \
-            --d_layers 1 \
-            --patch_len 96 \
-            --patch_stride 96 \
-            --d_model 96 \
+            --e_layers 3 \
+            --d_layers 0 \
+            --patch_len 144 \
+            --patch_stride 144 \
+            --d_model 144 \
             --revin \
             --decompose ma \
-            --decomp_kernel_size 49 \
-            --norm_len 96 \
-            --d_state 16 \
+            --decomp_kernel_size 73 \
+            --norm_len 144 \
+            --d_state 4 \
             --expand 1.0 \
-            --d_kernel 64 \
-            --batch_size 128 \
-            --dropout 0.5 \
-            --enc_dropout 0.2 \
+            --d_kernel 128 \
+            --batch_size 256 \
+            --dropout 0.2 \
             --epochs 30 \
             --patience 30 \
             --lr 2e-4 \
-            --min_lr 1e-5 \
-            --weight_decay 1e-4 \
-            --enc_wd 1e-4 \
+            --min_lr 2e-5 \
+            --weight_decay 5e-5 \
             --gamma 0.85 \
             --loss_fn MAE \
             --compile \

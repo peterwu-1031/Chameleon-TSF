@@ -5,6 +5,7 @@
 #SBATCH --mem=32G
 eval "$(conda shell.bash hook)" && conda activate tsf
 export PYTHONUNBUFFERED=1
+export CUDA_VISIBLE_DEVICES=2
 
 model_name=Chameleon
 dataset=ETTm1
@@ -16,14 +17,14 @@ dataset=ETTm1
 #         for rid in {9..0} ; do
 #             python -u run.py >> ./results/$dataset/$model_name'_'$sl'_'$pl'.txt' 2>&1 \
 #             --seed $rid \
-#             --data_path ../dataset/ETT-small/"$dataset".csv \
+#             --data_path ../../dataset/ETT-small/"$dataset".csv \
 #             --model_id "$model_name"_"$dataset"_"$sl"_"$pl" \
 #             --model $model_name \
 #             --dataset $dataset \
 #             --ckpt_path ./checkpoints/ \
 #             --seq_len $sl \
 #             --pred_len $pl \
-#             --e_layers 3 \
+#             --e_layers 1 \
 #             --d_layers 1 \
 #             --patch_len 192 \
 #             --patch_stride 192 \
@@ -32,19 +33,18 @@ dataset=ETTm1
 #             --decompose ma \
 #             --decomp_kernel_size 95 \
 #             --norm_len 96 \
-#             --d_state 6 \
+#             --d_state 8 \
 #             --expand 1.0 \
 #             --d_kernel 64 \
 #             --batch_size 512 \
-#             --dropout 0.5 \
-#             --enc_dropout 0.2 \
-#             --epochs 15 \
-#             --patience 15 \
+#             --dropout 0.3 \
+#             --enc_dropout 0.15 \
+#             --epochs 50 \
+#             --patience 50 \
 #             --lr 1e-3 \
 #             --min_lr 1e-4 \
-#             --weight_decay 1e-4 \
-#             --enc_wd 1e-4 \
-#             --gamma 0.975 \
+#             --weight_decay 1e-3 \
+#             --gamma 0.95 \
 #             --loss_fn MAE \
 #             --compile \
 #             --mixer
@@ -59,7 +59,7 @@ for sl in 672; do
     #     for rid in {9..0} ; do
     #         python -u run.py >> ./results/$dataset/$model_name'_'$sl'_'$pl'.txt' 2>&1 \
     #         --seed $rid \
-    #         --data_path ../dataset/ETT-small/"$dataset".csv \
+    #         --data_path ../../dataset/ETT-small/"$dataset".csv \
     #         --model_id "$model_name"_"$dataset"_"$sl"_"$pl" \
     #         --model $model_name \
     #         --dataset $dataset \
@@ -75,19 +75,18 @@ for sl in 672; do
     #         --decompose ma \
     #         --decomp_kernel_size 95 \
     #         --norm_len 96 \
-    #         --d_state 6 \
+    #         --d_state 4 \
     #         --expand 1.0 \
     #         --d_kernel 64 \
     #         --batch_size 512 \
-    #         --dropout 0.5 \
+    #         --dropout 0.15 \
     #         --enc_dropout 0.1 \
     #         --epochs 15 \
     #         --patience 15 \
-    #         --lr 1.25e-3 \
-    #         --min_lr 1.25e-4 \
-    #         --weight_decay 1e-4 \
-    #         --enc_wd 1e-4 \
-    #         --gamma 0.975 \
+    #         --lr 1e-3 \
+    #         --min_lr 1e-4 \
+    #         --weight_decay 3e-5 \
+    #         --gamma 0.95 \
     #         --loss_fn MAE \
     #         --compile \
     #         --mixer
@@ -96,10 +95,10 @@ for sl in 672; do
     # for pl in 192; do
     #     mkdir -p ./results/$dataset/
     #     echo > ./results/$dataset/$model_name'_'$sl'_'$pl'.txt'
-    #     for rid in {9..0} ; do
+    #     for rid in {0..0} ; do
     #         python -u run.py >> ./results/$dataset/$model_name'_'$sl'_'$pl'.txt' 2>&1 \
     #         --seed $rid \
-    #         --data_path ../dataset/ETT-small/"$dataset".csv \
+    #         --data_path ../../dataset/ETT-small/"$dataset".csv \
     #         --model_id "$model_name"_"$dataset"_"$sl"_"$pl" \
     #         --model $model_name \
     #         --dataset $dataset \
@@ -115,19 +114,18 @@ for sl in 672; do
     #         --decompose ma \
     #         --decomp_kernel_size 95 \
     #         --norm_len 96 \
-    #         --d_state 6 \
+    #         --d_state 4 \
     #         --expand 1.0 \
     #         --d_kernel 64 \
     #         --batch_size 512 \
-    #         --dropout 0.5 \
+    #         --dropout 0.25 \
     #         --enc_dropout 0.05 \
     #         --epochs 15 \
     #         --patience 15 \
-    #         --lr 1.1e-3 \
-    #         --min_lr 1.1e-4 \
-    #         --weight_decay 1e-4 \
-    #         --enc_wd 1e-4 \
-    #         --gamma 0.975 \
+    #         --lr 1.2e-3 \
+    #         --min_lr 1.2e-4 \
+    #         --weight_decay 2e-5 \
+    #         --gamma 0.95 \
     #         --loss_fn MAE \
     #         --compile \
     #         --mixer
@@ -136,10 +134,10 @@ for sl in 672; do
     for pl in 96; do
         mkdir -p ./results/$dataset/
         echo > ./results/$dataset/$model_name'_'$sl'_'$pl'.txt'
-        for rid in {0..9} ; do
+        for rid in {9..0} ; do
             python -u run.py >> ./results/$dataset/$model_name'_'$sl'_'$pl'.txt' 2>&1 \
             --seed $rid \
-            --data_path ../dataset/ETT-small/"$dataset".csv \
+            --data_path ../../dataset/ETT-small/"$dataset".csv \
             --model_id "$model_name"_"$dataset"_"$sl"_"$pl" \
             --model $model_name \
             --dataset $dataset \
@@ -155,20 +153,19 @@ for sl in 672; do
             --decompose ma \
             --decomp_kernel_size 95 \
             --norm_len 96 \
-            --d_state 6 \
+            --d_state 4 \
             --expand 1.0 \
             --d_kernel 64 \
             --batch_size 512 \
-            --dropout 0.5 \
-            --enc_dropout 0.2 \
-            --epochs 30 \
-            --patience 30 \
-            --lr 5e-4 \
-            --min_lr 5e-5 \
-            --weight_decay 1e-4 \
-            --gamma 0.9 \
-            --loss_fn Smooth_L1 \
-            --beta 0.3 \
+            --dropout 0.35 \
+            --enc_dropout 0.05 \
+            --epochs 15 \
+            --patience 15 \
+            --lr 1.1e-3 \
+            --min_lr 1.1e-4 \
+            --weight_decay 2.5e-5 \
+            --gamma 0.95 \
+            --loss_fn MAE \
             --compile \
             --mixer
         done
