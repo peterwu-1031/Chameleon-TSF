@@ -117,7 +117,7 @@ for sl in 576; do
     for pl in 96; do
         mkdir -p ./results/$dataset/
         echo > ./results/$dataset/$model_name'_'$sl'_'$pl'.txt'
-        for rid in {9..0} ; do
+        for rid in {0..9} ; do
             python -u run.py >> ./results/$dataset/$model_name'_'$sl'_'$pl'.txt' 2>&1 \
             --seed $rid \
             --data_path ../dataset/ETT-small/"$dataset".csv \
