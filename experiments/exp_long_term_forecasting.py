@@ -115,7 +115,7 @@ class Exp_Long_Term_Forecast(Exp_Basic):
 
         path = os.path.join(self.args.ckpt_path, setting)
         if not os.path.exists(path):
-            os.makedirs(path)
+            os.makedirs(path, exist_ok=True)
 
         early_stopping = EarlyStopping(patience=self.args.patience, verbose=self.is_main_process())
         # Only rank-0 writes checkpoints

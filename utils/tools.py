@@ -11,6 +11,7 @@ Classes:
 """
 
 import numpy as np
+import os
 import torch
 import torch.nn as nn
 
@@ -274,11 +275,14 @@ class EarlyStopping:
             # Skip disk IO on non-main ranks; still track current best
             self.val_loss_min = val_loss
             return
+        os.makedirs(path, exist_ok=True)
+        if not os.path.isdir(path):
+            raise RuntimeError(f"Checkpoint path exists but is not a directory: {path}")
         if self.verbose:
             print(f'Validation loss decreased ({self.val_loss_min:.6f} --> {val_loss:.6f}).  Saving model ...')
         # Save full training state if provided; otherwise save unwrapped model weights
         save_obj = state if state is not None else _unwrap_model(model).state_dict()
-        torch.save(save_obj, path + '/' + 'checkpoint.pth')
+        torch.save(save_obj, os.path.join(path, 'checkpoint.pth'))
         self.val_loss_min = val_loss
 
 
