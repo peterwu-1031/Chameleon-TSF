@@ -140,5 +140,3 @@ class PatchEmbedding(nn.Module):
             x = x.unfold(dimension=-1, size=self.patch_len, step=self.stride)
             x = self.value_embedding(x) + self.position_embedding(x)
         return self.dropout(x)
-
-

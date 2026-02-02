@@ -88,6 +88,7 @@ if __name__ == '__main__':
     parser.add_argument('--loss_fn', type=str, default='MSE', help='Loss: [MSE, MAE, SMOOTH_L1]')
     parser.add_argument('--beta', type=float, default=0.0, help='Beta for SmoothL1Loss')
     parser.add_argument('--channel_dropout', type=float, default=0.0, help='Channel dropout rate')
+    parser.add_argument('--drop_path', type=float, default=0.0, help='Stochastic depth rate (DropPath) for residual blocks (Chameleon decoder)')
     parser.add_argument('--resume', action='store_true', default=False, help='Resume training from checkpoint')
     parser.add_argument('--ema_decay', type=float, default=0.995, help='EMA decay for shadow weights')
     parser.add_argument('--save_test_results', action='store_true', default=False, help='Save test results to ./')

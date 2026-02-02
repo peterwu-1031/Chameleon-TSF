@@ -99,11 +99,26 @@ class ChameleonEncoder(nn.Module):
         return x, P
 
 
+class DropPath(nn.Module):
+    def __init__(self, drop_prob: float = 0.0):
+        super().__init__()
+        self.drop_prob = float(drop_prob)
+
+    def forward(self, x):
+        if (not self.training) or self.drop_prob == 0.0:
+            return x
+        keep = 1.0 - self.drop_prob
+        shape = (x.shape[0],) + (1,) * (x.ndim - 1)
+        mask = (torch.rand(shape, device=x.device) < keep).to(x.dtype)
+        return x * mask / keep
+
+
 class Decoder(nn.Module):
-    def __init__(self, enc_dim, pred_len, d_layers, dropout):
+    def __init__(self, enc_dim, pred_len, d_layers, dropout, drop_path):
         super().__init__()
         self.flatten = nn.Flatten(start_dim=-2)
         self.layers = nn.ModuleList()
+        self.drop_path = DropPath(drop_path)
         for _ in range(d_layers):
             layer = nn.Sequential(
                 RMSNorm(enc_dim),
@@ -121,7 +136,7 @@ class Decoder(nn.Module):
         x = self.flatten(x)
 
         for layer in self.layers:
-            x = x + layer(x)
+            x = x + self.drop_path(layer(x))
 
         return self.pred_head(x)
 
@@ -138,7 +153,13 @@ class Model(nn.Module):
         self.encoder = ChameleonEncoder(configs)
         # Decoder
         patch_num = ceil((configs.seq_len - configs.patch_len) / configs.patch_stride) + 1
-        self.decoder = Decoder(configs.d_model * patch_num, configs.pred_len, configs.d_layers, configs.dropout)
+        self.decoder = Decoder(
+            configs.d_model * patch_num,
+            configs.pred_len,
+            configs.d_layers,
+            configs.dropout,
+            drop_path=configs.drop_path,
+        )
         self.seq_len = configs.seq_len
 
     def forward(self, x):
