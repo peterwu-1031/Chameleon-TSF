@@ -69,7 +69,7 @@ if __name__ == '__main__':
     parser.add_argument('--d_kernel', type=int, default=None, help='Mamba kernel/channel-mixing dimension; defaults to d_model')
     parser.add_argument('--d_layers', type=int, default=0, help='Number of additional MLP blocks in decoder')
     parser.add_argument('--enc_dropout', type=float, default=None, help='Encoder dropout rate (applies to embedding and encoder blocks)')
-    parser.add_argument('--kernel_tile', type=int, default=16, help='Tile size for Corr kernel; sets both tile size and threshold')
+    parser.add_argument('--kernel_topk', type=float, default=1.0, help='Top-K ratio for Corr kernel sparsification (0,1]; 1.0 = dense, e.g. 0.1 = keep top 10%% off-diag per row')
     parser.add_argument('--amp', action='store_true', default=False, help='Enable mixed precision (bf16 autocast)')
 
     # -----------------------

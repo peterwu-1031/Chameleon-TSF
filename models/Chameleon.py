@@ -63,7 +63,7 @@ class ChameleonEncoder(nn.Module):
                             d_state=configs.d_state,
                             d_kernel=configs.d_kernel,
                             mixer=configs.mixer and i == 0,
-                            kernel_tile=configs.kernel_tile,
+                            kernel_topk=getattr(configs, 'kernel_topk', 1.0),
                         ),
                         "drop": nn.Dropout(configs.enc_dropout),
                     }

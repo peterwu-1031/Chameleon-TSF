@@ -9,11 +9,6 @@ from einops import rearrange
 # Utilities
 # ======================================================================
 
-def softplus_inv(y: float, eps: float = 1e-12) -> torch.Tensor:
-    y = torch.as_tensor(y, dtype=torch.float32)
-    return torch.log(torch.expm1(y.clamp_min(eps)))
-
-
 def add_diag_jitter(M: torch.Tensor, eps: float = 1e-4) -> torch.Tensor:
     d = M.diagonal(offset=0, dim1=-2, dim2=-1)            # [..., V]
     ref = d.abs().mean(dim=-1, keepdim=True)              # [..., 1]
@@ -88,10 +83,11 @@ class CorrRQKernel(nn.Module):
       5) Blend: R_base = (1−λ) * Corr + λ * (Corr ⊙ W)
       6) Finish: unit diag → soft sparsify → Gershgorin shrink → SPD polish
     """
-    def __init__(self, d_ff: int, d_kernel: int, tile_size: int = 16):
+    def __init__(self, d_ff: int, d_kernel: int, topk: float = 1.0):
         super().__init__()
         self.d_ff = d_ff
         self.d_kernel = d_kernel
+        self.topk = float(topk)
 
         # Feature projection WITHOUT weight_norm (orthogonal init; scale-free at use time)
         self.E_proj = RowNormLinear(d_ff, d_kernel, bias=False)
@@ -121,10 +117,6 @@ class CorrRQKernel(nn.Module):
         # Finishing controls
         self.margin = 1e-4
         self.soft_tau = 0.01
-
-        # Tiled path thresholds
-        self.tile_threshold = int(tile_size)
-        self.tile_size = int(tile_size)
 
     # ----- helpers -----
 
@@ -177,110 +169,54 @@ class CorrRQKernel(nn.Module):
 
     # ----- forward -----
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        """Dispatch to dense/tiled path depending on V; keep small numerics in fp32, bulk in x.dtype."""
-        V = x.size(2)
-        if V > self.tile_threshold:
-            R = self._forward_tiled(x, tile=self.tile_size)
-        else:
-            R = self._forward_dense(x)
-        return R.to(x.dtype)
-
     def _embed_norm_fp32(self, x: torch.Tensor) -> torch.Tensor:
-        """
-        Project + center + RMS standardize + L2 normalize in fp32.
-        Scale is irrelevant; only directions matter due to the row-normalized linear + L2.
-        """
         with torch.cuda.amp.autocast(enabled=False):
-            x32 = x.float()
-            x32 = _sanitize_all(x32)  # light input sanitize
-
-            E = self.E_proj(x32)                          # [B, L, V, K]
-            E = _sanitize_all(E)
-
-            # across-V centering + RMS standardize + L2 normalize (fp32)
+            x32 = _sanitize_all(x.float())
+            E = _sanitize_all(self.E_proj(x32))               # [B, L, V, K]
             E = E - E.mean(dim=2, keepdim=True)
-            rms = (E.pow(2).mean(dim=2, keepdim=True) + 1e-6).sqrt()
-            E = E / rms
-            E = F.normalize(E, p=2, dim=-1, eps=1e-6)
-            E = _sanitize_all(E)
-        return E  # fp32
+            E = E / (E.pow(2).mean(dim=2, keepdim=True) + 1e-6).sqrt()
+            E = _sanitize_all(F.normalize(E, p=2, dim=-1, eps=1e-6))
+        return E  # fp32, L2-normalized
 
-    def _features(self, E: torch.Tensor):
-        """Assemble metric features: EL = concat([E * S, E @ B]) with col-normalized B."""
-        Bclean = torch.nan_to_num(self.B_raw, nan=0.0, posinf=1e3, neginf=-1e3)
-        Bfac = _col_norm(Bclean)                          # [K, r]
-        EL = torch.cat([E * self.S, E @ Bfac], dim=-1)    # [B, L, V, K+r]
-        EL = _sanitize_all(EL)
-        return Bfac, EL
-
-    def _forward_dense(self, x: torch.Tensor) -> torch.Tensor:
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
         out_dtype = x.dtype
-        E32 = self._embed_norm_fp32(x)                          # [B, L, V, K], fp32
-        Corr = (E32 @ E32.transpose(-1, -2)).clamp(-1.0, 1.0).to(out_dtype)  # [B, L, V, V]
+        E32 = self._embed_norm_fp32(x)                          # [B, L, V, K], fp32, L2-normed
 
-        _, EL32 = self._features(E32)                           # fp32
+        # Cosine Gram (V×V matmul #1, inner dim K)
+        Corr = (E32 @ E32.transpose(-1, -2)).clamp(-1.0, 1.0).to(out_dtype)
 
-        # Pairwise squared distances (variance-normalized per (B,L))
-        sq32  = (EL32 ** 2).sum(dim=-1, keepdim=True)           # [B, L, V, 1]
-        dot32 = EL32 @ EL32.transpose(-1, -2)                   # [B, L, V, V]
+        # Metric features via low-rank projection (avoids 2nd V×V Gram with inner K+r)
+        Bfac = _col_norm(torch.nan_to_num(self.B_raw, nan=0.0, posinf=1e3, neginf=-1e3))
+        E_B = E32 @ Bfac                                        # [B, L, V, r], r=8
+        S2 = self.S ** 2
+
+        # Reuse Corr: dot(EL) = S²·Corr + E_B·E_B^T  (V×V matmul #2, inner dim r=8)
+        dot32 = S2 * Corr.float() + (E_B @ E_B.transpose(-1, -2))
+
+        # sq(EL_v) = S²·||E_v||² + ||E_B_v||² = S² + ||E_B_v||²  (E is L2-normed)
+        sq32 = S2 + (E_B ** 2).sum(dim=-1, keepdim=True)        # [B, L, V, 1]
         D2_32 = (sq32 + sq32.transpose(-1, -2) - 2.0 * dot32).clamp_min(0.0)
 
+        # _pair_scale: needs EL only for mean/variance stats (no V×V)
+        EL32 = _sanitize_all(torch.cat([E32 * self.S, E_B], dim=-1))
         denom32 = self._pair_scale(EL32).detach()               # [B, L, 1, 1]
         D2n = _sanitize_all((D2_32 / denom32).clamp_(0.0, 1e6)).to(out_dtype)
 
-        # RQ weights and blend with cosine Corr
+        # RQ weights and blend: R_base = Corr · (1 − λ(1−W))
         a = self.alpha.to(out_dtype)
-        W = (1.0 + 0.5 * D2n).pow(-a)                           # [B, L, V, V]
+        W = (1.0 + 0.5 * D2n).pow(-a)
         W = 0.5 * (W + W.transpose(-1, -2))
 
-        R_base = (1.0 - self.lam) * Corr + self.lam * (Corr * W)
-        R_base = 0.5 * (R_base + R_base.transpose(-1, -2))
-        R_base = _sanitize_all(R_base)
+        R_base = Corr * (1.0 - self.lam * (1.0 - W))
+        R_base = _sanitize_all(0.5 * (R_base + R_base.transpose(-1, -2)))
 
-        return self._finish_R(R_base).to(out_dtype)
-
-    def _forward_tiled(self, x: torch.Tensor, tile: int) -> torch.Tensor:
-        B, L, V, _ = x.shape
-        out_dtype = x.dtype
-        E32 = self._embed_norm_fp32(x)
-        _, EL32 = self._features(E32)
-        denom32 = self._pair_scale(EL32).detach()             # [B, L, 1, 1]
-        a = self.alpha.to(out_dtype)
-
-        R_base = x.new_zeros((B, L, V, V), dtype=out_dtype)
-        for i0 in range(0, V, tile):
-            i1 = min(i0 + tile, V)
-            Ei32, ELi32 = E32[..., i0:i1, :], EL32[..., i0:i1, :]
-            sq_i = (ELi32 ** 2).sum(dim=-1, keepdim=True)
-
-            for j0 in range(i0, V, tile):
-                j1 = min(j0 + tile, V)
-                Ej32, ELj32 = E32[..., j0:j1, :], EL32[..., j0:j1, :]
-                sq_j = (ELj32 ** 2).sum(dim=-1, keepdim=True)
-
-                Corr_block = (Ei32 @ Ej32.transpose(-1, -2)).clamp(-1.0, 1.0).to(out_dtype)
-
-                dot_block32  = ELi32 @ ELj32.transpose(-1, -2)
-                D2_block32   = (sq_i + sq_j.transpose(-1, -2) - 2.0 * dot_block32).clamp_min(0.0)
-                D2n_block    = _sanitize_all((D2_block32 / denom32).clamp_(0.0, 1e6)).to(out_dtype)
-
-                W_block    = (1.0 + 0.5 * D2n_block).pow(-a)
-
-                Rb = (1.0 - self.lam) * Corr_block + self.lam * (Corr_block * W_block)
-
-                R_base[..., i0:i1, j0:j1] = Rb
-                if j0 != i0:
-                    R_base[..., j0:j1, i0:i1] = Rb.transpose(-1, -2)
-
-        R_base = 0.5 * (R_base + R_base.transpose(-1, -2))
-        R_base = _sanitize_all(R_base)
         return self._finish_R(R_base).to(out_dtype)
 
     def _finish_R(self, R_base: torch.Tensor) -> torch.Tensor:
         """
         Finish correlation:
           - Unit diagonal
+          - Top-K sparsification (if topk > 0): keep K strongest off-diag per row
           - Soft sparsify off-diagonals with adaptive τ
           - Gershgorin shrink for strict diagonal dominance
           - Final symmetry + diagonal floor + sanitize
@@ -291,8 +227,22 @@ class CorrRQKernel(nn.Module):
         # Unit diagonal (ensures Corr-like scale)
         R = self._unit_diag(R_base)
 
-        # Soft sparsify with adaptive τ (keeps small correlations small)
         Off0 = R - I
+
+        # Top-K sparsification: keep only the K largest |Off| per row (union-symmetrized)
+        K = max(1, min(int(self.topk * (V - 1) + 0.5), V - 1))
+        if K < V - 1:
+            idx = torch.arange(V, device=R_base.device)
+            scores = Off0.abs()
+            scores[..., idx, idx] = -1.0
+            _, topk_idx = torch.topk(scores, K, dim=-1)
+            mask = torch.zeros_like(Off0, dtype=torch.bool)
+            mask.scatter_(-1, topk_idx, True)
+            mask = mask | mask.transpose(-1, -2)
+            mask[..., idx, idx] = False
+            Off0 = Off0 * mask.to(Off0.dtype)
+
+        # Soft sparsify with adaptive τ (keeps small correlations small)
         row_abs_pre = Off0.abs().sum(dim=-1, keepdim=True)      # [B, L, V, 1]
         rho_pre = row_abs_pre.max(dim=-2, keepdim=True).values  # [B, L, 1, 1]
         scale_pre = torch.clamp((1.0 - self.margin) / (rho_pre + 1e-12), max=1.0)
@@ -335,7 +285,7 @@ class GatedDeltaNet(nn.Module):
     """
     def __init__(self, d_model: int, d_ff: int, d_state: int,
                  d_kernel: int = None, mixer: bool = False,
-                 kernel_tile: int = 8):
+                 kernel_topk: float = 1.0):
         super().__init__()
         self.d_model = d_model
         self.d_ff = d_ff
@@ -380,7 +330,7 @@ class GatedDeltaNet(nn.Module):
 
             # Kernel producing SPD-like measurement covariances (use d_model features)
             d_kernel = d_kernel if d_kernel is not None else d_model
-            self.kernel = CorrRQKernel(d_model, d_kernel, tile_size=int(kernel_tile))
+            self.kernel = CorrRQKernel(d_model, d_kernel, topk=float(kernel_topk))
 
         # Parallel scans
         self.scan        = Scan_matmul()
@@ -496,24 +446,18 @@ class GatedDeltaNet(nn.Module):
             # Kalman-like measurement mixing (uses variable-wise f and CorrRQ kernel)
             K, P_last = self.channel_mixing(x_feat, alpha, require_P)
 
-            # Measurement term and (I-K)
             Z = torch.einsum('blvs,blvf->blvsf', gamma * h, z)             # [B, L, V, s, f]
+
+            # Efficient mixing: (I-K)X + KZ = X + K(Z - X)  →  one V×V matmul instead of two
+            Xf = rearrange(X, 'b l v s f -> b l v (s f)')
+            Zf = rearrange(Z, 'b l v s f -> b l v (s f)')
+            mix = (Xf + torch.matmul(K, Zf - Xf)).view_as(X)
+
             Vn = x.shape[2]
-            I_V = torch.eye(Vn, device=K.device, dtype=K.dtype)
-            diff_IK = I_V.unsqueeze(0).unsqueeze(0).expand_as(K) - K       # [B, L, V, V]
+            IK = torch.eye(Vn, device=K.device, dtype=K.dtype).view(1, 1, Vn, Vn) - K
 
-            # Route X through (I-K) and Z through K
-            X_flat = rearrange(X, 'b l v s f -> b l v (s f)')
-            Z_flat = rearrange(Z, 'b l v s f -> b l v (s f)')
-            mix_X  = torch.matmul(diff_IK, X_flat).reshape_as(X)
-            mix_Z  = torch.matmul(K, Z_flat).reshape_as(Z)
-
-            # Mixed scan with channel mixing matrix (I-K)
-            mix_S = self.scan_mixed(A, mix_X + mix_Z, diff_IK)
-
-            # Feature-wise blend between base and mixed branches
-            mix_scale = torch.sigmoid(self.mix_scale_state)
-            S = S * (1.0 - mix_scale) + mix_S * mix_scale
+            m = torch.sigmoid(self.mix_scale_state)
+            S = (1 - m) * S + m * self.scan_mixed(A, mix, IK)
 
         # Readout
         y   = torch.einsum('blvsf,blvs->blvf', S, q)  # [B, L, V, f]

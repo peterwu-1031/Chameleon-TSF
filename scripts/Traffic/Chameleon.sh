@@ -33,7 +33,7 @@ for sl in 1344; do
             --d_model 168 \
             --revin \
             --decompose ma \
-            --decomp_kernel_size 95 \
+            --decomp_kernel_size 167 \
             --norm_len 168 \
             --d_state 12 \
             --expand 1.0 \
