@@ -1,0 +1,63 @@
+
+Args in experiment:
+Namespace(model_id='Chameleon_electricity_1344_96_seed0', model='Chameleon', dataset='electricity', data_path='../../dataset/electricity/electricity.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints', seq_len=1344, label_len=1344, pred_len=96, e_layers=3, dropout=0.0, mixer=True, norm_len=168, layernorm=False, de_mean=False, revin=True, revin_mean_jitter=0.1, revin_std_jitter=0.02, decompose='ma', decomp_kernel_size=167, patch_len=672, patch_stride=672, d_model=672, n_heads=4, expand=1.0, d_state=2, d_kernel=128, kernel_topk=1.0, d_layers=0, enc_dropout=0.1, amp=False, epochs=80, patience=20, weight_decay=1e-05, step_size=1, gamma=0.95, batch_size=32, grad_accum=1, lr=0.0005, min_lr=5e-05, opt='Adam', loss_fn='Smooth_L1', beta=0.1, channel_dropout=0.0, drop_path=0.0, resume=False, ema_decay=0.995, save_test_results=False, compile=True, seed=0, deterministic=False)
+Data size:
+train 16973
+val 2537
+test 5165
+[compile] mixer=True: trying options-only (cudagraphs=OFF)...
+[compile] success: options-only(cudagraphs=OFF)
+number of parameters: 7012110
+Compiled with torch.compile mode="options-only(cudagraphs=OFF)", cudagraphs=OFF (mixer=True, warmup=synthetic)
+>>>>>>>start training : Chameleon_electricity_1344_96_seed0_seed0>>>>>>>>>>>>>>>>>>>>>>>>>>
+Epoch: 1 | Train Loss 0.22439 | Vali Loss 0.17431 | Test MSE 0.14018 MAE 0.24136
+Validation loss decreased (inf --> 0.174310).  Saving model ...
+Epoch: 2 | Train Loss 0.19509 | Vali Loss 0.16442 | Test MSE 0.13170 MAE 0.22881
+Validation loss decreased (0.174310 --> 0.164420).  Saving model ...
+Epoch: 3 | Train Loss 0.18977 | Vali Loss 0.16294 | Test MSE 0.13034 MAE 0.22671
+Validation loss decreased (0.164420 --> 0.162943).  Saving model ...
+Epoch: 4 | Train Loss 0.18706 | Vali Loss 0.16246 | Test MSE 0.12999 MAE 0.22629
+Validation loss decreased (0.162943 --> 0.162455).  Saving model ...
+Epoch: 5 | Train Loss 0.18558 | Vali Loss 0.16212 | Test MSE 0.12993 MAE 0.22608
+Validation loss decreased (0.162455 --> 0.162123).  Saving model ...
+Epoch: 6 | Train Loss 0.18430 | Vali Loss 0.16175 | Test MSE 0.12984 MAE 0.22570
+Validation loss decreased (0.162123 --> 0.161753).  Saving model ...
+Epoch: 7 | Train Loss 0.18299 | Vali Loss 0.16135 | Test MSE 0.12988 MAE 0.22550
+Validation loss decreased (0.161753 --> 0.161350).  Saving model ...
+Epoch: 8 | Train Loss 0.18205 | Vali Loss 0.16127 | Test MSE 0.12987 MAE 0.22548
+Validation loss decreased (0.161350 --> 0.161268).  Saving model ...
+Epoch: 9 | Train Loss 0.18120 | Vali Loss 0.16110 | Test MSE 0.12980 MAE 0.22534
+Validation loss decreased (0.161268 --> 0.161099).  Saving model ...
+Epoch: 10 | Train Loss 0.18038 | Vali Loss 0.16077 | Test MSE 0.12981 MAE 0.22506
+Validation loss decreased (0.161099 --> 0.160766).  Saving model ...
+Epoch: 11 | Train Loss 0.17988 | Vali Loss 0.16077 | Test MSE 0.12982 MAE 0.22517
+Epoch: 12 | Train Loss 0.17936 | Vali Loss 0.16063 | Test MSE 0.12985 MAE 0.22501
+Validation loss decreased (0.160766 --> 0.160632).  Saving model ...
+Epoch: 13 | Train Loss 0.17880 | Vali Loss 0.16051 | Test MSE 0.12963 MAE 0.22499
+Validation loss decreased (0.160632 --> 0.160513).  Saving model ...
+Epoch: 14 | Train Loss 0.17840 | Vali Loss 0.16041 | Test MSE 0.12980 MAE 0.22498
+Validation loss decreased (0.160513 --> 0.160411).  Saving model ...
+Epoch: 15 | Train Loss 0.17782 | Vali Loss 0.16032 | Test MSE 0.12962 MAE 0.22488
+Validation loss decreased (0.160411 --> 0.160324).  Saving model ...
+Epoch: 16 | Train Loss 0.17737 | Vali Loss 0.16037 | Test MSE 0.12950 MAE 0.22496
+Epoch: 17 | Train Loss 0.17699 | Vali Loss 0.16026 | Test MSE 0.12959 MAE 0.22499
+Validation loss decreased (0.160324 --> 0.160263).  Saving model ...
+Epoch: 18 | Train Loss 0.17666 | Vali Loss 0.16029 | Test MSE 0.12968 MAE 0.22507
+Epoch: 19 | Train Loss 0.17621 | Vali Loss 0.16023 | Test MSE 0.12973 MAE 0.22505
+Validation loss decreased (0.160263 --> 0.160232).  Saving model ...
+Epoch: 20 | Train Loss 0.17596 | Vali Loss 0.16026 | Test MSE 0.12976 MAE 0.22515
+Epoch: 21 | Train Loss 0.17558 | Vali Loss 0.16028 | Test MSE 0.12963 MAE 0.22507
+Epoch: 22 | Train Loss 0.17531 | Vali Loss 0.16022 | Test MSE 0.12949 MAE 0.22500
+Validation loss decreased (0.160232 --> 0.160218).  Saving model ...
+Epoch: 23 | Train Loss 0.17498 | Vali Loss 0.16013 | Test MSE 0.12954 MAE 0.22497
+Validation loss decreased (0.160218 --> 0.160128).  Saving model ...
+Epoch: 24 | Train Loss 0.17467 | Vali Loss 0.16016 | Test MSE 0.12933 MAE 0.22493
+Epoch: 25 | Train Loss 0.17439 | Vali Loss 0.16023 | Test MSE 0.12968 MAE 0.22506
+Epoch: 26 | Train Loss 0.17420 | Vali Loss 0.16029 | Test MSE 0.12970 MAE 0.22515
+Traceback (most recent call last):
+  File "/home/ycw1031/Downloads/sota_models/Chameleon/run.py", line 198, in <module>
+    exp.train(setting)
+  File "/home/ycw1031/Downloads/sota_models/Chameleon/experiments/exp_long_term_forecasting.py", line 231, in train
+    batch_y = batch_y.float().to(self.device)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt
