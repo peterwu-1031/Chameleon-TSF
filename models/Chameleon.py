@@ -12,26 +12,19 @@ from torch import nn
 from layers.embed import PatchEmbedding
 from einops import rearrange
 from math import ceil
-# from layers.gdnet import GatedDeltaNet
-from layers.gdnet_new import GatedDeltaNet
+from layers.gdnet import GatedDeltaNet
 
 
 class RMSNorm(nn.Module):
-    def __init__(self, d_model: int, eps: float = 1e-5, elementwise_affine: bool = False):
+    def __init__(self, d_model: int, eps: float = 1e-5):
         super().__init__()
         self.eps = eps
-        if elementwise_affine:
-            self.weight = nn.Parameter(torch.ones(d_model))
-        else:
-            self.register_parameter("weight", None)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         orig_dtype = x.dtype
         x_fp32 = x.float()
         rms = torch.rsqrt(x_fp32.pow(2).mean(-1, keepdim=True) + self.eps)
         y = (x_fp32 * rms).to(orig_dtype)
-        if self.weight is not None:
-            y = y * self.weight
         return y
 
 
@@ -66,11 +59,10 @@ class ChameleonEncoder(nn.Module):
                         "norm": RMSNorm(configs.d_model),
                         "ssm": GatedDeltaNet(
                             d_model=configs.d_model,
-                            d_ff=int(configs.expand * configs.d_model),
                             d_state=configs.d_state,
+                            one_step=(patch_num == 1),
+                            mixer=(configs.mixer and i == 0),
                             d_mixer=configs.d_mixer,
-                            mixer=configs.mixer and i == 0,
-                            # mixer_topk=getattr(configs, 'mixer_topk', 1.0),
                         ),
                         "drop": nn.Dropout(configs.enc_dropout),
                     }
@@ -111,23 +103,28 @@ class DropPath(nn.Module):
 
 
 class Decoder(nn.Module):
-    def __init__(self, enc_dim, pred_len, d_layers, dropout, drop_path):
+    def __init__(self, enc_dim, pred_len, d_layers, dropout, expand: float, drop_path: float):
         super().__init__()
         self.flatten = nn.Flatten(start_dim=-2)
         self.layers = nn.ModuleList()
         self.drop_path = DropPath(drop_path)
+        hidden_dim = max(1, int(enc_dim * expand))
         for _ in range(d_layers):
             layer = nn.Sequential(
-                RMSNorm(enc_dim),
-                nn.SiLU(),
-                nn.Linear(enc_dim, enc_dim),
+                nn.LayerNorm(enc_dim),
+                nn.Linear(enc_dim, hidden_dim),
+                nn.GELU(),
                 nn.Dropout(dropout),
+                nn.Linear(hidden_dim, enc_dim),
             )
             self.layers.append(layer)
-        self.pred_head = nn.Sequential(
-            nn.SiLU(),
-            nn.Linear(enc_dim, pred_len),
-        )
+        if d_layers > 0:
+            self.pred_head = nn.Linear(enc_dim, pred_len)
+        else:
+            self.pred_head = nn.Sequential(
+                nn.SiLU(),
+                nn.Linear(enc_dim, pred_len),
+            )
 
     def forward(self, x):
         x = self.flatten(x)
@@ -155,6 +152,7 @@ class Model(nn.Module):
             configs.pred_len,
             configs.d_layers,
             configs.dropout,
+            expand=configs.expand,
             drop_path=configs.drop_path,
         )
         self.seq_len = configs.seq_len

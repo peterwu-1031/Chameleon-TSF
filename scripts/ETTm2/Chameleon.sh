@@ -5,7 +5,7 @@
 #SBATCH --mem=32G
 eval "$(conda shell.bash hook)" && conda activate tsf
 export PYTHONUNBUFFERED=1
-export CUDA_VISIBLE_DEVICES=0
+export CUDA_VISIBLE_DEVICES=2
 
 model_name=Chameleon
 dataset=ETTm2
@@ -35,15 +35,15 @@ for sl in 1344; do
             --norm_len 96 \
             --d_state 8 \
             --expand 1.0 \
-            --d_mixer 64 \
+            --d_mixer 128 \
             --batch_size 128 \
             --dropout 0.1 \
             --epochs 5 \
             --patience 5 \
             --lr 2e-4 \
             --min_lr 2e-5 \
-            --weight_decay 1.4e-4 \
-            --gamma 0.95 \
+            --weight_decay 1.5e-4 \
+            --gamma 1.0 \
             --loss_fn MAE \
             --compile \
             --mixer
@@ -73,15 +73,15 @@ for sl in 1344; do
             --norm_len 96 \
             --d_state 8 \
             --expand 1.0 \
-            --d_mixer 64 \
+            --d_mixer 128 \
             --batch_size 128 \
             --dropout 0.1 \
-            --epochs 5 \
-            --patience 5 \
-            --lr 4e-4 \
-            --min_lr 4e-5 \
-            --weight_decay 1.2e-4 \
-            --gamma 0.95 \
+            --epochs 10 \
+            --patience 10 \
+            --lr 3.5e-4 \
+            --min_lr 3.5e-5 \
+            --weight_decay 1.4e-4 \
+            --gamma 1.0 \
             --loss_fn MAE \
             --compile \
             --mixer
@@ -119,7 +119,7 @@ for sl in 1344; do
             --lr 5e-4 \
             --min_lr 5e-5 \
             --weight_decay 9e-5 \
-            --gamma 0.95 \
+            --gamma 1.0 \
             --loss_fn MAE \
             --compile \
             --mixer
@@ -154,8 +154,8 @@ for sl in 1344; do
             --dropout 0.15 \
             --epochs 5 \
             --patience 5 \
-            --lr 5e-4 \
-            --min_lr 5e-5 \
+            --lr 4.5e-4 \
+            --min_lr 4.5e-5 \
             --weight_decay 8e-5 \
             --gamma 0.95 \
             --loss_fn MAE \
