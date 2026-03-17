@@ -13,7 +13,7 @@ try:
 except Exception:
     dist = None
 
-from models import SFNN, Chameleon
+from models import SFNN, Chameleon, TimeFilter
 
 # Optional exception types for more precise fallback handling
 try:
@@ -186,7 +186,7 @@ class Exp_Basic(object):
 
     def __init__(self, args):
         self.args = args
-        self.model_dict = {'SFNN': SFNN, 'Chameleon': Chameleon}
+        self.model_dict = {'SFNN': SFNN, 'Chameleon': Chameleon, 'TimeFilter': TimeFilter}
 
         # Distributed init (if torchrun provided env) and silence non-main ranks early
         self._setup_distributed()
