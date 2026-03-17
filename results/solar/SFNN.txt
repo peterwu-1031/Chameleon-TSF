@@ -1,0 +1,361 @@
+Traceback (most recent call last):
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/run.py", line 190, in <module>
+    exp = Exp(args)
+          ^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_long_term_forecasting.py", line 30, in __init__
+    super(Exp_Long_Term_Forecast, self).__init__(args)
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_basic.py", line 217, in __init__
+    train_data, train_loader = self._get_data(flag='train')
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_long_term_forecasting.py", line 38, in _get_data
+    data_set, data_loader = data_provider(self.args, flag)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/data_provider/data_factory.py", line 42, in data_provider
+    data_set = Data(
+               ^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/data_provider/data_loader.py", line 328, in __init__
+    self.__read_data__()
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/data_provider/data_loader.py", line 333, in __read_data__
+    with open(os.path.join(self.root_path, self.data_path), "r", encoding='utf-8') as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '../../dataset/solar/solar.csv'
+Traceback (most recent call last):
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/run.py", line 190, in <module>
+    exp = Exp(args)
+          ^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_long_term_forecasting.py", line 30, in __init__
+    super(Exp_Long_Term_Forecast, self).__init__(args)
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_basic.py", line 217, in __init__
+    train_data, train_loader = self._get_data(flag='train')
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_long_term_forecasting.py", line 38, in _get_data
+    data_set, data_loader = data_provider(self.args, flag)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/data_provider/data_factory.py", line 42, in data_provider
+    data_set = Data(
+               ^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/data_provider/data_loader.py", line 328, in __init__
+    self.__read_data__()
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/data_provider/data_loader.py", line 333, in __read_data__
+    with open(os.path.join(self.root_path, self.data_path), "r", encoding='utf-8') as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '../../dataset/solar/solar.csv'
+Traceback (most recent call last):
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/run.py", line 190, in <module>
+    exp = Exp(args)
+          ^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_long_term_forecasting.py", line 30, in __init__
+    super(Exp_Long_Term_Forecast, self).__init__(args)
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_basic.py", line 217, in __init__
+    train_data, train_loader = self._get_data(flag='train')
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_long_term_forecasting.py", line 38, in _get_data
+    data_set, data_loader = data_provider(self.args, flag)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/data_provider/data_factory.py", line 42, in data_provider
+    data_set = Data(
+               ^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/data_provider/data_loader.py", line 328, in __init__
+    self.__read_data__()
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/data_provider/data_loader.py", line 333, in __read_data__
+    with open(os.path.join(self.root_path, self.data_path), "r", encoding='utf-8') as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '../../dataset/solar/solar.csv'
+Traceback (most recent call last):
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/run.py", line 190, in <module>
+    exp = Exp(args)
+          ^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_long_term_forecasting.py", line 30, in __init__
+    super(Exp_Long_Term_Forecast, self).__init__(args)
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_basic.py", line 217, in __init__
+    train_data, train_loader = self._get_data(flag='train')
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_long_term_forecasting.py", line 38, in _get_data
+    data_set, data_loader = data_provider(self.args, flag)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/data_provider/data_factory.py", line 42, in data_provider
+    data_set = Data(
+               ^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/data_provider/data_loader.py", line 328, in __init__
+    self.__read_data__()
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/data_provider/data_loader.py", line 333, in __read_data__
+    with open(os.path.join(self.root_path, self.data_path), "r", encoding='utf-8') as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '../../dataset/solar/solar.csv'
+Traceback (most recent call last):
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/run.py", line 190, in <module>
+    exp = Exp(args)
+          ^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_long_term_forecasting.py", line 30, in __init__
+    super(Exp_Long_Term_Forecast, self).__init__(args)
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_basic.py", line 217, in __init__
+    train_data, train_loader = self._get_data(flag='train')
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_long_term_forecasting.py", line 38, in _get_data
+    data_set, data_loader = data_provider(self.args, flag)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/data_provider/data_factory.py", line 42, in data_provider
+    data_set = Data(
+               ^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/data_provider/data_loader.py", line 328, in __init__
+    self.__read_data__()
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/data_provider/data_loader.py", line 333, in __read_data__
+    with open(os.path.join(self.root_path, self.data_path), "r", encoding='utf-8') as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '../../dataset/solar/solar.csv'
+Traceback (most recent call last):
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/run.py", line 190, in <module>
+    exp = Exp(args)
+          ^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_long_term_forecasting.py", line 30, in __init__
+    super(Exp_Long_Term_Forecast, self).__init__(args)
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_basic.py", line 217, in __init__
+    train_data, train_loader = self._get_data(flag='train')
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_long_term_forecasting.py", line 38, in _get_data
+    data_set, data_loader = data_provider(self.args, flag)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/data_provider/data_factory.py", line 42, in data_provider
+    data_set = Data(
+               ^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/data_provider/data_loader.py", line 328, in __init__
+    self.__read_data__()
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/data_provider/data_loader.py", line 333, in __read_data__
+    with open(os.path.join(self.root_path, self.data_path), "r", encoding='utf-8') as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '../../dataset/solar/solar.csv'
+Traceback (most recent call last):
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/run.py", line 190, in <module>
+    exp = Exp(args)
+          ^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_long_term_forecasting.py", line 30, in __init__
+    super(Exp_Long_Term_Forecast, self).__init__(args)
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_basic.py", line 217, in __init__
+    train_data, train_loader = self._get_data(flag='train')
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_long_term_forecasting.py", line 38, in _get_data
+    data_set, data_loader = data_provider(self.args, flag)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/data_provider/data_factory.py", line 42, in data_provider
+    data_set = Data(
+               ^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/data_provider/data_loader.py", line 328, in __init__
+    self.__read_data__()
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/data_provider/data_loader.py", line 333, in __read_data__
+    with open(os.path.join(self.root_path, self.data_path), "r", encoding='utf-8') as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '../../dataset/solar/solar.csv'
+Traceback (most recent call last):
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/run.py", line 190, in <module>
+    exp = Exp(args)
+          ^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_long_term_forecasting.py", line 30, in __init__
+    super(Exp_Long_Term_Forecast, self).__init__(args)
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_basic.py", line 217, in __init__
+    train_data, train_loader = self._get_data(flag='train')
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_long_term_forecasting.py", line 38, in _get_data
+    data_set, data_loader = data_provider(self.args, flag)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/data_provider/data_factory.py", line 42, in data_provider
+    data_set = Data(
+               ^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/data_provider/data_loader.py", line 328, in __init__
+    self.__read_data__()
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/data_provider/data_loader.py", line 333, in __read_data__
+    with open(os.path.join(self.root_path, self.data_path), "r", encoding='utf-8') as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '../../dataset/solar/solar.csv'
+Traceback (most recent call last):
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/run.py", line 190, in <module>
+    exp = Exp(args)
+          ^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_long_term_forecasting.py", line 30, in __init__
+    super(Exp_Long_Term_Forecast, self).__init__(args)
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_basic.py", line 217, in __init__
+    train_data, train_loader = self._get_data(flag='train')
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_long_term_forecasting.py", line 38, in _get_data
+    data_set, data_loader = data_provider(self.args, flag)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/data_provider/data_factory.py", line 42, in data_provider
+    data_set = Data(
+               ^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/data_provider/data_loader.py", line 328, in __init__
+    self.__read_data__()
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/data_provider/data_loader.py", line 333, in __read_data__
+    with open(os.path.join(self.root_path, self.data_path), "r", encoding='utf-8') as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '../../dataset/solar/solar.csv'
+Traceback (most recent call last):
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/run.py", line 190, in <module>
+    exp = Exp(args)
+          ^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_long_term_forecasting.py", line 30, in __init__
+    super(Exp_Long_Term_Forecast, self).__init__(args)
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_basic.py", line 217, in __init__
+    train_data, train_loader = self._get_data(flag='train')
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_long_term_forecasting.py", line 38, in _get_data
+    data_set, data_loader = data_provider(self.args, flag)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/data_provider/data_factory.py", line 42, in data_provider
+    data_set = Data(
+               ^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/data_provider/data_loader.py", line 328, in __init__
+    self.__read_data__()
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/data_provider/data_loader.py", line 333, in __read_data__
+    with open(os.path.join(self.root_path, self.data_path), "r", encoding='utf-8') as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '../../dataset/solar/solar.csv'
+Traceback (most recent call last):
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/run.py", line 190, in <module>
+    exp = Exp(args)
+          ^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_long_term_forecasting.py", line 30, in __init__
+    super(Exp_Long_Term_Forecast, self).__init__(args)
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_basic.py", line 217, in __init__
+    train_data, train_loader = self._get_data(flag='train')
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_long_term_forecasting.py", line 38, in _get_data
+    data_set, data_loader = data_provider(self.args, flag)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/data_provider/data_factory.py", line 42, in data_provider
+    data_set = Data(
+               ^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/data_provider/data_loader.py", line 328, in __init__
+    self.__read_data__()
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/data_provider/data_loader.py", line 333, in __read_data__
+    with open(os.path.join(self.root_path, self.data_path), "r", encoding='utf-8') as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '../../dataset/solar/solar.csv'
+Traceback (most recent call last):
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/run.py", line 190, in <module>
+    exp = Exp(args)
+          ^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_long_term_forecasting.py", line 30, in __init__
+    super(Exp_Long_Term_Forecast, self).__init__(args)
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_basic.py", line 217, in __init__
+    train_data, train_loader = self._get_data(flag='train')
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_long_term_forecasting.py", line 38, in _get_data
+    data_set, data_loader = data_provider(self.args, flag)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/data_provider/data_factory.py", line 42, in data_provider
+    data_set = Data(
+               ^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/data_provider/data_loader.py", line 328, in __init__
+    self.__read_data__()
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/data_provider/data_loader.py", line 333, in __read_data__
+    with open(os.path.join(self.root_path, self.data_path), "r", encoding='utf-8') as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '../../dataset/solar/solar.csv'
+Traceback (most recent call last):
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/run.py", line 190, in <module>
+    exp = Exp(args)
+          ^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_long_term_forecasting.py", line 30, in __init__
+    super(Exp_Long_Term_Forecast, self).__init__(args)
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_basic.py", line 217, in __init__
+    train_data, train_loader = self._get_data(flag='train')
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_long_term_forecasting.py", line 38, in _get_data
+    data_set, data_loader = data_provider(self.args, flag)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/data_provider/data_factory.py", line 42, in data_provider
+    data_set = Data(
+               ^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/data_provider/data_loader.py", line 328, in __init__
+    self.__read_data__()
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/data_provider/data_loader.py", line 333, in __read_data__
+    with open(os.path.join(self.root_path, self.data_path), "r", encoding='utf-8') as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '../../dataset/solar/solar.csv'
+Traceback (most recent call last):
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/run.py", line 190, in <module>
+    exp = Exp(args)
+          ^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_long_term_forecasting.py", line 30, in __init__
+    super(Exp_Long_Term_Forecast, self).__init__(args)
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_basic.py", line 217, in __init__
+    train_data, train_loader = self._get_data(flag='train')
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_long_term_forecasting.py", line 38, in _get_data
+    data_set, data_loader = data_provider(self.args, flag)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/data_provider/data_factory.py", line 42, in data_provider
+    data_set = Data(
+               ^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/data_provider/data_loader.py", line 328, in __init__
+    self.__read_data__()
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/data_provider/data_loader.py", line 333, in __read_data__
+    with open(os.path.join(self.root_path, self.data_path), "r", encoding='utf-8') as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '../../dataset/solar/solar.csv'
+Traceback (most recent call last):
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/run.py", line 190, in <module>
+    exp = Exp(args)
+          ^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_long_term_forecasting.py", line 30, in __init__
+    super(Exp_Long_Term_Forecast, self).__init__(args)
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_basic.py", line 217, in __init__
+    train_data, train_loader = self._get_data(flag='train')
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_long_term_forecasting.py", line 38, in _get_data
+    data_set, data_loader = data_provider(self.args, flag)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/data_provider/data_factory.py", line 42, in data_provider
+    data_set = Data(
+               ^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/data_provider/data_loader.py", line 328, in __init__
+    self.__read_data__()
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/data_provider/data_loader.py", line 333, in __read_data__
+    with open(os.path.join(self.root_path, self.data_path), "r", encoding='utf-8') as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '../../dataset/solar/solar.csv'
+Traceback (most recent call last):
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/run.py", line 190, in <module>
+    exp = Exp(args)
+          ^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_long_term_forecasting.py", line 30, in __init__
+    super(Exp_Long_Term_Forecast, self).__init__(args)
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_basic.py", line 217, in __init__
+    train_data, train_loader = self._get_data(flag='train')
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/experiments/exp_long_term_forecasting.py", line 38, in _get_data
+    data_set, data_loader = data_provider(self.args, flag)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/data_provider/data_factory.py", line 42, in data_provider
+    data_set = Data(
+               ^^^^^
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/data_provider/data_loader.py", line 328, in __init__
+    self.__read_data__()
+  File "/orcd/home/002/ycw1031/workspace/Chameleon-TSF/data_provider/data_loader.py", line 333, in __read_data__
+    with open(os.path.join(self.root_path, self.data_path), "r", encoding='utf-8') as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '../../dataset/solar/solar.csv'
+Args in experiment:
+Namespace(model_id='SFNN_solar_144_96', model='SFNN', dataset='solar', data_path='../dataset/solar/solar.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=144, label_len=144, pred_len=96, e_layers=3, dropout=0.7, mixer=False, norm_len=144, layernorm=False, de_mean=True, revin=False, revin_mean_jitter=0.1, revin_std_jitter=0.02, decompose='none', decomp_kernel_size=73, patch_len=48, patch_stride=48, d_model=48, expand=1.0, d_state=3, d_mixer=48, d_layers=0, enc_dropout=0.7, embed_dropout=0.7, amp=False, epochs=150, patience=20, weight_decay=0.0, scheduler='step', step_size=1, gamma=0.9, batch_size=128, grad_accum=2, lr=0.0005, min_lr=5e-05, opt='Adam', loss_fn='MAE', beta=0.0, channel_dropout=0.0, drop_path=0.0, resume=False, ema_decay=0.995, save_test_results=False, compile=False, seed=None, deterministic=False)
+Data size:
+train 36553
+val 5161
+test 10417
+number of parameters: 97440
+Compile disabled by args.compile=False → running eager mode.
+>>>>>>>start training : SFNN_solar_144_96>>>>>>>>>>>>>>>>>>>>>>>>>>
+Epoch: 1 | Train Loss 0.39886 | Vali Loss 0.56024 | Test MSE 0.42998 MAE 0.47344
+Validation loss decreased (inf --> 0.560236).  Saving model ...
+Epoch: 2 | Train Loss 0.27602 | Vali Loss 0.37983 | Test MSE 0.27341 MAE 0.34155
+Validation loss decreased (0.560236 --> 0.379829).  Saving model ...
+Epoch: 3 | Train Loss 0.25411 | Vali Loss 0.28771 | Test MSE 0.23103 MAE 0.27587
+Validation loss decreased (0.379829 --> 0.287712).  Saving model ...
+Epoch: 4 | Train Loss 0.24322 | Vali Loss 0.24269 | Test MSE 0.22005 MAE 0.24349
+Validation loss decreased (0.287712 --> 0.242694).  Saving model ...
+Epoch: 5 | Train Loss 0.23712 | Vali Loss 0.22135 | Test MSE 0.21612 MAE 0.22776
+Validation loss decreased (0.242694 --> 0.221352).  Saving model ...
+Epoch: 6 | Train Loss 0.23340 | Vali Loss 0.21081 | Test MSE 0.21395 MAE 0.21991
+Validation loss decreased (0.221352 --> 0.210813).  Saving model ...
+Epoch: 7 | Train Loss 0.23093 | Vali Loss 0.20518 | Test MSE 0.21213 MAE 0.21561
+Validation loss decreased (0.210813 --> 0.205181).  Saving model ...
+Epoch: 8 | Train Loss 0.22918 | Vali Loss 0.20191 | Test MSE 0.21034 MAE 0.21306
+Validation loss decreased (0.205181 --> 0.201914).  Saving model ...

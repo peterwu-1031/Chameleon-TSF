@@ -134,9 +134,12 @@ class PatchEmbedding(nn.Module):
             seasonal = self.seasonal_value_embedding(seasonal)
             trend = self.trend_value_embedding(trend)
             x = seasonal + trend
-            x += self.position_embedding(x)
+            if x.shape[-2] > 1:
+                x += self.position_embedding(x)
         else:
             x = self.padding_patch_layer(x)
             x = x.unfold(dimension=-1, size=self.patch_len, step=self.stride)
-            x = self.value_embedding(x) + self.position_embedding(x)
+            x = self.value_embedding(x)
+            if x.shape[-2] > 1:
+                x += self.position_embedding(x)
         return self.dropout(x)

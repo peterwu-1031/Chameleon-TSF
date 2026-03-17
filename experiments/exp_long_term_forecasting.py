@@ -66,8 +66,6 @@ class Exp_Long_Term_Forecast(Exp_Basic):
         denom = 0
         self.model.eval()
         with torch.no_grad():
-            amp_enabled = bool(self.args.amp and torch.cuda.is_available())
-            amp_dtype = torch.bfloat16
             # Swap EMA weights once for the whole validation pass
             backup = {k: v.detach().clone() for k, v in self.model.state_dict().items() if torch.is_floating_point(v)}
             self.ema.swap_inplace(self.model, backup)
@@ -75,8 +73,7 @@ class Exp_Long_Term_Forecast(Exp_Basic):
                 batch_x = batch_x.float().to(self.device)
                 batch_y = batch_y.float().to(self.device)
 
-                with torch.cuda.amp.autocast(dtype=amp_dtype, enabled=amp_enabled):
-                    outputs = self.model(batch_x)
+                outputs = self.model(batch_x)
                 # support models returning tuples/lists (e.g., (y, P, aux))
                 if isinstance(outputs, (tuple, list)):
                     outputs = outputs[0]
@@ -145,11 +142,19 @@ class Exp_Long_Term_Forecast(Exp_Basic):
         if opt is None:
             opt = optim.Adam(param_groups, lr=self.args.lr)
             self.optimizer = opt
-        sch = optim.lr_scheduler.StepLR(
-            self.optimizer,
-            self.args.step_size,
-            self.args.gamma,
-        )
+        scheduler_type = str(getattr(self.args, 'scheduler', 'step')).lower()
+        if scheduler_type == 'cosine':
+            sch = optim.lr_scheduler.CosineAnnealingLR(
+                self.optimizer,
+                T_max=self.args.epochs,
+                eta_min=getattr(self.args, 'min_lr', 1e-5),
+            )
+        else:
+            sch = optim.lr_scheduler.StepLR(
+                self.optimizer,
+                self.args.step_size,
+                self.args.gamma,
+            )
 
         num_channels = next(iter(train_loader))[0].shape[-1]
         left_ch = int(num_channels * (1.0 - float(self.args.channel_dropout)))
@@ -202,9 +207,6 @@ class Exp_Long_Term_Forecast(Exp_Basic):
             except Exception:
                 pass
 
-        amp_enabled = bool(self.args.amp and torch.cuda.is_available())
-        amp_dtype = torch.bfloat16
-
         for epoch in range(start_epoch, self.args.epochs+1):
             # Ensure different shuffles per epoch for DistributedSampler
             try:
@@ -230,8 +232,7 @@ class Exp_Long_Term_Forecast(Exp_Basic):
                 batch_x = batch_x.float().to(self.device)
                 batch_y = batch_y.float().to(self.device)
 
-                with torch.cuda.amp.autocast(dtype=amp_dtype, enabled=amp_enabled):
-                    outputs = self.model(batch_x)
+                outputs = self.model(batch_x)
                 if isinstance(outputs, (tuple, list)):
                     # support models returning tuples/lists; use first element as prediction
                     y = outputs[0]
@@ -240,8 +241,7 @@ class Exp_Long_Term_Forecast(Exp_Basic):
 
                 y = y[:, -self.args.pred_len:]
                 batch_y = batch_y[:, -self.args.pred_len:].to(self.device)
-                with torch.cuda.amp.autocast(dtype=amp_dtype, enabled=amp_enabled):
-                    loss = criterion(y, batch_y)  # mean over all elements in batch
+                loss = criterion(y, batch_y)  # mean over all elements in batch
                 # Accumulate unbiased training loss
                 train_num += loss.item() * y.numel()
                 train_den += y.numel()

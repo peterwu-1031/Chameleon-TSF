@@ -31,11 +31,10 @@ def data_provider(args, flag):
 
     if flag == 'test' or flag == 'val':
         shuffle_flag = False
-        drop_last = False
     else:
         shuffle_flag = True
-        drop_last = True
-
+        
+    drop_last = False
     freq = args.freq
     batch_size = args.batch_size
     pin_memory = True

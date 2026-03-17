@@ -1,0 +1,69 @@
+
+Args in experiment:
+Namespace(model_id='Chameleon_electricity_672_96_seed0', model='Chameleon', dataset='electricity', data_path='../../dataset/electricity/electricity.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints', seq_len=672, label_len=672, pred_len=96, e_layers=3, dropout=0.4, mixer=True, norm_len=168, layernorm=False, de_mean=False, revin=True, revin_mean_jitter=0.1, revin_std_jitter=0.02, decompose='ma', decomp_kernel_size=167, patch_len=168, patch_stride=168, d_model=168, n_heads=4, expand=1.0, d_state=4, d_kernel=128, kernel_topk=1.0, d_layers=1, enc_dropout=0.1, amp=False, epochs=80, patience=20, weight_decay=2e-05, step_size=1, gamma=0.95, batch_size=64, grad_accum=1, lr=0.0005, min_lr=5e-05, opt='Adam', loss_fn='Smooth_L1', beta=0.15, channel_dropout=0.0, drop_path=0.0, resume=False, ema_decay=0.995, save_test_results=False, compile=True, seed=0, deterministic=False)
+Data size:
+train 17645
+val 2537
+test 5165
+[compile] mixer=True: trying options-only (cudagraphs=OFF)...
+[compile] success: options-only(cudagraphs=OFF)
+number of parameters: 971334
+Compiled with torch.compile mode="options-only(cudagraphs=OFF)", cudagraphs=OFF (mixer=True, warmup=synthetic)
+>>>>>>>start training : Chameleon_electricity_672_96_seed0_seed0>>>>>>>>>>>>>>>>>>>>>>>>>>
+Epoch: 1 | Train Loss 0.24361 | Vali Loss 0.22619 | Test MSE 0.20041 MAE 0.31944
+Validation loss decreased (inf --> 0.226191).  Saving model ...
+Epoch: 2 | Train Loss 0.19457 | Vali Loss 0.16516 | Test MSE 0.14650 MAE 0.25026
+Validation loss decreased (0.226191 --> 0.165155).  Saving model ...
+Epoch: 3 | Train Loss 0.18733 | Vali Loss 0.15536 | Test MSE 0.13850 MAE 0.23728
+Validation loss decreased (0.165155 --> 0.155361).  Saving model ...
+Epoch: 4 | Train Loss 0.18370 | Vali Loss 0.15255 | Test MSE 0.13609 MAE 0.23343
+Validation loss decreased (0.155361 --> 0.152548).  Saving model ...
+Epoch: 5 | Train Loss 0.18143 | Vali Loss 0.15120 | Test MSE 0.13486 MAE 0.23163
+Validation loss decreased (0.152548 --> 0.151199).  Saving model ...
+Epoch: 6 | Train Loss 0.17986 | Vali Loss 0.15035 | Test MSE 0.13408 MAE 0.23055
+Validation loss decreased (0.151199 --> 0.150350).  Saving model ...
+Epoch: 7 | Train Loss 0.17855 | Vali Loss 0.14976 | Test MSE 0.13369 MAE 0.22995
+Validation loss decreased (0.150350 --> 0.149763).  Saving model ...
+Epoch: 8 | Train Loss 0.17781 | Vali Loss 0.14940 | Test MSE 0.13350 MAE 0.22969
+Validation loss decreased (0.149763 --> 0.149403).  Saving model ...
+Epoch: 9 | Train Loss 0.17700 | Vali Loss 0.14915 | Test MSE 0.13339 MAE 0.22954
+Validation loss decreased (0.149403 --> 0.149153).  Saving model ...
+Epoch: 10 | Train Loss 0.17657 | Vali Loss 0.14910 | Test MSE 0.13339 MAE 0.22962
+Validation loss decreased (0.149153 --> 0.149096).  Saving model ...
+Epoch: 11 | Train Loss 0.17587 | Vali Loss 0.14900 | Test MSE 0.13337 MAE 0.22965
+Validation loss decreased (0.149096 --> 0.149003).  Saving model ...
+Traceback (most recent call last):
+  File "/home/ycw1031/Downloads/sota_models/Chameleon/run.py", line 198, in <module>
+    exp.train(setting)
+  File "/home/ycw1031/Downloads/sota_models/Chameleon/experiments/exp_long_term_forecasting.py", line 221, in train
+    for i, (batch_x, batch_y) in enumerate(train_loader):
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/utils/data/dataloader.py", line 701, in __next__
+    data = self._next_data()
+           ^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/utils/data/dataloader.py", line 757, in _next_data
+    data = self._dataset_fetcher.fetch(index)  # may raise StopIteration
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/utils/data/_utils/fetch.py", line 55, in fetch
+    return self.collate_fn(data)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/utils/data/_utils/collate.py", line 398, in default_collate
+    return collate(batch, collate_fn_map=default_collate_fn_map)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/utils/data/_utils/collate.py", line 211, in collate
+    return [
+           ^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/utils/data/_utils/collate.py", line 212, in <listcomp>
+    collate(samples, collate_fn_map=collate_fn_map)
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/utils/data/_utils/collate.py", line 155, in collate
+    return collate_fn_map[elem_type](batch, collate_fn_map=collate_fn_map)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/utils/data/_utils/collate.py", line 285, in collate_numpy_array_fn
+    return collate([torch.as_tensor(b) for b in batch], collate_fn_map=collate_fn_map)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/utils/data/_utils/collate.py", line 155, in collate
+    return collate_fn_map[elem_type](batch, collate_fn_map=collate_fn_map)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ycw1031/anaconda3/envs/tsf/lib/python3.11/site-packages/torch/utils/data/_utils/collate.py", line 272, in collate_tensor_fn
+    return torch.stack(batch, 0, out=out)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt

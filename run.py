@@ -66,11 +66,11 @@ if __name__ == '__main__':
     parser.add_argument('--d_model', type=int, default=None, help='Token/embedding dimension; defaults to patch_len')
     parser.add_argument('--expand', type=float, default=1.0, help='Expansion ratio for Mamba')
     parser.add_argument('--d_state', type=int, default=None, help='Mamba hidden state dimension; defaults to ceil(seq_len / patch_len)')
-    parser.add_argument('--d_kernel', type=int, default=None, help='Mamba kernel/channel-mixing dimension; defaults to d_model')
+    parser.add_argument('--d_mixer', type=int, default=None, help='Mamba mixer/channel-mixing dimension; defaults to d_model')
+    parser.add_argument('--enc_ffn', action='store_true', default=False, help='Enable FFN block in Chameleon encoder')
     parser.add_argument('--d_layers', type=int, default=0, help='Number of additional MLP blocks in decoder')
-    parser.add_argument('--enc_dropout', type=float, default=None, help='Encoder dropout rate (applies to embedding and encoder blocks)')
-    parser.add_argument('--kernel_topk', type=float, default=1.0, help='Top-K ratio for Corr kernel sparsification (0,1]; 1.0 = dense, e.g. 0.1 = keep top 10%% off-diag per row')
-    parser.add_argument('--amp', action='store_true', default=False, help='Enable mixed precision (bf16 autocast)')
+    parser.add_argument('--enc_dropout', type=float, default=None, help='Encoder dropout rate (applies to encoder blocks)')
+    parser.add_argument('--embed_dropout', type=float, default=None, help='Embedding/patch dropout rate; defaults to enc_dropout')
 
     # -----------------------
     # Optimization & training
@@ -78,6 +78,7 @@ if __name__ == '__main__':
     parser.add_argument('--epochs', type=int, default=10, help='Training epochs')
     parser.add_argument('--patience', type=int, default=20, help='Early stopping patience (epochs)')
     parser.add_argument('--weight_decay', type=float, default=0.0, help='Optimizer weight decay')
+    parser.add_argument('--scheduler', type=str, default='step', help='LR scheduler: [step, cosine]')
     parser.add_argument('--step_size', type=int, default=1, help='StepLR step size (epochs)')
     parser.add_argument('--gamma', type=float, default=0.9, help='StepLR decay factor')
     parser.add_argument('--batch_size', type=int, default=32, help='Training batch size')
@@ -171,12 +172,15 @@ if __name__ == '__main__':
         args.d_state = max(1, ceil(args.seq_len / max(1, args.patch_len)))
 
     # Default Mamba kernel dimension → token/embedding dimension
-    if args.d_kernel is None:
-        args.d_kernel = args.d_model
+    if args.d_mixer is None:
+        args.d_mixer = args.d_model
 
     # Default encoder dropout rate → global dropout rate
     if args.enc_dropout is None:
         args.enc_dropout = args.dropout
+    # Default embed dropout → encoder dropout
+    if args.embed_dropout is None:
+        args.embed_dropout = args.enc_dropout
 
     # -----------------------
     # Run experiment

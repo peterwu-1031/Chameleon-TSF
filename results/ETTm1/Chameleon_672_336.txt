@@ -1,0 +1,27 @@
+
+Args in experiment:
+Namespace(model_id='Chameleon_ETTm1_672_336', model='Chameleon', dataset='ettm1', data_path='../dataset/ETT/ETTm1.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=672, label_len=672, pred_len=336, e_layers=3, dropout=0.2, mixer=True, norm_len=96, layernorm=False, de_mean=False, revin=True, revin_mean_jitter=0.1, revin_std_jitter=0.02, decompose='ma', decomp_kernel_size=95, patch_len=96, patch_stride=96, d_model=96, expand=1.0, d_state=4, d_mixer=64, enc_ffn=True, d_layers=2, enc_dropout=0.1, embed_dropout=0.1, amp=False, epochs=15, patience=15, weight_decay=3e-05, scheduler='step', step_size=1, gamma=0.95, batch_size=512, grad_accum=1, lr=0.001, min_lr=0.0001, opt='Adam', loss_fn='MAE', beta=0.0, channel_dropout=0.0, drop_path=0.05, resume=False, ema_decay=0.995, save_test_results=False, compile=True, seed=0, deterministic=False)
+Data size:
+train 33553
+val 11185
+test 11185
+[compile] mixer=True: trying options-only (cudagraphs=OFF)...
+[compile] success: options-only(cudagraphs=OFF)
+number of parameters: 1335705
+Compiled with torch.compile mode="options-only(cudagraphs=OFF)", cudagraphs=OFF (mixer=True, warmup=synthetic)
+>>>>>>>start training : Chameleon_ETTm1_672_336_seed0>>>>>>>>>>>>>>>>>>>>>>>>>>
+Epoch: 1 | Train Loss 0.42609 | Vali Loss 0.63027 | Test MSE 0.54327 MAE 0.48983
+Validation loss decreased (inf --> 0.630267).  Saving model ...
+Epoch: 2 | Train Loss 0.38986 | Vali Loss 0.58075 | Test MSE 0.43446 MAE 0.43668
+Validation loss decreased (0.630267 --> 0.580749).  Saving model ...
+Epoch: 3 | Train Loss 0.37859 | Vali Loss 0.55993 | Test MSE 0.38914 MAE 0.41136
+Validation loss decreased (0.580749 --> 0.559931).  Saving model ...
+Epoch: 4 | Train Loss 0.37024 | Vali Loss 0.54715 | Test MSE 0.36464 MAE 0.39586
+Validation loss decreased (0.559931 --> 0.547154).  Saving model ...
+Epoch: 5 | Train Loss 0.36306 | Vali Loss 0.53896 | Test MSE 0.35162 MAE 0.38623
+Validation loss decreased (0.547154 --> 0.538961).  Saving model ...
+Epoch: 6 | Train Loss 0.35690 | Vali Loss 0.53408 | Test MSE 0.34609 MAE 0.38098
+Validation loss decreased (0.538961 --> 0.534078).  Saving model ...
+Epoch: 7 | Train Loss 0.35089 | Vali Loss 0.53195 | Test MSE 0.34528 MAE 0.37891
+Validation loss decreased (0.534078 --> 0.531951).  Saving model ...
+Epoch: 8 | Train Loss 0.34563 | Vali Loss 0.53200 | Test MSE 0.34744 MAE 0.37904
