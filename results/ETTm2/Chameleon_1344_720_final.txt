@@ -1,211 +1,204 @@
 
 Args in experiment:
-Namespace(model_id='Chameleon_ETTm2_1344_720', model='Chameleon', dataset='ettm2', data_path='../../dataset/ETT-small/ETTm2.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=1344, label_len=1344, pred_len=720, e_layers=3, dropout=0.1, mixer=True, norm_len=96, layernorm=False, de_mean=False, revin=True, revin_mean_jitter=0.1, revin_std_jitter=0.02, decompose='ma', decomp_kernel_size=191, patch_len=96, patch_stride=96, d_model=96, expand=1.0, d_state=8, d_mixer=128, d_layers=0, enc_dropout=0.1, embed_dropout=0.1, mixer_topk=1.0, amp=False, epochs=5, patience=5, weight_decay=0.00015, scheduler='step', step_size=1, gamma=1.0, batch_size=128, grad_accum=1, lr=0.0002, min_lr=2e-05, opt='Adam', loss_fn='MAE', beta=0.0, channel_dropout=0.0, drop_path=0.0, resume=False, ema_decay=0.995, save_test_results=False, compile=True, seed=0, deterministic=False)
+Namespace(model_id='Chameleon_ETTm2_1344_720', model='Chameleon', dataset='ettm2', data_path='../dataset/ETT/ETTm2.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=1344, label_len=1344, pred_len=720, e_layers=3, dropout=0.1, mixer=True, norm_len=96, layernorm=False, de_mean=False, revin=True, revin_mean_jitter=0.1, revin_std_jitter=0.02, decompose='ma', decomp_kernel_size=191, patch_len=96, patch_stride=96, d_model=96, expand=1.0, d_state=8, d_mixer=64, enc_ffn=False, d_layers=0, enc_dropout=0.1, embed_dropout=0.1, epochs=5, patience=5, weight_decay=0.00015, scheduler='step', step_size=1, gamma=1.0, batch_size=128, grad_accum=1, lr=0.0002, min_lr=5e-05, opt='Adam', loss_fn='MAE', beta=0.0, channel_dropout=0.0, drop_path=0.0, resume=False, ema_decay=0.995, save_test_results=False, compile=False, seed=0, deterministic=False)
 Data size:
 train 32497
 val 10801
 test 10801
-[compile] mixer=True: trying options-only (cudagraphs=OFF)...
-[compile] success: options-only(cudagraphs=OFF)
-number of parameters: 1125849
-Compiled with torch.compile mode="options-only(cudagraphs=OFF)", cudagraphs=OFF (mixer=True, warmup=synthetic)
+number of parameters: 1119993
+Compile disabled by args.compile=False → running eager mode.
 >>>>>>>start training : Chameleon_ETTm2_1344_720_seed0>>>>>>>>>>>>>>>>>>>>>>>>>>
-Epoch: 1 | Train Loss 0.40134 | Vali Loss 0.35896 | Test MSE 0.34885 MAE 0.37725
-Validation loss decreased (inf --> 0.358955).  Saving model ...
-Epoch: 2 | Train Loss 0.38132 | Vali Loss 0.35006 | Test MSE 0.33084 MAE 0.36531
-Validation loss decreased (0.358955 --> 0.350058).  Saving model ...
-Epoch: 3 | Train Loss 0.37556 | Vali Loss 0.34843 | Test MSE 0.32757 MAE 0.36295
-Validation loss decreased (0.350058 --> 0.348428).  Saving model ...
-Epoch: 4 | Train Loss 0.37266 | Vali Loss 0.34924 | Test MSE 0.32711 MAE 0.36237
-Epoch: 5 | Train Loss 0.37060 | Vali Loss 0.35042 | Test MSE 0.32778 MAE 0.36255
+Epoch: 1 | Train Loss 0.40153 | Vali Loss 0.35941 | Test MSE 0.34879 MAE 0.37735
+Validation loss decreased (inf --> 0.359407).  Saving model ...
+Epoch: 2 | Train Loss 0.38187 | Vali Loss 0.35043 | Test MSE 0.33085 MAE 0.36540
+Validation loss decreased (0.359407 --> 0.350432).  Saving model ...
+Epoch: 3 | Train Loss 0.37659 | Vali Loss 0.34735 | Test MSE 0.32785 MAE 0.36319
+Validation loss decreased (0.350432 --> 0.347347).  Saving model ...
+Epoch: 4 | Train Loss 0.37455 | Vali Loss 0.34625 | Test MSE 0.32728 MAE 0.36261
+Validation loss decreased (0.347347 --> 0.346246).  Saving model ...
+Epoch: 5 | Train Loss 0.37303 | Vali Loss 0.34604 | Test MSE 0.32720 MAE 0.36250
+Validation loss decreased (0.346246 --> 0.346038).  Saving model ...
 >>>>>>>testing : Chameleon_ETTm2_1344_720_seed0<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-[test] mse:0.3275710322377121, mae:0.36295238901215054
+[test] mse:0.32719729429200456, mae:0.36249549924440233
 Args in experiment:
-Namespace(model_id='Chameleon_ETTm2_1344_720', model='Chameleon', dataset='ettm2', data_path='../../dataset/ETT-small/ETTm2.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=1344, label_len=1344, pred_len=720, e_layers=3, dropout=0.1, mixer=True, norm_len=96, layernorm=False, de_mean=False, revin=True, revin_mean_jitter=0.1, revin_std_jitter=0.02, decompose='ma', decomp_kernel_size=191, patch_len=96, patch_stride=96, d_model=96, expand=1.0, d_state=8, d_mixer=128, d_layers=0, enc_dropout=0.1, embed_dropout=0.1, mixer_topk=1.0, amp=False, epochs=5, patience=5, weight_decay=0.00015, scheduler='step', step_size=1, gamma=1.0, batch_size=128, grad_accum=1, lr=0.0002, min_lr=2e-05, opt='Adam', loss_fn='MAE', beta=0.0, channel_dropout=0.0, drop_path=0.0, resume=False, ema_decay=0.995, save_test_results=False, compile=True, seed=1, deterministic=False)
+Namespace(model_id='Chameleon_ETTm2_1344_720', model='Chameleon', dataset='ettm2', data_path='../dataset/ETT/ETTm2.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=1344, label_len=1344, pred_len=720, e_layers=3, dropout=0.1, mixer=True, norm_len=96, layernorm=False, de_mean=False, revin=True, revin_mean_jitter=0.1, revin_std_jitter=0.02, decompose='ma', decomp_kernel_size=191, patch_len=96, patch_stride=96, d_model=96, expand=1.0, d_state=8, d_mixer=64, enc_ffn=False, d_layers=0, enc_dropout=0.1, embed_dropout=0.1, epochs=5, patience=5, weight_decay=0.00015, scheduler='step', step_size=1, gamma=1.0, batch_size=128, grad_accum=1, lr=0.0002, min_lr=5e-05, opt='Adam', loss_fn='MAE', beta=0.0, channel_dropout=0.0, drop_path=0.0, resume=False, ema_decay=0.995, save_test_results=False, compile=False, seed=1, deterministic=False)
 Data size:
 train 32497
 val 10801
 test 10801
-[compile] mixer=True: trying options-only (cudagraphs=OFF)...
-[compile] success: options-only(cudagraphs=OFF)
-number of parameters: 1125849
-Compiled with torch.compile mode="options-only(cudagraphs=OFF)", cudagraphs=OFF (mixer=True, warmup=synthetic)
+number of parameters: 1119993
+Compile disabled by args.compile=False → running eager mode.
 >>>>>>>start training : Chameleon_ETTm2_1344_720_seed1>>>>>>>>>>>>>>>>>>>>>>>>>>
-Epoch: 1 | Train Loss 0.40169 | Vali Loss 0.35802 | Test MSE 0.35042 MAE 0.37765
-Validation loss decreased (inf --> 0.358018).  Saving model ...
-Epoch: 2 | Train Loss 0.38165 | Vali Loss 0.34921 | Test MSE 0.33152 MAE 0.36544
-Validation loss decreased (0.358018 --> 0.349210).  Saving model ...
-Epoch: 3 | Train Loss 0.37572 | Vali Loss 0.34846 | Test MSE 0.32790 MAE 0.36297
-Validation loss decreased (0.349210 --> 0.348455).  Saving model ...
-Epoch: 4 | Train Loss 0.37263 | Vali Loss 0.34989 | Test MSE 0.32810 MAE 0.36269
-Epoch: 5 | Train Loss 0.37005 | Vali Loss 0.35181 | Test MSE 0.32949 MAE 0.36315
+Epoch: 1 | Train Loss 0.40143 | Vali Loss 0.35779 | Test MSE 0.35057 MAE 0.37771
+Validation loss decreased (inf --> 0.357794).  Saving model ...
+Epoch: 2 | Train Loss 0.38205 | Vali Loss 0.34881 | Test MSE 0.33184 MAE 0.36568
+Validation loss decreased (0.357794 --> 0.348808).  Saving model ...
+Epoch: 3 | Train Loss 0.37627 | Vali Loss 0.34728 | Test MSE 0.32786 MAE 0.36303
+Validation loss decreased (0.348808 --> 0.347279).  Saving model ...
+Epoch: 4 | Train Loss 0.37340 | Vali Loss 0.34811 | Test MSE 0.32722 MAE 0.36236
+Epoch: 5 | Train Loss 0.37107 | Vali Loss 0.34963 | Test MSE 0.32738 MAE 0.36222
 >>>>>>>testing : Chameleon_ETTm2_1344_720_seed1<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-[test] mse:0.3279004641259081, mae:0.36297379921028955
+[test] mse:0.3278588866003506, mae:0.3630327626821278
 Args in experiment:
-Namespace(model_id='Chameleon_ETTm2_1344_720', model='Chameleon', dataset='ettm2', data_path='../../dataset/ETT-small/ETTm2.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=1344, label_len=1344, pred_len=720, e_layers=3, dropout=0.1, mixer=True, norm_len=96, layernorm=False, de_mean=False, revin=True, revin_mean_jitter=0.1, revin_std_jitter=0.02, decompose='ma', decomp_kernel_size=191, patch_len=96, patch_stride=96, d_model=96, expand=1.0, d_state=8, d_mixer=128, d_layers=0, enc_dropout=0.1, embed_dropout=0.1, mixer_topk=1.0, amp=False, epochs=5, patience=5, weight_decay=0.00015, scheduler='step', step_size=1, gamma=1.0, batch_size=128, grad_accum=1, lr=0.0002, min_lr=2e-05, opt='Adam', loss_fn='MAE', beta=0.0, channel_dropout=0.0, drop_path=0.0, resume=False, ema_decay=0.995, save_test_results=False, compile=True, seed=2, deterministic=False)
+Namespace(model_id='Chameleon_ETTm2_1344_720', model='Chameleon', dataset='ettm2', data_path='../dataset/ETT/ETTm2.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=1344, label_len=1344, pred_len=720, e_layers=3, dropout=0.1, mixer=True, norm_len=96, layernorm=False, de_mean=False, revin=True, revin_mean_jitter=0.1, revin_std_jitter=0.02, decompose='ma', decomp_kernel_size=191, patch_len=96, patch_stride=96, d_model=96, expand=1.0, d_state=8, d_mixer=64, enc_ffn=False, d_layers=0, enc_dropout=0.1, embed_dropout=0.1, epochs=5, patience=5, weight_decay=0.00015, scheduler='step', step_size=1, gamma=1.0, batch_size=128, grad_accum=1, lr=0.0002, min_lr=5e-05, opt='Adam', loss_fn='MAE', beta=0.0, channel_dropout=0.0, drop_path=0.0, resume=False, ema_decay=0.995, save_test_results=False, compile=False, seed=2, deterministic=False)
 Data size:
 train 32497
 val 10801
 test 10801
-[compile] mixer=True: trying options-only (cudagraphs=OFF)...
-[compile] success: options-only(cudagraphs=OFF)
-number of parameters: 1125849
-Compiled with torch.compile mode="options-only(cudagraphs=OFF)", cudagraphs=OFF (mixer=True, warmup=synthetic)
+number of parameters: 1119993
+Compile disabled by args.compile=False → running eager mode.
 >>>>>>>start training : Chameleon_ETTm2_1344_720_seed2>>>>>>>>>>>>>>>>>>>>>>>>>>
-Epoch: 1 | Train Loss 0.40203 | Vali Loss 0.35879 | Test MSE 0.34895 MAE 0.37764
-Validation loss decreased (inf --> 0.358786).  Saving model ...
-Epoch: 2 | Train Loss 0.38249 | Vali Loss 0.34979 | Test MSE 0.33181 MAE 0.36578
-Validation loss decreased (0.358786 --> 0.349785).  Saving model ...
-Epoch: 3 | Train Loss 0.37639 | Vali Loss 0.34837 | Test MSE 0.32826 MAE 0.36324
-Validation loss decreased (0.349785 --> 0.348372).  Saving model ...
-Epoch: 4 | Train Loss 0.37331 | Vali Loss 0.34904 | Test MSE 0.32815 MAE 0.36274
-Epoch: 5 | Train Loss 0.37004 | Vali Loss 0.35042 | Test MSE 0.32764 MAE 0.36237
+Epoch: 1 | Train Loss 0.40208 | Vali Loss 0.35880 | Test MSE 0.34913 MAE 0.37771
+Validation loss decreased (inf --> 0.358800).  Saving model ...
+Epoch: 2 | Train Loss 0.38290 | Vali Loss 0.34979 | Test MSE 0.33157 MAE 0.36570
+Validation loss decreased (0.358800 --> 0.349788).  Saving model ...
+Epoch: 3 | Train Loss 0.37748 | Vali Loss 0.34710 | Test MSE 0.32848 MAE 0.36338
+Validation loss decreased (0.349788 --> 0.347099).  Saving model ...
+Epoch: 4 | Train Loss 0.37502 | Vali Loss 0.34641 | Test MSE 0.32772 MAE 0.36275
+Validation loss decreased (0.347099 --> 0.346410).  Saving model ...
+Epoch: 5 | Train Loss 0.37348 | Vali Loss 0.34615 | Test MSE 0.32746 MAE 0.36256
+Validation loss decreased (0.346410 --> 0.346153).  Saving model ...
 >>>>>>>testing : Chameleon_ETTm2_1344_720_seed2<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-[test] mse:0.3282559686009517, mae:0.3632405508903037
+[test] mse:0.3274629706902575, mae:0.3625624116927096
 Args in experiment:
-Namespace(model_id='Chameleon_ETTm2_1344_720', model='Chameleon', dataset='ettm2', data_path='../../dataset/ETT-small/ETTm2.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=1344, label_len=1344, pred_len=720, e_layers=3, dropout=0.1, mixer=True, norm_len=96, layernorm=False, de_mean=False, revin=True, revin_mean_jitter=0.1, revin_std_jitter=0.02, decompose='ma', decomp_kernel_size=191, patch_len=96, patch_stride=96, d_model=96, expand=1.0, d_state=8, d_mixer=128, d_layers=0, enc_dropout=0.1, embed_dropout=0.1, mixer_topk=1.0, amp=False, epochs=5, patience=5, weight_decay=0.00015, scheduler='step', step_size=1, gamma=1.0, batch_size=128, grad_accum=1, lr=0.0002, min_lr=2e-05, opt='Adam', loss_fn='MAE', beta=0.0, channel_dropout=0.0, drop_path=0.0, resume=False, ema_decay=0.995, save_test_results=False, compile=True, seed=3, deterministic=False)
+Namespace(model_id='Chameleon_ETTm2_1344_720', model='Chameleon', dataset='ettm2', data_path='../dataset/ETT/ETTm2.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=1344, label_len=1344, pred_len=720, e_layers=3, dropout=0.1, mixer=True, norm_len=96, layernorm=False, de_mean=False, revin=True, revin_mean_jitter=0.1, revin_std_jitter=0.02, decompose='ma', decomp_kernel_size=191, patch_len=96, patch_stride=96, d_model=96, expand=1.0, d_state=8, d_mixer=64, enc_ffn=False, d_layers=0, enc_dropout=0.1, embed_dropout=0.1, epochs=5, patience=5, weight_decay=0.00015, scheduler='step', step_size=1, gamma=1.0, batch_size=128, grad_accum=1, lr=0.0002, min_lr=5e-05, opt='Adam', loss_fn='MAE', beta=0.0, channel_dropout=0.0, drop_path=0.0, resume=False, ema_decay=0.995, save_test_results=False, compile=False, seed=3, deterministic=False)
 Data size:
 train 32497
 val 10801
 test 10801
-[compile] mixer=True: trying options-only (cudagraphs=OFF)...
-[compile] success: options-only(cudagraphs=OFF)
-number of parameters: 1125849
-Compiled with torch.compile mode="options-only(cudagraphs=OFF)", cudagraphs=OFF (mixer=True, warmup=synthetic)
+number of parameters: 1119993
+Compile disabled by args.compile=False → running eager mode.
 >>>>>>>start training : Chameleon_ETTm2_1344_720_seed3>>>>>>>>>>>>>>>>>>>>>>>>>>
-Epoch: 1 | Train Loss 0.40196 | Vali Loss 0.35838 | Test MSE 0.34983 MAE 0.37787
-Validation loss decreased (inf --> 0.358383).  Saving model ...
-Epoch: 2 | Train Loss 0.38234 | Vali Loss 0.34978 | Test MSE 0.33110 MAE 0.36536
-Validation loss decreased (0.358383 --> 0.349783).  Saving model ...
-Epoch: 3 | Train Loss 0.37642 | Vali Loss 0.34822 | Test MSE 0.32763 MAE 0.36278
-Validation loss decreased (0.349783 --> 0.348223).  Saving model ...
-Epoch: 4 | Train Loss 0.37359 | Vali Loss 0.34909 | Test MSE 0.32695 MAE 0.36217
-Epoch: 5 | Train Loss 0.37136 | Vali Loss 0.35047 | Test MSE 0.32718 MAE 0.36211
+Epoch: 1 | Train Loss 0.40206 | Vali Loss 0.35852 | Test MSE 0.35014 MAE 0.37803
+Validation loss decreased (inf --> 0.358521).  Saving model ...
+Epoch: 2 | Train Loss 0.38272 | Vali Loss 0.34995 | Test MSE 0.33148 MAE 0.36564
+Validation loss decreased (0.358521 --> 0.349949).  Saving model ...
+Epoch: 3 | Train Loss 0.37734 | Vali Loss 0.34737 | Test MSE 0.32804 MAE 0.36326
+Validation loss decreased (0.349949 --> 0.347369).  Saving model ...
+Epoch: 4 | Train Loss 0.37474 | Vali Loss 0.34654 | Test MSE 0.32740 MAE 0.36262
+Validation loss decreased (0.347369 --> 0.346536).  Saving model ...
+Epoch: 5 | Train Loss 0.37331 | Vali Loss 0.34615 | Test MSE 0.32759 MAE 0.36259
+Validation loss decreased (0.346536 --> 0.346154).  Saving model ...
 >>>>>>>testing : Chameleon_ETTm2_1344_720_seed3<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-[test] mse:0.3276253929510817, mae:0.3627774795261186
+[test] mse:0.32758985375869537, mae:0.36259452132109865
 Args in experiment:
-Namespace(model_id='Chameleon_ETTm2_1344_720', model='Chameleon', dataset='ettm2', data_path='../../dataset/ETT-small/ETTm2.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=1344, label_len=1344, pred_len=720, e_layers=3, dropout=0.1, mixer=True, norm_len=96, layernorm=False, de_mean=False, revin=True, revin_mean_jitter=0.1, revin_std_jitter=0.02, decompose='ma', decomp_kernel_size=191, patch_len=96, patch_stride=96, d_model=96, expand=1.0, d_state=8, d_mixer=128, d_layers=0, enc_dropout=0.1, embed_dropout=0.1, mixer_topk=1.0, amp=False, epochs=5, patience=5, weight_decay=0.00015, scheduler='step', step_size=1, gamma=1.0, batch_size=128, grad_accum=1, lr=0.0002, min_lr=2e-05, opt='Adam', loss_fn='MAE', beta=0.0, channel_dropout=0.0, drop_path=0.0, resume=False, ema_decay=0.995, save_test_results=False, compile=True, seed=4, deterministic=False)
+Namespace(model_id='Chameleon_ETTm2_1344_720', model='Chameleon', dataset='ettm2', data_path='../dataset/ETT/ETTm2.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=1344, label_len=1344, pred_len=720, e_layers=3, dropout=0.1, mixer=True, norm_len=96, layernorm=False, de_mean=False, revin=True, revin_mean_jitter=0.1, revin_std_jitter=0.02, decompose='ma', decomp_kernel_size=191, patch_len=96, patch_stride=96, d_model=96, expand=1.0, d_state=8, d_mixer=64, enc_ffn=False, d_layers=0, enc_dropout=0.1, embed_dropout=0.1, epochs=5, patience=5, weight_decay=0.00015, scheduler='step', step_size=1, gamma=1.0, batch_size=128, grad_accum=1, lr=0.0002, min_lr=5e-05, opt='Adam', loss_fn='MAE', beta=0.0, channel_dropout=0.0, drop_path=0.0, resume=False, ema_decay=0.995, save_test_results=False, compile=False, seed=4, deterministic=False)
 Data size:
 train 32497
 val 10801
 test 10801
-[compile] mixer=True: trying options-only (cudagraphs=OFF)...
-[compile] success: options-only(cudagraphs=OFF)
-number of parameters: 1125849
-Compiled with torch.compile mode="options-only(cudagraphs=OFF)", cudagraphs=OFF (mixer=True, warmup=synthetic)
+number of parameters: 1119993
+Compile disabled by args.compile=False → running eager mode.
 >>>>>>>start training : Chameleon_ETTm2_1344_720_seed4>>>>>>>>>>>>>>>>>>>>>>>>>>
-Epoch: 1 | Train Loss 0.40248 | Vali Loss 0.35765 | Test MSE 0.35168 MAE 0.37898
-Validation loss decreased (inf --> 0.357653).  Saving model ...
-Epoch: 2 | Train Loss 0.38187 | Vali Loss 0.34889 | Test MSE 0.33212 MAE 0.36582
-Validation loss decreased (0.357653 --> 0.348887).  Saving model ...
-Epoch: 3 | Train Loss 0.37653 | Vali Loss 0.34839 | Test MSE 0.32841 MAE 0.36310
-Validation loss decreased (0.348887 --> 0.348391).  Saving model ...
-Epoch: 4 | Train Loss 0.37326 | Vali Loss 0.34927 | Test MSE 0.32793 MAE 0.36265
-Epoch: 5 | Train Loss 0.37097 | Vali Loss 0.35055 | Test MSE 0.32817 MAE 0.36257
+Epoch: 1 | Train Loss 0.40238 | Vali Loss 0.35813 | Test MSE 0.35135 MAE 0.37870
+Validation loss decreased (inf --> 0.358132).  Saving model ...
+Epoch: 2 | Train Loss 0.38207 | Vali Loss 0.34891 | Test MSE 0.33203 MAE 0.36583
+Validation loss decreased (0.358132 --> 0.348906).  Saving model ...
+Epoch: 3 | Train Loss 0.37628 | Vali Loss 0.34787 | Test MSE 0.32812 MAE 0.36306
+Validation loss decreased (0.348906 --> 0.347870).  Saving model ...
+Epoch: 4 | Train Loss 0.37327 | Vali Loss 0.34916 | Test MSE 0.32776 MAE 0.36254
+Epoch: 5 | Train Loss 0.37155 | Vali Loss 0.35042 | Test MSE 0.32815 MAE 0.36243
 >>>>>>>testing : Chameleon_ETTm2_1344_720_seed4<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-[test] mse:0.3284118789310321, mae:0.3631029323336188
+[test] mse:0.32812419728799314, mae:0.36305856456490837
 Args in experiment:
-Namespace(model_id='Chameleon_ETTm2_1344_720', model='Chameleon', dataset='ettm2', data_path='../../dataset/ETT-small/ETTm2.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=1344, label_len=1344, pred_len=720, e_layers=3, dropout=0.1, mixer=True, norm_len=96, layernorm=False, de_mean=False, revin=True, revin_mean_jitter=0.1, revin_std_jitter=0.02, decompose='ma', decomp_kernel_size=191, patch_len=96, patch_stride=96, d_model=96, expand=1.0, d_state=8, d_mixer=128, d_layers=0, enc_dropout=0.1, embed_dropout=0.1, mixer_topk=1.0, amp=False, epochs=5, patience=5, weight_decay=0.00015, scheduler='step', step_size=1, gamma=1.0, batch_size=128, grad_accum=1, lr=0.0002, min_lr=2e-05, opt='Adam', loss_fn='MAE', beta=0.0, channel_dropout=0.0, drop_path=0.0, resume=False, ema_decay=0.995, save_test_results=False, compile=True, seed=5, deterministic=False)
+Namespace(model_id='Chameleon_ETTm2_1344_720', model='Chameleon', dataset='ettm2', data_path='../dataset/ETT/ETTm2.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=1344, label_len=1344, pred_len=720, e_layers=3, dropout=0.1, mixer=True, norm_len=96, layernorm=False, de_mean=False, revin=True, revin_mean_jitter=0.1, revin_std_jitter=0.02, decompose='ma', decomp_kernel_size=191, patch_len=96, patch_stride=96, d_model=96, expand=1.0, d_state=8, d_mixer=64, enc_ffn=False, d_layers=0, enc_dropout=0.1, embed_dropout=0.1, epochs=5, patience=5, weight_decay=0.00015, scheduler='step', step_size=1, gamma=1.0, batch_size=128, grad_accum=1, lr=0.0002, min_lr=5e-05, opt='Adam', loss_fn='MAE', beta=0.0, channel_dropout=0.0, drop_path=0.0, resume=False, ema_decay=0.995, save_test_results=False, compile=False, seed=5, deterministic=False)
 Data size:
 train 32497
 val 10801
 test 10801
-[compile] mixer=True: trying options-only (cudagraphs=OFF)...
-[compile] success: options-only(cudagraphs=OFF)
-number of parameters: 1125849
-Compiled with torch.compile mode="options-only(cudagraphs=OFF)", cudagraphs=OFF (mixer=True, warmup=synthetic)
+number of parameters: 1119993
+Compile disabled by args.compile=False → running eager mode.
 >>>>>>>start training : Chameleon_ETTm2_1344_720_seed5>>>>>>>>>>>>>>>>>>>>>>>>>>
-Epoch: 1 | Train Loss 0.40215 | Vali Loss 0.35863 | Test MSE 0.35043 MAE 0.37838
-Validation loss decreased (inf --> 0.358628).  Saving model ...
-Epoch: 2 | Train Loss 0.38196 | Vali Loss 0.34963 | Test MSE 0.33200 MAE 0.36584
-Validation loss decreased (0.358628 --> 0.349625).  Saving model ...
-Epoch: 3 | Train Loss 0.37659 | Vali Loss 0.34787 | Test MSE 0.32797 MAE 0.36297
-Validation loss decreased (0.349625 --> 0.347866).  Saving model ...
-Epoch: 4 | Train Loss 0.37349 | Vali Loss 0.34906 | Test MSE 0.32703 MAE 0.36226
-Epoch: 5 | Train Loss 0.37137 | Vali Loss 0.35085 | Test MSE 0.32715 MAE 0.36214
+Epoch: 1 | Train Loss 0.40210 | Vali Loss 0.35892 | Test MSE 0.35033 MAE 0.37828
+Validation loss decreased (inf --> 0.358915).  Saving model ...
+Epoch: 2 | Train Loss 0.38258 | Vali Loss 0.35012 | Test MSE 0.33202 MAE 0.36575
+Validation loss decreased (0.358915 --> 0.350116).  Saving model ...
+Epoch: 3 | Train Loss 0.37733 | Vali Loss 0.34724 | Test MSE 0.32817 MAE 0.36313
+Validation loss decreased (0.350116 --> 0.347241).  Saving model ...
+Epoch: 4 | Train Loss 0.37401 | Vali Loss 0.34718 | Test MSE 0.32732 MAE 0.36239
+Validation loss decreased (0.347241 --> 0.347182).  Saving model ...
+Epoch: 5 | Train Loss 0.37214 | Vali Loss 0.34853 | Test MSE 0.32715 MAE 0.36220
 >>>>>>>testing : Chameleon_ETTm2_1344_720_seed5<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-[test] mse:0.32797016767845477, mae:0.3629725665649712
+[test] mse:0.32731513121626377, mae:0.36239440424548247
 Args in experiment:
-Namespace(model_id='Chameleon_ETTm2_1344_720', model='Chameleon', dataset='ettm2', data_path='../../dataset/ETT-small/ETTm2.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=1344, label_len=1344, pred_len=720, e_layers=3, dropout=0.1, mixer=True, norm_len=96, layernorm=False, de_mean=False, revin=True, revin_mean_jitter=0.1, revin_std_jitter=0.02, decompose='ma', decomp_kernel_size=191, patch_len=96, patch_stride=96, d_model=96, expand=1.0, d_state=8, d_mixer=128, d_layers=0, enc_dropout=0.1, embed_dropout=0.1, mixer_topk=1.0, amp=False, epochs=5, patience=5, weight_decay=0.00015, scheduler='step', step_size=1, gamma=1.0, batch_size=128, grad_accum=1, lr=0.0002, min_lr=2e-05, opt='Adam', loss_fn='MAE', beta=0.0, channel_dropout=0.0, drop_path=0.0, resume=False, ema_decay=0.995, save_test_results=False, compile=True, seed=6, deterministic=False)
+Namespace(model_id='Chameleon_ETTm2_1344_720', model='Chameleon', dataset='ettm2', data_path='../dataset/ETT/ETTm2.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=1344, label_len=1344, pred_len=720, e_layers=3, dropout=0.1, mixer=True, norm_len=96, layernorm=False, de_mean=False, revin=True, revin_mean_jitter=0.1, revin_std_jitter=0.02, decompose='ma', decomp_kernel_size=191, patch_len=96, patch_stride=96, d_model=96, expand=1.0, d_state=8, d_mixer=64, enc_ffn=False, d_layers=0, enc_dropout=0.1, embed_dropout=0.1, epochs=5, patience=5, weight_decay=0.00015, scheduler='step', step_size=1, gamma=1.0, batch_size=128, grad_accum=1, lr=0.0002, min_lr=5e-05, opt='Adam', loss_fn='MAE', beta=0.0, channel_dropout=0.0, drop_path=0.0, resume=False, ema_decay=0.995, save_test_results=False, compile=False, seed=6, deterministic=False)
 Data size:
 train 32497
 val 10801
 test 10801
-[compile] mixer=True: trying options-only (cudagraphs=OFF)...
-[compile] success: options-only(cudagraphs=OFF)
-number of parameters: 1125849
-Compiled with torch.compile mode="options-only(cudagraphs=OFF)", cudagraphs=OFF (mixer=True, warmup=synthetic)
+number of parameters: 1119993
+Compile disabled by args.compile=False → running eager mode.
 >>>>>>>start training : Chameleon_ETTm2_1344_720_seed6>>>>>>>>>>>>>>>>>>>>>>>>>>
-Epoch: 1 | Train Loss 0.40158 | Vali Loss 0.35840 | Test MSE 0.34915 MAE 0.37767
-Validation loss decreased (inf --> 0.358400).  Saving model ...
-Epoch: 2 | Train Loss 0.38188 | Vali Loss 0.34964 | Test MSE 0.33058 MAE 0.36511
-Validation loss decreased (0.358400 --> 0.349643).  Saving model ...
-Epoch: 3 | Train Loss 0.37600 | Vali Loss 0.34883 | Test MSE 0.32760 MAE 0.36272
-Validation loss decreased (0.349643 --> 0.348832).  Saving model ...
-Epoch: 4 | Train Loss 0.37289 | Vali Loss 0.34975 | Test MSE 0.32733 MAE 0.36220
-Epoch: 5 | Train Loss 0.36897 | Vali Loss 0.35245 | Test MSE 0.32562 MAE 0.36192
+Epoch: 1 | Train Loss 0.40195 | Vali Loss 0.35819 | Test MSE 0.34943 MAE 0.37781
+Validation loss decreased (inf --> 0.358195).  Saving model ...
+Epoch: 2 | Train Loss 0.38210 | Vali Loss 0.34954 | Test MSE 0.33075 MAE 0.36523
+Validation loss decreased (0.358195 --> 0.349540).  Saving model ...
+Epoch: 3 | Train Loss 0.37602 | Vali Loss 0.34806 | Test MSE 0.32763 MAE 0.36270
+Validation loss decreased (0.349540 --> 0.348063).  Saving model ...
+Epoch: 4 | Train Loss 0.37282 | Vali Loss 0.34909 | Test MSE 0.32685 MAE 0.36198
+Epoch: 5 | Train Loss 0.36942 | Vali Loss 0.35151 | Test MSE 0.32492 MAE 0.36182
 >>>>>>>testing : Chameleon_ETTm2_1344_720_seed6<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-[test] mse:0.32759584857111995, mae:0.3627206913022824
+[test] mse:0.3276327069480174, mae:0.3626964507128327
 Args in experiment:
-Namespace(model_id='Chameleon_ETTm2_1344_720', model='Chameleon', dataset='ettm2', data_path='../../dataset/ETT-small/ETTm2.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=1344, label_len=1344, pred_len=720, e_layers=3, dropout=0.1, mixer=True, norm_len=96, layernorm=False, de_mean=False, revin=True, revin_mean_jitter=0.1, revin_std_jitter=0.02, decompose='ma', decomp_kernel_size=191, patch_len=96, patch_stride=96, d_model=96, expand=1.0, d_state=8, d_mixer=128, d_layers=0, enc_dropout=0.1, embed_dropout=0.1, mixer_topk=1.0, amp=False, epochs=5, patience=5, weight_decay=0.00015, scheduler='step', step_size=1, gamma=1.0, batch_size=128, grad_accum=1, lr=0.0002, min_lr=2e-05, opt='Adam', loss_fn='MAE', beta=0.0, channel_dropout=0.0, drop_path=0.0, resume=False, ema_decay=0.995, save_test_results=False, compile=True, seed=7, deterministic=False)
+Namespace(model_id='Chameleon_ETTm2_1344_720', model='Chameleon', dataset='ettm2', data_path='../dataset/ETT/ETTm2.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=1344, label_len=1344, pred_len=720, e_layers=3, dropout=0.1, mixer=True, norm_len=96, layernorm=False, de_mean=False, revin=True, revin_mean_jitter=0.1, revin_std_jitter=0.02, decompose='ma', decomp_kernel_size=191, patch_len=96, patch_stride=96, d_model=96, expand=1.0, d_state=8, d_mixer=64, enc_ffn=False, d_layers=0, enc_dropout=0.1, embed_dropout=0.1, epochs=5, patience=5, weight_decay=0.00015, scheduler='step', step_size=1, gamma=1.0, batch_size=128, grad_accum=1, lr=0.0002, min_lr=5e-05, opt='Adam', loss_fn='MAE', beta=0.0, channel_dropout=0.0, drop_path=0.0, resume=False, ema_decay=0.995, save_test_results=False, compile=False, seed=7, deterministic=False)
 Data size:
 train 32497
 val 10801
 test 10801
-[compile] mixer=True: trying options-only (cudagraphs=OFF)...
-[compile] success: options-only(cudagraphs=OFF)
-number of parameters: 1125849
-Compiled with torch.compile mode="options-only(cudagraphs=OFF)", cudagraphs=OFF (mixer=True, warmup=synthetic)
+number of parameters: 1119993
+Compile disabled by args.compile=False → running eager mode.
 >>>>>>>start training : Chameleon_ETTm2_1344_720_seed7>>>>>>>>>>>>>>>>>>>>>>>>>>
-Epoch: 1 | Train Loss 0.40203 | Vali Loss 0.35868 | Test MSE 0.35000 MAE 0.37806
-Validation loss decreased (inf --> 0.358679).  Saving model ...
-Epoch: 2 | Train Loss 0.38183 | Vali Loss 0.35001 | Test MSE 0.33159 MAE 0.36564
-Validation loss decreased (0.358679 --> 0.350006).  Saving model ...
-Epoch: 3 | Train Loss 0.37613 | Vali Loss 0.34837 | Test MSE 0.32792 MAE 0.36313
-Validation loss decreased (0.350006 --> 0.348372).  Saving model ...
-Epoch: 4 | Train Loss 0.37320 | Vali Loss 0.34944 | Test MSE 0.32731 MAE 0.36248
-Epoch: 5 | Train Loss 0.37020 | Vali Loss 0.35188 | Test MSE 0.32822 MAE 0.36258
+Epoch: 1 | Train Loss 0.40194 | Vali Loss 0.35883 | Test MSE 0.34929 MAE 0.37781
+Validation loss decreased (inf --> 0.358831).  Saving model ...
+Epoch: 2 | Train Loss 0.38229 | Vali Loss 0.35050 | Test MSE 0.33135 MAE 0.36557
+Validation loss decreased (0.358831 --> 0.350503).  Saving model ...
+Epoch: 3 | Train Loss 0.37718 | Vali Loss 0.34756 | Test MSE 0.32821 MAE 0.36323
+Validation loss decreased (0.350503 --> 0.347555).  Saving model ...
+Epoch: 4 | Train Loss 0.37461 | Vali Loss 0.34662 | Test MSE 0.32756 MAE 0.36264
+Validation loss decreased (0.347555 --> 0.346623).  Saving model ...
+Epoch: 5 | Train Loss 0.37311 | Vali Loss 0.34643 | Test MSE 0.32721 MAE 0.36239
+Validation loss decreased (0.346623 --> 0.346432).  Saving model ...
 >>>>>>>testing : Chameleon_ETTm2_1344_720_seed7<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-[test] mse:0.32792247938082464, mae:0.363131964151844
+[test] mse:0.32721465480035516, mae:0.3623857022488732
 Args in experiment:
-Namespace(model_id='Chameleon_ETTm2_1344_720', model='Chameleon', dataset='ettm2', data_path='../../dataset/ETT-small/ETTm2.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=1344, label_len=1344, pred_len=720, e_layers=3, dropout=0.1, mixer=True, norm_len=96, layernorm=False, de_mean=False, revin=True, revin_mean_jitter=0.1, revin_std_jitter=0.02, decompose='ma', decomp_kernel_size=191, patch_len=96, patch_stride=96, d_model=96, expand=1.0, d_state=8, d_mixer=128, d_layers=0, enc_dropout=0.1, embed_dropout=0.1, mixer_topk=1.0, amp=False, epochs=5, patience=5, weight_decay=0.00015, scheduler='step', step_size=1, gamma=1.0, batch_size=128, grad_accum=1, lr=0.0002, min_lr=2e-05, opt='Adam', loss_fn='MAE', beta=0.0, channel_dropout=0.0, drop_path=0.0, resume=False, ema_decay=0.995, save_test_results=False, compile=True, seed=8, deterministic=False)
+Namespace(model_id='Chameleon_ETTm2_1344_720', model='Chameleon', dataset='ettm2', data_path='../dataset/ETT/ETTm2.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=1344, label_len=1344, pred_len=720, e_layers=3, dropout=0.1, mixer=True, norm_len=96, layernorm=False, de_mean=False, revin=True, revin_mean_jitter=0.1, revin_std_jitter=0.02, decompose='ma', decomp_kernel_size=191, patch_len=96, patch_stride=96, d_model=96, expand=1.0, d_state=8, d_mixer=64, enc_ffn=False, d_layers=0, enc_dropout=0.1, embed_dropout=0.1, epochs=5, patience=5, weight_decay=0.00015, scheduler='step', step_size=1, gamma=1.0, batch_size=128, grad_accum=1, lr=0.0002, min_lr=5e-05, opt='Adam', loss_fn='MAE', beta=0.0, channel_dropout=0.0, drop_path=0.0, resume=False, ema_decay=0.995, save_test_results=False, compile=False, seed=8, deterministic=False)
 Data size:
 train 32497
 val 10801
 test 10801
-[compile] mixer=True: trying options-only (cudagraphs=OFF)...
-[compile] success: options-only(cudagraphs=OFF)
-number of parameters: 1125849
-Compiled with torch.compile mode="options-only(cudagraphs=OFF)", cudagraphs=OFF (mixer=True, warmup=synthetic)
+number of parameters: 1119993
+Compile disabled by args.compile=False → running eager mode.
 >>>>>>>start training : Chameleon_ETTm2_1344_720_seed8>>>>>>>>>>>>>>>>>>>>>>>>>>
-Epoch: 1 | Train Loss 0.40147 | Vali Loss 0.35889 | Test MSE 0.34892 MAE 0.37725
-Validation loss decreased (inf --> 0.358893).  Saving model ...
-Epoch: 2 | Train Loss 0.38195 | Vali Loss 0.35021 | Test MSE 0.33118 MAE 0.36532
-Validation loss decreased (0.358893 --> 0.350212).  Saving model ...
-Epoch: 3 | Train Loss 0.37622 | Vali Loss 0.34854 | Test MSE 0.32755 MAE 0.36296
-Validation loss decreased (0.350212 --> 0.348545).  Saving model ...
-Epoch: 4 | Train Loss 0.37343 | Vali Loss 0.34904 | Test MSE 0.32700 MAE 0.36244
-Epoch: 5 | Train Loss 0.37149 | Vali Loss 0.35083 | Test MSE 0.32774 MAE 0.36255
+Epoch: 1 | Train Loss 0.40159 | Vali Loss 0.35892 | Test MSE 0.34883 MAE 0.37717
+Validation loss decreased (inf --> 0.358924).  Saving model ...
+Epoch: 2 | Train Loss 0.38228 | Vali Loss 0.35013 | Test MSE 0.33116 MAE 0.36541
+Validation loss decreased (0.358924 --> 0.350132).  Saving model ...
+Epoch: 3 | Train Loss 0.37722 | Vali Loss 0.34732 | Test MSE 0.32814 MAE 0.36325
+Validation loss decreased (0.350132 --> 0.347317).  Saving model ...
+Epoch: 4 | Train Loss 0.37455 | Vali Loss 0.34655 | Test MSE 0.32745 MAE 0.36270
+Validation loss decreased (0.347317 --> 0.346553).  Saving model ...
+Epoch: 5 | Train Loss 0.37311 | Vali Loss 0.34635 | Test MSE 0.32725 MAE 0.36255
+Validation loss decreased (0.346553 --> 0.346347).  Saving model ...
 >>>>>>>testing : Chameleon_ETTm2_1344_720_seed8<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-[test] mse:0.32755386385928587, mae:0.3629629762141274
+[test] mse:0.3272481160475133, mae:0.3625547922253396
 Args in experiment:
-Namespace(model_id='Chameleon_ETTm2_1344_720', model='Chameleon', dataset='ettm2', data_path='../../dataset/ETT-small/ETTm2.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=1344, label_len=1344, pred_len=720, e_layers=3, dropout=0.1, mixer=True, norm_len=96, layernorm=False, de_mean=False, revin=True, revin_mean_jitter=0.1, revin_std_jitter=0.02, decompose='ma', decomp_kernel_size=191, patch_len=96, patch_stride=96, d_model=96, expand=1.0, d_state=8, d_mixer=128, d_layers=0, enc_dropout=0.1, embed_dropout=0.1, mixer_topk=1.0, amp=False, epochs=5, patience=5, weight_decay=0.00015, scheduler='step', step_size=1, gamma=1.0, batch_size=128, grad_accum=1, lr=0.0002, min_lr=2e-05, opt='Adam', loss_fn='MAE', beta=0.0, channel_dropout=0.0, drop_path=0.0, resume=False, ema_decay=0.995, save_test_results=False, compile=True, seed=9, deterministic=False)
+Namespace(model_id='Chameleon_ETTm2_1344_720', model='Chameleon', dataset='ettm2', data_path='../dataset/ETT/ETTm2.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=1344, label_len=1344, pred_len=720, e_layers=3, dropout=0.1, mixer=True, norm_len=96, layernorm=False, de_mean=False, revin=True, revin_mean_jitter=0.1, revin_std_jitter=0.02, decompose='ma', decomp_kernel_size=191, patch_len=96, patch_stride=96, d_model=96, expand=1.0, d_state=8, d_mixer=64, enc_ffn=False, d_layers=0, enc_dropout=0.1, embed_dropout=0.1, epochs=5, patience=5, weight_decay=0.00015, scheduler='step', step_size=1, gamma=1.0, batch_size=128, grad_accum=1, lr=0.0002, min_lr=5e-05, opt='Adam', loss_fn='MAE', beta=0.0, channel_dropout=0.0, drop_path=0.0, resume=False, ema_decay=0.995, save_test_results=False, compile=False, seed=9, deterministic=False)
 Data size:
 train 32497
 val 10801
 test 10801
-[compile] mixer=True: trying options-only (cudagraphs=OFF)...
-[compile] success: options-only(cudagraphs=OFF)
-number of parameters: 1125849
-Compiled with torch.compile mode="options-only(cudagraphs=OFF)", cudagraphs=OFF (mixer=True, warmup=synthetic)
+number of parameters: 1119993
+Compile disabled by args.compile=False → running eager mode.
 >>>>>>>start training : Chameleon_ETTm2_1344_720_seed9>>>>>>>>>>>>>>>>>>>>>>>>>>
-Epoch: 1 | Train Loss 0.40218 | Vali Loss 0.35910 | Test MSE 0.34933 MAE 0.37783
-Validation loss decreased (inf --> 0.359101).  Saving model ...
-Epoch: 2 | Train Loss 0.38210 | Vali Loss 0.35004 | Test MSE 0.33134 MAE 0.36544
-Validation loss decreased (0.359101 --> 0.350044).  Saving model ...
-Epoch: 3 | Train Loss 0.37606 | Vali Loss 0.34874 | Test MSE 0.32743 MAE 0.36281
-Validation loss decreased (0.350044 --> 0.348744).  Saving model ...
-Epoch: 4 | Train Loss 0.37306 | Vali Loss 0.34983 | Test MSE 0.32665 MAE 0.36209
-Epoch: 5 | Train Loss 0.37098 | Vali Loss 0.35154 | Test MSE 0.32688 MAE 0.36204
+Epoch: 1 | Train Loss 0.40246 | Vali Loss 0.35926 | Test MSE 0.34987 MAE 0.37807
+Validation loss decreased (inf --> 0.359262).  Saving model ...
+Epoch: 2 | Train Loss 0.38259 | Vali Loss 0.35032 | Test MSE 0.33150 MAE 0.36563
+Validation loss decreased (0.359262 --> 0.350318).  Saving model ...
+Epoch: 3 | Train Loss 0.37729 | Vali Loss 0.34747 | Test MSE 0.32780 MAE 0.36315
+Validation loss decreased (0.350318 --> 0.347467).  Saving model ...
+Epoch: 4 | Train Loss 0.37462 | Vali Loss 0.34639 | Test MSE 0.32727 MAE 0.36258
+Validation loss decreased (0.347467 --> 0.346387).  Saving model ...
+Epoch: 5 | Train Loss 0.37331 | Vali Loss 0.34606 | Test MSE 0.32709 MAE 0.36241
+Validation loss decreased (0.346387 --> 0.346061).  Saving model ...
 >>>>>>>testing : Chameleon_ETTm2_1344_720_seed9<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-[test] mse:0.3274286162452532, mae:0.362811959438601
+[test] mse:0.3270897918767144, mae:0.36240625738812215

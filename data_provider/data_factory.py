@@ -34,7 +34,8 @@ def data_provider(args, flag):
     else:
         shuffle_flag = True
         
-    drop_last = False
+    # When cudagraphs are enabled (mixer=False + compile=True), require fixed batch shapes.
+    drop_last = (args.compile and (not args.mixer))
     freq = args.freq
     batch_size = args.batch_size
     pin_memory = True

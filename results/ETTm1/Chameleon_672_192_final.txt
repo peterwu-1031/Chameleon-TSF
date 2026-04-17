@@ -1,371 +1,315 @@
 
+/home/ycw1031/.conda/envs/tsf/lib/python3.11/site-packages/joblib/_multiprocessing_helpers.py:44: UserWarning: [Errno 28] No space left on device.  joblib will operate in serial mode
+  warnings.warn("%s.  joblib will operate in serial mode" % (e,))
 Args in experiment:
-Namespace(model_id='Chameleon_ETTm1_672_192', model='Chameleon', dataset='ettm1', data_path='../../dataset/ETT-small/ETTm1.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=672, label_len=672, pred_len=192, e_layers=3, dropout=0.25, mixer=True, norm_len=96, layernorm=False, de_mean=False, revin=True, revin_mean_jitter=0.1, revin_std_jitter=0.02, decompose='ma', decomp_kernel_size=95, patch_len=96, patch_stride=96, d_model=96, expand=1.0, d_state=4, d_kernel=64, d_layers=1, enc_dropout=0.05, kernel_tile=16, amp=False, epochs=15, patience=15, weight_decay=2e-05, step_size=1, gamma=0.95, batch_size=512, grad_accum=1, lr=0.0012, min_lr=0.00012, opt='Adam', loss_fn='MAE', beta=0.0, channel_dropout=0.0, resume=False, ema_decay=0.995, save_test_results=False, compile=True, seed=0, deterministic=False)
+Namespace(model_id='Chameleon_ETTm1_672_192', model='Chameleon', dataset='ettm1', data_path='../dataset/ETT/ETTm1.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=672, label_len=672, pred_len=192, e_layers=3, dropout=0.15, mixer=True, norm_len=96, layernorm=False, de_mean=False, revin=True, revin_mean_jitter=0.1, revin_std_jitter=0.02, decompose='ma', decomp_kernel_size=95, patch_len=96, patch_stride=96, d_model=96, expand=1.0, d_state=4, d_mixer=64, enc_ffn=False, d_layers=2, enc_dropout=0.1, embed_dropout=0.1, epochs=10, patience=10, weight_decay=2.5e-05, scheduler='step', step_size=1, gamma=1.0, batch_size=512, grad_accum=1, lr=0.0008, min_lr=8e-05, opt='Adam', loss_fn='MAE', beta=0.0, channel_dropout=0.0, drop_path=0.0, resume=False, ema_decay=0.995, save_test_results=False, compile=False, seed=0, deterministic=False)
 Data size:
 train 33697
 val 11329
 test 11329
-[compile] mixer=True: trying options-only (cudagraphs=OFF)...
-[compile] success: options-only(cudagraphs=OFF)
-number of parameters: 731566
-Compiled with torch.compile mode="options-only(cudagraphs=OFF)", cudagraphs=OFF (mixer=True, warmup=synthetic)
+number of parameters: 1183977
+Compile disabled by args.compile=False → running eager mode.
 >>>>>>>start training : Chameleon_ETTm1_672_192_seed0>>>>>>>>>>>>>>>>>>>>>>>>>>
-Epoch: 1 | Train Loss 0.39670 | Vali Loss 0.58877 | Test MSE 0.54446 MAE 0.48590
-Validation loss decreased (inf --> 0.588767).  Saving model ...
-Epoch: 2 | Train Loss 0.36266 | Vali Loss 0.53027 | Test MSE 0.41942 MAE 0.42434
-Validation loss decreased (0.588767 --> 0.530267).  Saving model ...
-Epoch: 3 | Train Loss 0.35206 | Vali Loss 0.50298 | Test MSE 0.36479 MAE 0.39306
-Validation loss decreased (0.530267 --> 0.502982).  Saving model ...
-Epoch: 4 | Train Loss 0.34462 | Vali Loss 0.48815 | Test MSE 0.33761 MAE 0.37638
-Validation loss decreased (0.502982 --> 0.488154).  Saving model ...
-Epoch: 5 | Train Loss 0.33833 | Vali Loss 0.47843 | Test MSE 0.32305 MAE 0.36686
-Validation loss decreased (0.488154 --> 0.478430).  Saving model ...
-Epoch: 6 | Train Loss 0.33317 | Vali Loss 0.47148 | Test MSE 0.31566 MAE 0.36117
-Validation loss decreased (0.478430 --> 0.471476).  Saving model ...
-Epoch: 7 | Train Loss 0.32815 | Vali Loss 0.46679 | Test MSE 0.31287 MAE 0.35810
-Validation loss decreased (0.471476 --> 0.466788).  Saving model ...
-Epoch: 8 | Train Loss 0.32402 | Vali Loss 0.46452 | Test MSE 0.31318 MAE 0.35701
-Validation loss decreased (0.466788 --> 0.464519).  Saving model ...
-Epoch: 9 | Train Loss 0.31968 | Vali Loss 0.46384 | Test MSE 0.31523 MAE 0.35719
-Validation loss decreased (0.464519 --> 0.463841).  Saving model ...
-Epoch: 10 | Train Loss 0.31628 | Vali Loss 0.46436 | Test MSE 0.31799 MAE 0.35816
-Epoch: 11 | Train Loss 0.31308 | Vali Loss 0.46562 | Test MSE 0.32111 MAE 0.35958
-Epoch: 12 | Train Loss 0.30976 | Vali Loss 0.46744 | Test MSE 0.32428 MAE 0.36122
-Epoch: 13 | Train Loss 0.30701 | Vali Loss 0.46944 | Test MSE 0.32738 MAE 0.36296
-Epoch: 14 | Train Loss 0.30420 | Vali Loss 0.47148 | Test MSE 0.33011 MAE 0.36462
-Epoch: 15 | Train Loss 0.30170 | Vali Loss 0.47353 | Test MSE 0.33276 MAE 0.36625
+Epoch: 1 | Train Loss 0.40228 | Vali Loss 0.58238 | Test MSE 0.53384 MAE 0.48121
+Validation loss decreased (inf --> 0.582380).  Saving model ...
+Epoch: 2 | Train Loss 0.36733 | Vali Loss 0.52319 | Test MSE 0.41058 MAE 0.41998
+Validation loss decreased (0.582380 --> 0.523188).  Saving model ...
+Epoch: 3 | Train Loss 0.35570 | Vali Loss 0.49853 | Test MSE 0.36225 MAE 0.39231
+Validation loss decreased (0.523188 --> 0.498529).  Saving model ...
+Epoch: 4 | Train Loss 0.34728 | Vali Loss 0.48562 | Test MSE 0.33811 MAE 0.37735
+Validation loss decreased (0.498529 --> 0.485622).  Saving model ...
+Epoch: 5 | Train Loss 0.34084 | Vali Loss 0.47693 | Test MSE 0.32444 MAE 0.36780
+Validation loss decreased (0.485622 --> 0.476928).  Saving model ...
+Epoch: 6 | Train Loss 0.33506 | Vali Loss 0.47042 | Test MSE 0.31728 MAE 0.36170
+Validation loss decreased (0.476928 --> 0.470418).  Saving model ...
+Epoch: 7 | Train Loss 0.33006 | Vali Loss 0.46603 | Test MSE 0.31479 MAE 0.35863
+Validation loss decreased (0.470418 --> 0.466034).  Saving model ...
+Epoch: 8 | Train Loss 0.32483 | Vali Loss 0.46414 | Test MSE 0.31574 MAE 0.35801
+Validation loss decreased (0.466034 --> 0.464137).  Saving model ...
+Epoch: 9 | Train Loss 0.32042 | Vali Loss 0.46454 | Test MSE 0.31812 MAE 0.35863
+Epoch: 10 | Train Loss 0.31589 | Vali Loss 0.46630 | Test MSE 0.32099 MAE 0.35983
 >>>>>>>testing : Chameleon_ETTm1_672_192_seed0<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-[test] mse:0.31523354552794475, mae:0.357190678520907
+[test] mse:0.3157427559905718, mae:0.3580083757775097
+/home/ycw1031/.conda/envs/tsf/lib/python3.11/site-packages/joblib/_multiprocessing_helpers.py:44: UserWarning: [Errno 28] No space left on device.  joblib will operate in serial mode
+  warnings.warn("%s.  joblib will operate in serial mode" % (e,))
 Args in experiment:
-Namespace(model_id='Chameleon_ETTm1_672_192', model='Chameleon', dataset='ettm1', data_path='../../dataset/ETT-small/ETTm1.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=672, label_len=672, pred_len=192, e_layers=3, dropout=0.25, mixer=True, norm_len=96, layernorm=False, de_mean=False, revin=True, revin_mean_jitter=0.1, revin_std_jitter=0.02, decompose='ma', decomp_kernel_size=95, patch_len=96, patch_stride=96, d_model=96, expand=1.0, d_state=4, d_kernel=64, d_layers=1, enc_dropout=0.05, kernel_tile=16, amp=False, epochs=15, patience=15, weight_decay=2e-05, step_size=1, gamma=0.95, batch_size=512, grad_accum=1, lr=0.0012, min_lr=0.00012, opt='Adam', loss_fn='MAE', beta=0.0, channel_dropout=0.0, resume=False, ema_decay=0.995, save_test_results=False, compile=True, seed=1, deterministic=False)
+Namespace(model_id='Chameleon_ETTm1_672_192', model='Chameleon', dataset='ettm1', data_path='../dataset/ETT/ETTm1.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=672, label_len=672, pred_len=192, e_layers=3, dropout=0.15, mixer=True, norm_len=96, layernorm=False, de_mean=False, revin=True, revin_mean_jitter=0.1, revin_std_jitter=0.02, decompose='ma', decomp_kernel_size=95, patch_len=96, patch_stride=96, d_model=96, expand=1.0, d_state=4, d_mixer=64, enc_ffn=False, d_layers=2, enc_dropout=0.1, embed_dropout=0.1, epochs=10, patience=10, weight_decay=2.5e-05, scheduler='step', step_size=1, gamma=1.0, batch_size=512, grad_accum=1, lr=0.0008, min_lr=8e-05, opt='Adam', loss_fn='MAE', beta=0.0, channel_dropout=0.0, drop_path=0.0, resume=False, ema_decay=0.995, save_test_results=False, compile=False, seed=1, deterministic=False)
 Data size:
 train 33697
 val 11329
 test 11329
-[compile] mixer=True: trying options-only (cudagraphs=OFF)...
-[compile] success: options-only(cudagraphs=OFF)
-number of parameters: 731566
-Compiled with torch.compile mode="options-only(cudagraphs=OFF)", cudagraphs=OFF (mixer=True, warmup=synthetic)
+number of parameters: 1183977
+Compile disabled by args.compile=False → running eager mode.
 >>>>>>>start training : Chameleon_ETTm1_672_192_seed1>>>>>>>>>>>>>>>>>>>>>>>>>>
-Epoch: 1 | Train Loss 0.39735 | Vali Loss 0.58431 | Test MSE 0.54115 MAE 0.48458
-Validation loss decreased (inf --> 0.584314).  Saving model ...
-Epoch: 2 | Train Loss 0.36237 | Vali Loss 0.52888 | Test MSE 0.42149 MAE 0.42745
-Validation loss decreased (0.584314 --> 0.528883).  Saving model ...
-Epoch: 3 | Train Loss 0.35218 | Vali Loss 0.50304 | Test MSE 0.36821 MAE 0.39717
-Validation loss decreased (0.528883 --> 0.503042).  Saving model ...
-Epoch: 4 | Train Loss 0.34483 | Vali Loss 0.48846 | Test MSE 0.34128 MAE 0.37974
-Validation loss decreased (0.503042 --> 0.488461).  Saving model ...
-Epoch: 5 | Train Loss 0.33907 | Vali Loss 0.47848 | Test MSE 0.32676 MAE 0.36930
-Validation loss decreased (0.488461 --> 0.478480).  Saving model ...
-Epoch: 6 | Train Loss 0.33334 | Vali Loss 0.47143 | Test MSE 0.31891 MAE 0.36285
-Validation loss decreased (0.478480 --> 0.471429).  Saving model ...
-Epoch: 7 | Train Loss 0.32865 | Vali Loss 0.46650 | Test MSE 0.31532 MAE 0.35905
-Validation loss decreased (0.471429 --> 0.466500).  Saving model ...
-Epoch: 8 | Train Loss 0.32388 | Vali Loss 0.46386 | Test MSE 0.31482 MAE 0.35743
-Validation loss decreased (0.466500 --> 0.463861).  Saving model ...
-Epoch: 9 | Train Loss 0.31998 | Vali Loss 0.46295 | Test MSE 0.31622 MAE 0.35730
-Validation loss decreased (0.463861 --> 0.462954).  Saving model ...
-Epoch: 10 | Train Loss 0.31638 | Vali Loss 0.46297 | Test MSE 0.31850 MAE 0.35806
-Epoch: 11 | Train Loss 0.31286 | Vali Loss 0.46386 | Test MSE 0.32126 MAE 0.35934
-Epoch: 12 | Train Loss 0.30979 | Vali Loss 0.46518 | Test MSE 0.32400 MAE 0.36083
-Epoch: 13 | Train Loss 0.30694 | Vali Loss 0.46692 | Test MSE 0.32682 MAE 0.36249
-Epoch: 14 | Train Loss 0.30410 | Vali Loss 0.46900 | Test MSE 0.32960 MAE 0.36417
-Epoch: 15 | Train Loss 0.30167 | Vali Loss 0.47102 | Test MSE 0.33215 MAE 0.36577
+Epoch: 1 | Train Loss 0.40176 | Vali Loss 0.58125 | Test MSE 0.53039 MAE 0.47963
+Validation loss decreased (inf --> 0.581253).  Saving model ...
+Epoch: 2 | Train Loss 0.36716 | Vali Loss 0.52227 | Test MSE 0.40997 MAE 0.42036
+Validation loss decreased (0.581253 --> 0.522269).  Saving model ...
+Epoch: 3 | Train Loss 0.35586 | Vali Loss 0.49770 | Test MSE 0.36225 MAE 0.39264
+Validation loss decreased (0.522269 --> 0.497697).  Saving model ...
+Epoch: 4 | Train Loss 0.34799 | Vali Loss 0.48470 | Test MSE 0.33804 MAE 0.37720
+Validation loss decreased (0.497697 --> 0.484704).  Saving model ...
+Epoch: 5 | Train Loss 0.34119 | Vali Loss 0.47596 | Test MSE 0.32378 MAE 0.36734
+Validation loss decreased (0.484704 --> 0.475963).  Saving model ...
+Epoch: 6 | Train Loss 0.33527 | Vali Loss 0.46970 | Test MSE 0.31596 MAE 0.36115
+Validation loss decreased (0.475963 --> 0.469703).  Saving model ...
+Epoch: 7 | Train Loss 0.32984 | Vali Loss 0.46564 | Test MSE 0.31249 MAE 0.35746
+Validation loss decreased (0.469703 --> 0.465637).  Saving model ...
+Epoch: 8 | Train Loss 0.32528 | Vali Loss 0.46337 | Test MSE 0.31223 MAE 0.35607
+Validation loss decreased (0.465637 --> 0.463366).  Saving model ...
+Epoch: 9 | Train Loss 0.32077 | Vali Loss 0.46289 | Test MSE 0.31419 MAE 0.35641
+Validation loss decreased (0.463366 --> 0.462888).  Saving model ...
+Epoch: 10 | Train Loss 0.31682 | Vali Loss 0.46381 | Test MSE 0.31753 MAE 0.35785
 >>>>>>>testing : Chameleon_ETTm1_672_192_seed1<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-[test] mse:0.3162211884785205, mae:0.3572983261994837
+[test] mse:0.3141915464002994, mae:0.3564064284960649
+/home/ycw1031/.conda/envs/tsf/lib/python3.11/site-packages/joblib/_multiprocessing_helpers.py:44: UserWarning: [Errno 28] No space left on device.  joblib will operate in serial mode
+  warnings.warn("%s.  joblib will operate in serial mode" % (e,))
 Args in experiment:
-Namespace(model_id='Chameleon_ETTm1_672_192', model='Chameleon', dataset='ettm1', data_path='../../dataset/ETT-small/ETTm1.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=672, label_len=672, pred_len=192, e_layers=3, dropout=0.25, mixer=True, norm_len=96, layernorm=False, de_mean=False, revin=True, revin_mean_jitter=0.1, revin_std_jitter=0.02, decompose='ma', decomp_kernel_size=95, patch_len=96, patch_stride=96, d_model=96, expand=1.0, d_state=4, d_kernel=64, d_layers=1, enc_dropout=0.05, kernel_tile=16, amp=False, epochs=15, patience=15, weight_decay=2e-05, step_size=1, gamma=0.95, batch_size=512, grad_accum=1, lr=0.0012, min_lr=0.00012, opt='Adam', loss_fn='MAE', beta=0.0, channel_dropout=0.0, resume=False, ema_decay=0.995, save_test_results=False, compile=True, seed=2, deterministic=False)
+Namespace(model_id='Chameleon_ETTm1_672_192', model='Chameleon', dataset='ettm1', data_path='../dataset/ETT/ETTm1.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=672, label_len=672, pred_len=192, e_layers=3, dropout=0.15, mixer=True, norm_len=96, layernorm=False, de_mean=False, revin=True, revin_mean_jitter=0.1, revin_std_jitter=0.02, decompose='ma', decomp_kernel_size=95, patch_len=96, patch_stride=96, d_model=96, expand=1.0, d_state=4, d_mixer=64, enc_ffn=False, d_layers=2, enc_dropout=0.1, embed_dropout=0.1, epochs=10, patience=10, weight_decay=2.5e-05, scheduler='step', step_size=1, gamma=1.0, batch_size=512, grad_accum=1, lr=0.0008, min_lr=8e-05, opt='Adam', loss_fn='MAE', beta=0.0, channel_dropout=0.0, drop_path=0.0, resume=False, ema_decay=0.995, save_test_results=False, compile=False, seed=2, deterministic=False)
 Data size:
 train 33697
 val 11329
 test 11329
-[compile] mixer=True: trying options-only (cudagraphs=OFF)...
-[compile] success: options-only(cudagraphs=OFF)
-number of parameters: 731566
-Compiled with torch.compile mode="options-only(cudagraphs=OFF)", cudagraphs=OFF (mixer=True, warmup=synthetic)
+number of parameters: 1183977
+Compile disabled by args.compile=False → running eager mode.
 >>>>>>>start training : Chameleon_ETTm1_672_192_seed2>>>>>>>>>>>>>>>>>>>>>>>>>>
-Epoch: 1 | Train Loss 0.39679 | Vali Loss 0.59259 | Test MSE 0.54735 MAE 0.48712
-Validation loss decreased (inf --> 0.592589).  Saving model ...
-Epoch: 2 | Train Loss 0.36277 | Vali Loss 0.53355 | Test MSE 0.42047 MAE 0.42480
-Validation loss decreased (0.592589 --> 0.533550).  Saving model ...
-Epoch: 3 | Train Loss 0.35181 | Vali Loss 0.50394 | Test MSE 0.36295 MAE 0.39145
-Validation loss decreased (0.533550 --> 0.503941).  Saving model ...
-Epoch: 4 | Train Loss 0.34495 | Vali Loss 0.48859 | Test MSE 0.33559 MAE 0.37470
-Validation loss decreased (0.503941 --> 0.488586).  Saving model ...
-Epoch: 5 | Train Loss 0.33871 | Vali Loss 0.47885 | Test MSE 0.32233 MAE 0.36597
-Validation loss decreased (0.488586 --> 0.478847).  Saving model ...
-Epoch: 6 | Train Loss 0.33313 | Vali Loss 0.47156 | Test MSE 0.31608 MAE 0.36088
-Validation loss decreased (0.478847 --> 0.471561).  Saving model ...
-Epoch: 7 | Train Loss 0.32822 | Vali Loss 0.46648 | Test MSE 0.31410 MAE 0.35818
-Validation loss decreased (0.471561 --> 0.466485).  Saving model ...
-Epoch: 8 | Train Loss 0.32393 | Vali Loss 0.46348 | Test MSE 0.31431 MAE 0.35710
-Validation loss decreased (0.466485 --> 0.463481).  Saving model ...
-Epoch: 9 | Train Loss 0.31973 | Vali Loss 0.46222 | Test MSE 0.31605 MAE 0.35731
-Validation loss decreased (0.463481 --> 0.462223).  Saving model ...
-Epoch: 10 | Train Loss 0.31575 | Vali Loss 0.46251 | Test MSE 0.31855 MAE 0.35832
-Epoch: 11 | Train Loss 0.31218 | Vali Loss 0.46372 | Test MSE 0.32153 MAE 0.35983
-Epoch: 12 | Train Loss 0.30926 | Vali Loss 0.46547 | Test MSE 0.32482 MAE 0.36167
-Epoch: 13 | Train Loss 0.30602 | Vali Loss 0.46738 | Test MSE 0.32799 MAE 0.36354
-Epoch: 14 | Train Loss 0.30311 | Vali Loss 0.46965 | Test MSE 0.33104 MAE 0.36539
-Epoch: 15 | Train Loss 0.30058 | Vali Loss 0.47182 | Test MSE 0.33385 MAE 0.36714
+Epoch: 1 | Train Loss 0.40076 | Vali Loss 0.58742 | Test MSE 0.53441 MAE 0.47999
+Validation loss decreased (inf --> 0.587416).  Saving model ...
+Epoch: 2 | Train Loss 0.36683 | Vali Loss 0.52769 | Test MSE 0.40982 MAE 0.41890
+Validation loss decreased (0.587416 --> 0.527692).  Saving model ...
+Epoch: 3 | Train Loss 0.35527 | Vali Loss 0.50230 | Test MSE 0.36124 MAE 0.39127
+Validation loss decreased (0.527692 --> 0.502302).  Saving model ...
+Epoch: 4 | Train Loss 0.34708 | Vali Loss 0.48832 | Test MSE 0.33677 MAE 0.37635
+Validation loss decreased (0.502302 --> 0.488325).  Saving model ...
+Epoch: 5 | Train Loss 0.34065 | Vali Loss 0.47855 | Test MSE 0.32256 MAE 0.36675
+Validation loss decreased (0.488325 --> 0.478548).  Saving model ...
+Epoch: 6 | Train Loss 0.33475 | Vali Loss 0.47116 | Test MSE 0.31450 MAE 0.36019
+Validation loss decreased (0.478548 --> 0.471162).  Saving model ...
+Epoch: 7 | Train Loss 0.32976 | Vali Loss 0.46640 | Test MSE 0.31186 MAE 0.35680
+Validation loss decreased (0.471162 --> 0.466397).  Saving model ...
+Epoch: 8 | Train Loss 0.32463 | Vali Loss 0.46439 | Test MSE 0.31330 MAE 0.35620
+Validation loss decreased (0.466397 --> 0.464388).  Saving model ...
+Epoch: 9 | Train Loss 0.32013 | Vali Loss 0.46459 | Test MSE 0.31705 MAE 0.35728
+Epoch: 10 | Train Loss 0.31591 | Vali Loss 0.46629 | Test MSE 0.32202 MAE 0.35938
 >>>>>>>testing : Chameleon_ETTm1_672_192_seed2<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-[test] mse:0.31605067606929016, mae:0.3573120048432548
+[test] mse:0.3132963798863549, mae:0.35620254748713664
+/home/ycw1031/.conda/envs/tsf/lib/python3.11/site-packages/joblib/_multiprocessing_helpers.py:44: UserWarning: [Errno 28] No space left on device.  joblib will operate in serial mode
+  warnings.warn("%s.  joblib will operate in serial mode" % (e,))
 Args in experiment:
-Namespace(model_id='Chameleon_ETTm1_672_192', model='Chameleon', dataset='ettm1', data_path='../../dataset/ETT-small/ETTm1.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=672, label_len=672, pred_len=192, e_layers=3, dropout=0.25, mixer=True, norm_len=96, layernorm=False, de_mean=False, revin=True, revin_mean_jitter=0.1, revin_std_jitter=0.02, decompose='ma', decomp_kernel_size=95, patch_len=96, patch_stride=96, d_model=96, expand=1.0, d_state=4, d_kernel=64, d_layers=1, enc_dropout=0.05, kernel_tile=16, amp=False, epochs=15, patience=15, weight_decay=2e-05, step_size=1, gamma=0.95, batch_size=512, grad_accum=1, lr=0.0012, min_lr=0.00012, opt='Adam', loss_fn='MAE', beta=0.0, channel_dropout=0.0, resume=False, ema_decay=0.995, save_test_results=False, compile=True, seed=3, deterministic=False)
+Namespace(model_id='Chameleon_ETTm1_672_192', model='Chameleon', dataset='ettm1', data_path='../dataset/ETT/ETTm1.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=672, label_len=672, pred_len=192, e_layers=3, dropout=0.15, mixer=True, norm_len=96, layernorm=False, de_mean=False, revin=True, revin_mean_jitter=0.1, revin_std_jitter=0.02, decompose='ma', decomp_kernel_size=95, patch_len=96, patch_stride=96, d_model=96, expand=1.0, d_state=4, d_mixer=64, enc_ffn=False, d_layers=2, enc_dropout=0.1, embed_dropout=0.1, epochs=10, patience=10, weight_decay=2.5e-05, scheduler='step', step_size=1, gamma=1.0, batch_size=512, grad_accum=1, lr=0.0008, min_lr=8e-05, opt='Adam', loss_fn='MAE', beta=0.0, channel_dropout=0.0, drop_path=0.0, resume=False, ema_decay=0.995, save_test_results=False, compile=False, seed=3, deterministic=False)
 Data size:
 train 33697
 val 11329
 test 11329
-[compile] mixer=True: trying options-only (cudagraphs=OFF)...
-[compile] success: options-only(cudagraphs=OFF)
-number of parameters: 731566
-Compiled with torch.compile mode="options-only(cudagraphs=OFF)", cudagraphs=OFF (mixer=True, warmup=synthetic)
+number of parameters: 1183977
+Compile disabled by args.compile=False → running eager mode.
 >>>>>>>start training : Chameleon_ETTm1_672_192_seed3>>>>>>>>>>>>>>>>>>>>>>>>>>
-Epoch: 1 | Train Loss 0.39642 | Vali Loss 0.59044 | Test MSE 0.54612 MAE 0.48605
-Validation loss decreased (inf --> 0.590444).  Saving model ...
-Epoch: 2 | Train Loss 0.36221 | Vali Loss 0.53235 | Test MSE 0.42200 MAE 0.42592
-Validation loss decreased (0.590444 --> 0.532345).  Saving model ...
-Epoch: 3 | Train Loss 0.35126 | Vali Loss 0.50477 | Test MSE 0.36655 MAE 0.39514
-Validation loss decreased (0.532345 --> 0.504771).  Saving model ...
-Epoch: 4 | Train Loss 0.34393 | Vali Loss 0.48949 | Test MSE 0.33897 MAE 0.37855
-Validation loss decreased (0.504771 --> 0.489490).  Saving model ...
-Epoch: 5 | Train Loss 0.33787 | Vali Loss 0.47908 | Test MSE 0.32422 MAE 0.36852
-Validation loss decreased (0.489490 --> 0.479077).  Saving model ...
-Epoch: 6 | Train Loss 0.33304 | Vali Loss 0.47122 | Test MSE 0.31645 MAE 0.36202
-Validation loss decreased (0.479077 --> 0.471221).  Saving model ...
-Epoch: 7 | Train Loss 0.32805 | Vali Loss 0.46604 | Test MSE 0.31300 MAE 0.35822
-Validation loss decreased (0.471221 --> 0.466044).  Saving model ...
-Epoch: 8 | Train Loss 0.32386 | Vali Loss 0.46310 | Test MSE 0.31247 MAE 0.35654
-Validation loss decreased (0.466044 --> 0.463098).  Saving model ...
-Epoch: 9 | Train Loss 0.32003 | Vali Loss 0.46207 | Test MSE 0.31371 MAE 0.35637
-Validation loss decreased (0.463098 --> 0.462066).  Saving model ...
-Epoch: 10 | Train Loss 0.31622 | Vali Loss 0.46216 | Test MSE 0.31601 MAE 0.35719
-Epoch: 11 | Train Loss 0.31293 | Vali Loss 0.46310 | Test MSE 0.31895 MAE 0.35871
-Epoch: 12 | Train Loss 0.30959 | Vali Loss 0.46444 | Test MSE 0.32203 MAE 0.36048
-Epoch: 13 | Train Loss 0.30671 | Vali Loss 0.46629 | Test MSE 0.32550 MAE 0.36247
-Epoch: 14 | Train Loss 0.30413 | Vali Loss 0.46820 | Test MSE 0.32891 MAE 0.36450
-Epoch: 15 | Train Loss 0.30148 | Vali Loss 0.47021 | Test MSE 0.33197 MAE 0.36637
+Epoch: 1 | Train Loss 0.40214 | Vali Loss 0.58640 | Test MSE 0.53764 MAE 0.48181
+Validation loss decreased (inf --> 0.586402).  Saving model ...
+Epoch: 2 | Train Loss 0.36639 | Vali Loss 0.52676 | Test MSE 0.41113 MAE 0.42050
+Validation loss decreased (0.586402 --> 0.526762).  Saving model ...
+Epoch: 3 | Train Loss 0.35529 | Vali Loss 0.50190 | Test MSE 0.36197 MAE 0.39252
+Validation loss decreased (0.526762 --> 0.501897).  Saving model ...
+Epoch: 4 | Train Loss 0.34706 | Vali Loss 0.48845 | Test MSE 0.33746 MAE 0.37717
+Validation loss decreased (0.501897 --> 0.488455).  Saving model ...
+Epoch: 5 | Train Loss 0.34096 | Vali Loss 0.47895 | Test MSE 0.32296 MAE 0.36703
+Validation loss decreased (0.488455 --> 0.478947).  Saving model ...
+Epoch: 6 | Train Loss 0.33461 | Vali Loss 0.47160 | Test MSE 0.31484 MAE 0.36038
+Validation loss decreased (0.478947 --> 0.471598).  Saving model ...
+Epoch: 7 | Train Loss 0.32949 | Vali Loss 0.46678 | Test MSE 0.31217 MAE 0.35736
+Validation loss decreased (0.471598 --> 0.466779).  Saving model ...
+Epoch: 8 | Train Loss 0.32471 | Vali Loss 0.46460 | Test MSE 0.31335 MAE 0.35700
+Validation loss decreased (0.466779 --> 0.464601).  Saving model ...
+Epoch: 9 | Train Loss 0.32030 | Vali Loss 0.46471 | Test MSE 0.31648 MAE 0.35807
+Epoch: 10 | Train Loss 0.31615 | Vali Loss 0.46615 | Test MSE 0.32017 MAE 0.35977
 >>>>>>>testing : Chameleon_ETTm1_672_192_seed3<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-[test] mse:0.31370608551434714, mae:0.35636830721031004
+[test] mse:0.31335247853967074, mae:0.3569995674615708
+/home/ycw1031/.conda/envs/tsf/lib/python3.11/site-packages/joblib/_multiprocessing_helpers.py:44: UserWarning: [Errno 28] No space left on device.  joblib will operate in serial mode
+  warnings.warn("%s.  joblib will operate in serial mode" % (e,))
 Args in experiment:
-Namespace(model_id='Chameleon_ETTm1_672_192', model='Chameleon', dataset='ettm1', data_path='../../dataset/ETT-small/ETTm1.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=672, label_len=672, pred_len=192, e_layers=3, dropout=0.25, mixer=True, norm_len=96, layernorm=False, de_mean=False, revin=True, revin_mean_jitter=0.1, revin_std_jitter=0.02, decompose='ma', decomp_kernel_size=95, patch_len=96, patch_stride=96, d_model=96, expand=1.0, d_state=4, d_kernel=64, d_layers=1, enc_dropout=0.05, kernel_tile=16, amp=False, epochs=15, patience=15, weight_decay=2e-05, step_size=1, gamma=0.95, batch_size=512, grad_accum=1, lr=0.0012, min_lr=0.00012, opt='Adam', loss_fn='MAE', beta=0.0, channel_dropout=0.0, resume=False, ema_decay=0.995, save_test_results=False, compile=True, seed=4, deterministic=False)
+Namespace(model_id='Chameleon_ETTm1_672_192', model='Chameleon', dataset='ettm1', data_path='../dataset/ETT/ETTm1.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=672, label_len=672, pred_len=192, e_layers=3, dropout=0.15, mixer=True, norm_len=96, layernorm=False, de_mean=False, revin=True, revin_mean_jitter=0.1, revin_std_jitter=0.02, decompose='ma', decomp_kernel_size=95, patch_len=96, patch_stride=96, d_model=96, expand=1.0, d_state=4, d_mixer=64, enc_ffn=False, d_layers=2, enc_dropout=0.1, embed_dropout=0.1, epochs=10, patience=10, weight_decay=2.5e-05, scheduler='step', step_size=1, gamma=1.0, batch_size=512, grad_accum=1, lr=0.0008, min_lr=8e-05, opt='Adam', loss_fn='MAE', beta=0.0, channel_dropout=0.0, drop_path=0.0, resume=False, ema_decay=0.995, save_test_results=False, compile=False, seed=4, deterministic=False)
 Data size:
 train 33697
 val 11329
 test 11329
-[compile] mixer=True: trying options-only (cudagraphs=OFF)...
-[compile] success: options-only(cudagraphs=OFF)
-number of parameters: 731566
-Compiled with torch.compile mode="options-only(cudagraphs=OFF)", cudagraphs=OFF (mixer=True, warmup=synthetic)
+number of parameters: 1183977
+Compile disabled by args.compile=False → running eager mode.
 >>>>>>>start training : Chameleon_ETTm1_672_192_seed4>>>>>>>>>>>>>>>>>>>>>>>>>>
-Epoch: 1 | Train Loss 0.39740 | Vali Loss 0.59297 | Test MSE 0.54736 MAE 0.48822
-Validation loss decreased (inf --> 0.592970).  Saving model ...
-Epoch: 2 | Train Loss 0.36251 | Vali Loss 0.53402 | Test MSE 0.41940 MAE 0.42582
-Validation loss decreased (0.592970 --> 0.534023).  Saving model ...
-Epoch: 3 | Train Loss 0.35192 | Vali Loss 0.50559 | Test MSE 0.36346 MAE 0.39395
-Validation loss decreased (0.534023 --> 0.505585).  Saving model ...
-Epoch: 4 | Train Loss 0.34491 | Vali Loss 0.48973 | Test MSE 0.33671 MAE 0.37745
-Validation loss decreased (0.505585 --> 0.489731).  Saving model ...
-Epoch: 5 | Train Loss 0.33882 | Vali Loss 0.47918 | Test MSE 0.32277 MAE 0.36773
-Validation loss decreased (0.489731 --> 0.479180).  Saving model ...
-Epoch: 6 | Train Loss 0.33345 | Vali Loss 0.47177 | Test MSE 0.31556 MAE 0.36166
-Validation loss decreased (0.479180 --> 0.471772).  Saving model ...
-Epoch: 7 | Train Loss 0.32871 | Vali Loss 0.46688 | Test MSE 0.31250 MAE 0.35825
-Validation loss decreased (0.471772 --> 0.466882).  Saving model ...
-Epoch: 8 | Train Loss 0.32428 | Vali Loss 0.46439 | Test MSE 0.31213 MAE 0.35702
-Validation loss decreased (0.466882 --> 0.464385).  Saving model ...
-Epoch: 9 | Train Loss 0.32025 | Vali Loss 0.46360 | Test MSE 0.31351 MAE 0.35722
-Validation loss decreased (0.464385 --> 0.463603).  Saving model ...
-Epoch: 10 | Train Loss 0.31648 | Vali Loss 0.46413 | Test MSE 0.31586 MAE 0.35826
-Epoch: 11 | Train Loss 0.31294 | Vali Loss 0.46563 | Test MSE 0.31881 MAE 0.35976
-Epoch: 12 | Train Loss 0.30982 | Vali Loss 0.46754 | Test MSE 0.32188 MAE 0.36148
-Epoch: 13 | Train Loss 0.30636 | Vali Loss 0.46975 | Test MSE 0.32480 MAE 0.36319
-Epoch: 14 | Train Loss 0.30385 | Vali Loss 0.47188 | Test MSE 0.32751 MAE 0.36493
-Epoch: 15 | Train Loss 0.30104 | Vali Loss 0.47387 | Test MSE 0.33005 MAE 0.36654
+Epoch: 1 | Train Loss 0.40183 | Vali Loss 0.58776 | Test MSE 0.53736 MAE 0.48442
+Validation loss decreased (inf --> 0.587758).  Saving model ...
+Epoch: 2 | Train Loss 0.36653 | Vali Loss 0.52667 | Test MSE 0.41263 MAE 0.42221
+Validation loss decreased (0.587758 --> 0.526673).  Saving model ...
+Epoch: 3 | Train Loss 0.35525 | Vali Loss 0.50089 | Test MSE 0.36310 MAE 0.39295
+Validation loss decreased (0.526673 --> 0.500892).  Saving model ...
+Epoch: 4 | Train Loss 0.34707 | Vali Loss 0.48711 | Test MSE 0.33822 MAE 0.37693
+Validation loss decreased (0.500892 --> 0.487112).  Saving model ...
+Epoch: 5 | Train Loss 0.34075 | Vali Loss 0.47772 | Test MSE 0.32358 MAE 0.36684
+Validation loss decreased (0.487112 --> 0.477715).  Saving model ...
+Epoch: 6 | Train Loss 0.33480 | Vali Loss 0.47106 | Test MSE 0.31539 MAE 0.36058
+Validation loss decreased (0.477715 --> 0.471059).  Saving model ...
+Epoch: 7 | Train Loss 0.32967 | Vali Loss 0.46708 | Test MSE 0.31281 MAE 0.35771
+Validation loss decreased (0.471059 --> 0.467076).  Saving model ...
+Epoch: 8 | Train Loss 0.32464 | Vali Loss 0.46541 | Test MSE 0.31379 MAE 0.35718
+Validation loss decreased (0.467076 --> 0.465406).  Saving model ...
+Epoch: 9 | Train Loss 0.32050 | Vali Loss 0.46550 | Test MSE 0.31634 MAE 0.35792
+Epoch: 10 | Train Loss 0.31658 | Vali Loss 0.46681 | Test MSE 0.31987 MAE 0.35944
 >>>>>>>testing : Chameleon_ETTm1_672_192_seed4<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-[test] mse:0.3135106151858155, mae:0.3572200822944645
+[test] mse:0.31379067052439824, mae:0.3571839269385498
+/home/ycw1031/.conda/envs/tsf/lib/python3.11/site-packages/joblib/_multiprocessing_helpers.py:44: UserWarning: [Errno 28] No space left on device.  joblib will operate in serial mode
+  warnings.warn("%s.  joblib will operate in serial mode" % (e,))
 Args in experiment:
-Namespace(model_id='Chameleon_ETTm1_672_192', model='Chameleon', dataset='ettm1', data_path='../../dataset/ETT-small/ETTm1.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=672, label_len=672, pred_len=192, e_layers=3, dropout=0.25, mixer=True, norm_len=96, layernorm=False, de_mean=False, revin=True, revin_mean_jitter=0.1, revin_std_jitter=0.02, decompose='ma', decomp_kernel_size=95, patch_len=96, patch_stride=96, d_model=96, expand=1.0, d_state=4, d_kernel=64, d_layers=1, enc_dropout=0.05, kernel_tile=16, amp=False, epochs=15, patience=15, weight_decay=2e-05, step_size=1, gamma=0.95, batch_size=512, grad_accum=1, lr=0.0012, min_lr=0.00012, opt='Adam', loss_fn='MAE', beta=0.0, channel_dropout=0.0, resume=False, ema_decay=0.995, save_test_results=False, compile=True, seed=5, deterministic=False)
+Namespace(model_id='Chameleon_ETTm1_672_192', model='Chameleon', dataset='ettm1', data_path='../dataset/ETT/ETTm1.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=672, label_len=672, pred_len=192, e_layers=3, dropout=0.15, mixer=True, norm_len=96, layernorm=False, de_mean=False, revin=True, revin_mean_jitter=0.1, revin_std_jitter=0.02, decompose='ma', decomp_kernel_size=95, patch_len=96, patch_stride=96, d_model=96, expand=1.0, d_state=4, d_mixer=64, enc_ffn=False, d_layers=2, enc_dropout=0.1, embed_dropout=0.1, epochs=10, patience=10, weight_decay=2.5e-05, scheduler='step', step_size=1, gamma=1.0, batch_size=512, grad_accum=1, lr=0.0008, min_lr=8e-05, opt='Adam', loss_fn='MAE', beta=0.0, channel_dropout=0.0, drop_path=0.0, resume=False, ema_decay=0.995, save_test_results=False, compile=False, seed=5, deterministic=False)
 Data size:
 train 33697
 val 11329
 test 11329
-[compile] mixer=True: trying options-only (cudagraphs=OFF)...
-[compile] success: options-only(cudagraphs=OFF)
-number of parameters: 731566
-Compiled with torch.compile mode="options-only(cudagraphs=OFF)", cudagraphs=OFF (mixer=True, warmup=synthetic)
+number of parameters: 1183977
+Compile disabled by args.compile=False → running eager mode.
 >>>>>>>start training : Chameleon_ETTm1_672_192_seed5>>>>>>>>>>>>>>>>>>>>>>>>>>
-Epoch: 1 | Train Loss 0.39707 | Vali Loss 0.59428 | Test MSE 0.54990 MAE 0.48637
-Validation loss decreased (inf --> 0.594282).  Saving model ...
-Epoch: 2 | Train Loss 0.36195 | Vali Loss 0.53536 | Test MSE 0.42268 MAE 0.42327
-Validation loss decreased (0.594282 --> 0.535358).  Saving model ...
-Epoch: 3 | Train Loss 0.35157 | Vali Loss 0.50790 | Test MSE 0.36603 MAE 0.39261
-Validation loss decreased (0.535358 --> 0.507905).  Saving model ...
-Epoch: 4 | Train Loss 0.34408 | Vali Loss 0.49263 | Test MSE 0.33783 MAE 0.37704
-Validation loss decreased (0.507905 --> 0.492631).  Saving model ...
-Epoch: 5 | Train Loss 0.33776 | Vali Loss 0.48176 | Test MSE 0.32336 MAE 0.36788
-Validation loss decreased (0.492631 --> 0.481757).  Saving model ...
-Epoch: 6 | Train Loss 0.33254 | Vali Loss 0.47426 | Test MSE 0.31619 MAE 0.36214
-Validation loss decreased (0.481757 --> 0.474260).  Saving model ...
-Epoch: 7 | Train Loss 0.32764 | Vali Loss 0.46968 | Test MSE 0.31321 MAE 0.35886
-Validation loss decreased (0.474260 --> 0.469677).  Saving model ...
-Epoch: 8 | Train Loss 0.32284 | Vali Loss 0.46705 | Test MSE 0.31281 MAE 0.35743
-Validation loss decreased (0.469677 --> 0.467047).  Saving model ...
-Epoch: 9 | Train Loss 0.31882 | Vali Loss 0.46597 | Test MSE 0.31402 MAE 0.35738
-Validation loss decreased (0.467047 --> 0.465969).  Saving model ...
-Epoch: 10 | Train Loss 0.31512 | Vali Loss 0.46636 | Test MSE 0.31606 MAE 0.35825
-Epoch: 11 | Train Loss 0.31140 | Vali Loss 0.46778 | Test MSE 0.31839 MAE 0.35953
-Epoch: 12 | Train Loss 0.30807 | Vali Loss 0.46962 | Test MSE 0.32094 MAE 0.36109
-Epoch: 13 | Train Loss 0.30499 | Vali Loss 0.47176 | Test MSE 0.32343 MAE 0.36271
-Epoch: 14 | Train Loss 0.30195 | Vali Loss 0.47388 | Test MSE 0.32587 MAE 0.36430
-Epoch: 15 | Train Loss 0.29934 | Vali Loss 0.47602 | Test MSE 0.32827 MAE 0.36588
+Epoch: 1 | Train Loss 0.40039 | Vali Loss 0.58434 | Test MSE 0.53084 MAE 0.47982
+Validation loss decreased (inf --> 0.584339).  Saving model ...
+Epoch: 2 | Train Loss 0.36655 | Vali Loss 0.52730 | Test MSE 0.41178 MAE 0.42066
+Validation loss decreased (0.584339 --> 0.527300).  Saving model ...
+Epoch: 3 | Train Loss 0.35525 | Vali Loss 0.50252 | Test MSE 0.36313 MAE 0.39279
+Validation loss decreased (0.527300 --> 0.502519).  Saving model ...
+Epoch: 4 | Train Loss 0.34702 | Vali Loss 0.48905 | Test MSE 0.33876 MAE 0.37759
+Validation loss decreased (0.502519 --> 0.489053).  Saving model ...
+Epoch: 5 | Train Loss 0.34046 | Vali Loss 0.48000 | Test MSE 0.32512 MAE 0.36822
+Validation loss decreased (0.489053 --> 0.480005).  Saving model ...
+Epoch: 6 | Train Loss 0.33432 | Vali Loss 0.47319 | Test MSE 0.31715 MAE 0.36187
+Validation loss decreased (0.480005 --> 0.473193).  Saving model ...
+Epoch: 7 | Train Loss 0.32923 | Vali Loss 0.46856 | Test MSE 0.31331 MAE 0.35804
+Validation loss decreased (0.473193 --> 0.468563).  Saving model ...
+Epoch: 8 | Train Loss 0.32426 | Vali Loss 0.46604 | Test MSE 0.31286 MAE 0.35644
+Validation loss decreased (0.468563 --> 0.466041).  Saving model ...
+Epoch: 9 | Train Loss 0.31996 | Vali Loss 0.46558 | Test MSE 0.31483 MAE 0.35672
+Validation loss decreased (0.466041 --> 0.465581).  Saving model ...
+Epoch: 10 | Train Loss 0.31564 | Vali Loss 0.46672 | Test MSE 0.31822 MAE 0.35821
 >>>>>>>testing : Chameleon_ETTm1_672_192_seed5<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-[test] mse:0.31401565340297855, mae:0.35738088319499917
+[test] mse:0.3148311122754164, mae:0.3567215813135304
+/home/ycw1031/.conda/envs/tsf/lib/python3.11/site-packages/joblib/_multiprocessing_helpers.py:44: UserWarning: [Errno 28] No space left on device.  joblib will operate in serial mode
+  warnings.warn("%s.  joblib will operate in serial mode" % (e,))
 Args in experiment:
-Namespace(model_id='Chameleon_ETTm1_672_192', model='Chameleon', dataset='ettm1', data_path='../../dataset/ETT-small/ETTm1.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=672, label_len=672, pred_len=192, e_layers=3, dropout=0.25, mixer=True, norm_len=96, layernorm=False, de_mean=False, revin=True, revin_mean_jitter=0.1, revin_std_jitter=0.02, decompose='ma', decomp_kernel_size=95, patch_len=96, patch_stride=96, d_model=96, expand=1.0, d_state=4, d_kernel=64, d_layers=1, enc_dropout=0.05, kernel_tile=16, amp=False, epochs=15, patience=15, weight_decay=2e-05, step_size=1, gamma=0.95, batch_size=512, grad_accum=1, lr=0.0012, min_lr=0.00012, opt='Adam', loss_fn='MAE', beta=0.0, channel_dropout=0.0, resume=False, ema_decay=0.995, save_test_results=False, compile=True, seed=6, deterministic=False)
+Namespace(model_id='Chameleon_ETTm1_672_192', model='Chameleon', dataset='ettm1', data_path='../dataset/ETT/ETTm1.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=672, label_len=672, pred_len=192, e_layers=3, dropout=0.15, mixer=True, norm_len=96, layernorm=False, de_mean=False, revin=True, revin_mean_jitter=0.1, revin_std_jitter=0.02, decompose='ma', decomp_kernel_size=95, patch_len=96, patch_stride=96, d_model=96, expand=1.0, d_state=4, d_mixer=64, enc_ffn=False, d_layers=2, enc_dropout=0.1, embed_dropout=0.1, epochs=10, patience=10, weight_decay=2.5e-05, scheduler='step', step_size=1, gamma=1.0, batch_size=512, grad_accum=1, lr=0.0008, min_lr=8e-05, opt='Adam', loss_fn='MAE', beta=0.0, channel_dropout=0.0, drop_path=0.0, resume=False, ema_decay=0.995, save_test_results=False, compile=False, seed=6, deterministic=False)
 Data size:
 train 33697
 val 11329
 test 11329
-[compile] mixer=True: trying options-only (cudagraphs=OFF)...
-[compile] success: options-only(cudagraphs=OFF)
-number of parameters: 731566
-Compiled with torch.compile mode="options-only(cudagraphs=OFF)", cudagraphs=OFF (mixer=True, warmup=synthetic)
+number of parameters: 1183977
+Compile disabled by args.compile=False → running eager mode.
 >>>>>>>start training : Chameleon_ETTm1_672_192_seed6>>>>>>>>>>>>>>>>>>>>>>>>>>
-Epoch: 1 | Train Loss 0.39742 | Vali Loss 0.59017 | Test MSE 0.54314 MAE 0.48621
-Validation loss decreased (inf --> 0.590168).  Saving model ...
-Epoch: 2 | Train Loss 0.36217 | Vali Loss 0.53068 | Test MSE 0.41724 MAE 0.42399
-Validation loss decreased (0.590168 --> 0.530684).  Saving model ...
-Epoch: 3 | Train Loss 0.35187 | Vali Loss 0.50285 | Test MSE 0.36244 MAE 0.39345
-Validation loss decreased (0.530684 --> 0.502849).  Saving model ...
-Epoch: 4 | Train Loss 0.34472 | Vali Loss 0.48881 | Test MSE 0.33722 MAE 0.37823
-Validation loss decreased (0.502849 --> 0.488806).  Saving model ...
-Epoch: 5 | Train Loss 0.33899 | Vali Loss 0.47906 | Test MSE 0.32447 MAE 0.36904
-Validation loss decreased (0.488806 --> 0.479058).  Saving model ...
-Epoch: 6 | Train Loss 0.33361 | Vali Loss 0.47200 | Test MSE 0.31765 MAE 0.36293
-Validation loss decreased (0.479058 --> 0.472000).  Saving model ...
-Epoch: 7 | Train Loss 0.32857 | Vali Loss 0.46727 | Test MSE 0.31449 MAE 0.35909
-Validation loss decreased (0.472000 --> 0.467270).  Saving model ...
-Epoch: 8 | Train Loss 0.32391 | Vali Loss 0.46478 | Test MSE 0.31404 MAE 0.35728
-Validation loss decreased (0.467270 --> 0.464781).  Saving model ...
-Epoch: 9 | Train Loss 0.32025 | Vali Loss 0.46368 | Test MSE 0.31512 MAE 0.35679
-Validation loss decreased (0.464781 --> 0.463680).  Saving model ...
-Epoch: 10 | Train Loss 0.31627 | Vali Loss 0.46391 | Test MSE 0.31742 MAE 0.35735
-Epoch: 11 | Train Loss 0.31265 | Vali Loss 0.46510 | Test MSE 0.32049 MAE 0.35859
-Epoch: 12 | Train Loss 0.30927 | Vali Loss 0.46679 | Test MSE 0.32378 MAE 0.36018
-Epoch: 13 | Train Loss 0.30647 | Vali Loss 0.46886 | Test MSE 0.32712 MAE 0.36197
-Epoch: 14 | Train Loss 0.30389 | Vali Loss 0.47110 | Test MSE 0.33042 MAE 0.36378
-Epoch: 15 | Train Loss 0.30117 | Vali Loss 0.47337 | Test MSE 0.33325 MAE 0.36545
+Epoch: 1 | Train Loss 0.40148 | Vali Loss 0.58458 | Test MSE 0.52955 MAE 0.48027
+Validation loss decreased (inf --> 0.584585).  Saving model ...
+Epoch: 2 | Train Loss 0.36671 | Vali Loss 0.52617 | Test MSE 0.40924 MAE 0.42039
+Validation loss decreased (0.584585 --> 0.526170).  Saving model ...
+Epoch: 3 | Train Loss 0.35555 | Vali Loss 0.50049 | Test MSE 0.36166 MAE 0.39256
+Validation loss decreased (0.526170 --> 0.500492).  Saving model ...
+Epoch: 4 | Train Loss 0.34736 | Vali Loss 0.48637 | Test MSE 0.33781 MAE 0.37724
+Validation loss decreased (0.500492 --> 0.486372).  Saving model ...
+Epoch: 5 | Train Loss 0.34090 | Vali Loss 0.47669 | Test MSE 0.32379 MAE 0.36747
+Validation loss decreased (0.486372 --> 0.476692).  Saving model ...
+Epoch: 6 | Train Loss 0.33500 | Vali Loss 0.46981 | Test MSE 0.31581 MAE 0.36116
+Validation loss decreased (0.476692 --> 0.469812).  Saving model ...
+Epoch: 7 | Train Loss 0.33003 | Vali Loss 0.46561 | Test MSE 0.31260 MAE 0.35779
+Validation loss decreased (0.469812 --> 0.465611).  Saving model ...
+Epoch: 8 | Train Loss 0.32515 | Vali Loss 0.46382 | Test MSE 0.31241 MAE 0.35646
+Validation loss decreased (0.465611 --> 0.463818).  Saving model ...
+Epoch: 9 | Train Loss 0.32086 | Vali Loss 0.46382 | Test MSE 0.31418 MAE 0.35660
+Epoch: 10 | Train Loss 0.31678 | Vali Loss 0.46496 | Test MSE 0.31729 MAE 0.35793
 >>>>>>>testing : Chameleon_ETTm1_672_192_seed6<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-[test] mse:0.315115559336558, mae:0.35678677640092465
+[test] mse:0.3124086595593667, mae:0.3564628035802046
+/home/ycw1031/.conda/envs/tsf/lib/python3.11/site-packages/joblib/_multiprocessing_helpers.py:44: UserWarning: [Errno 28] No space left on device.  joblib will operate in serial mode
+  warnings.warn("%s.  joblib will operate in serial mode" % (e,))
 Args in experiment:
-Namespace(model_id='Chameleon_ETTm1_672_192', model='Chameleon', dataset='ettm1', data_path='../../dataset/ETT-small/ETTm1.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=672, label_len=672, pred_len=192, e_layers=3, dropout=0.25, mixer=True, norm_len=96, layernorm=False, de_mean=False, revin=True, revin_mean_jitter=0.1, revin_std_jitter=0.02, decompose='ma', decomp_kernel_size=95, patch_len=96, patch_stride=96, d_model=96, expand=1.0, d_state=4, d_kernel=64, d_layers=1, enc_dropout=0.05, kernel_tile=16, amp=False, epochs=15, patience=15, weight_decay=2e-05, step_size=1, gamma=0.95, batch_size=512, grad_accum=1, lr=0.0012, min_lr=0.00012, opt='Adam', loss_fn='MAE', beta=0.0, channel_dropout=0.0, resume=False, ema_decay=0.995, save_test_results=False, compile=True, seed=7, deterministic=False)
+Namespace(model_id='Chameleon_ETTm1_672_192', model='Chameleon', dataset='ettm1', data_path='../dataset/ETT/ETTm1.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=672, label_len=672, pred_len=192, e_layers=3, dropout=0.15, mixer=True, norm_len=96, layernorm=False, de_mean=False, revin=True, revin_mean_jitter=0.1, revin_std_jitter=0.02, decompose='ma', decomp_kernel_size=95, patch_len=96, patch_stride=96, d_model=96, expand=1.0, d_state=4, d_mixer=64, enc_ffn=False, d_layers=2, enc_dropout=0.1, embed_dropout=0.1, epochs=10, patience=10, weight_decay=2.5e-05, scheduler='step', step_size=1, gamma=1.0, batch_size=512, grad_accum=1, lr=0.0008, min_lr=8e-05, opt='Adam', loss_fn='MAE', beta=0.0, channel_dropout=0.0, drop_path=0.0, resume=False, ema_decay=0.995, save_test_results=False, compile=False, seed=7, deterministic=False)
 Data size:
 train 33697
 val 11329
 test 11329
-[compile] mixer=True: trying options-only (cudagraphs=OFF)...
-[compile] success: options-only(cudagraphs=OFF)
-number of parameters: 731566
-Compiled with torch.compile mode="options-only(cudagraphs=OFF)", cudagraphs=OFF (mixer=True, warmup=synthetic)
+number of parameters: 1183977
+Compile disabled by args.compile=False → running eager mode.
 >>>>>>>start training : Chameleon_ETTm1_672_192_seed7>>>>>>>>>>>>>>>>>>>>>>>>>>
-Epoch: 1 | Train Loss 0.39713 | Vali Loss 0.58857 | Test MSE 0.54338 MAE 0.48454
-Validation loss decreased (inf --> 0.588573).  Saving model ...
-Epoch: 2 | Train Loss 0.36248 | Vali Loss 0.52936 | Test MSE 0.41701 MAE 0.42223
-Validation loss decreased (0.588573 --> 0.529361).  Saving model ...
-Epoch: 3 | Train Loss 0.35166 | Vali Loss 0.50157 | Test MSE 0.36151 MAE 0.39101
-Validation loss decreased (0.529361 --> 0.501574).  Saving model ...
-Epoch: 4 | Train Loss 0.34459 | Vali Loss 0.48712 | Test MSE 0.33474 MAE 0.37511
-Validation loss decreased (0.501574 --> 0.487123).  Saving model ...
-Epoch: 5 | Train Loss 0.33864 | Vali Loss 0.47789 | Test MSE 0.32119 MAE 0.36610
-Validation loss decreased (0.487123 --> 0.477889).  Saving model ...
-Epoch: 6 | Train Loss 0.33335 | Vali Loss 0.47152 | Test MSE 0.31528 MAE 0.36109
-Validation loss decreased (0.477889 --> 0.471518).  Saving model ...
-Epoch: 7 | Train Loss 0.32812 | Vali Loss 0.46683 | Test MSE 0.31355 MAE 0.35855
-Validation loss decreased (0.471518 --> 0.466831).  Saving model ...
-Epoch: 8 | Train Loss 0.32371 | Vali Loss 0.46403 | Test MSE 0.31387 MAE 0.35747
-Validation loss decreased (0.466831 --> 0.464028).  Saving model ...
-Epoch: 9 | Train Loss 0.31931 | Vali Loss 0.46267 | Test MSE 0.31547 MAE 0.35746
-Validation loss decreased (0.464028 --> 0.462669).  Saving model ...
-Epoch: 10 | Train Loss 0.31531 | Vali Loss 0.46284 | Test MSE 0.31778 MAE 0.35826
-Epoch: 11 | Train Loss 0.31177 | Vali Loss 0.46399 | Test MSE 0.32053 MAE 0.35961
-Epoch: 12 | Train Loss 0.30846 | Vali Loss 0.46593 | Test MSE 0.32336 MAE 0.36121
-Epoch: 13 | Train Loss 0.30537 | Vali Loss 0.46811 | Test MSE 0.32636 MAE 0.36303
-Epoch: 14 | Train Loss 0.30284 | Vali Loss 0.47043 | Test MSE 0.32920 MAE 0.36480
-Epoch: 15 | Train Loss 0.30022 | Vali Loss 0.47277 | Test MSE 0.33193 MAE 0.36654
+Epoch: 1 | Train Loss 0.40141 | Vali Loss 0.58168 | Test MSE 0.52784 MAE 0.47839
+Validation loss decreased (inf --> 0.581683).  Saving model ...
+Epoch: 2 | Train Loss 0.36627 | Vali Loss 0.52381 | Test MSE 0.40678 MAE 0.41850
+Validation loss decreased (0.581683 --> 0.523811).  Saving model ...
+Epoch: 3 | Train Loss 0.35502 | Vali Loss 0.49932 | Test MSE 0.35965 MAE 0.39093
+Validation loss decreased (0.523811 --> 0.499319).  Saving model ...
+Epoch: 4 | Train Loss 0.34702 | Vali Loss 0.48575 | Test MSE 0.33575 MAE 0.37573
+Validation loss decreased (0.499319 --> 0.485753).  Saving model ...
+Epoch: 5 | Train Loss 0.34053 | Vali Loss 0.47621 | Test MSE 0.32177 MAE 0.36586
+Validation loss decreased (0.485753 --> 0.476205).  Saving model ...
+Epoch: 6 | Train Loss 0.33466 | Vali Loss 0.46918 | Test MSE 0.31434 MAE 0.35970
+Validation loss decreased (0.476205 --> 0.469183).  Saving model ...
+Epoch: 7 | Train Loss 0.32911 | Vali Loss 0.46494 | Test MSE 0.31219 MAE 0.35687
+Validation loss decreased (0.469183 --> 0.464943).  Saving model ...
+Epoch: 8 | Train Loss 0.32414 | Vali Loss 0.46284 | Test MSE 0.31324 MAE 0.35630
+Validation loss decreased (0.464943 --> 0.462837).  Saving model ...
+Epoch: 9 | Train Loss 0.31968 | Vali Loss 0.46262 | Test MSE 0.31625 MAE 0.35721
+Validation loss decreased (0.462837 --> 0.462618).  Saving model ...
+Epoch: 10 | Train Loss 0.31548 | Vali Loss 0.46378 | Test MSE 0.32036 MAE 0.35901
 >>>>>>>testing : Chameleon_ETTm1_672_192_seed7<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-[test] mse:0.3154688349790683, mae:0.3574574356768896
+[test] mse:0.31624804562509656, mae:0.3572131901236233
+/home/ycw1031/.conda/envs/tsf/lib/python3.11/site-packages/joblib/_multiprocessing_helpers.py:44: UserWarning: [Errno 28] No space left on device.  joblib will operate in serial mode
+  warnings.warn("%s.  joblib will operate in serial mode" % (e,))
 Args in experiment:
-Namespace(model_id='Chameleon_ETTm1_672_192', model='Chameleon', dataset='ettm1', data_path='../../dataset/ETT-small/ETTm1.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=672, label_len=672, pred_len=192, e_layers=3, dropout=0.25, mixer=True, norm_len=96, layernorm=False, de_mean=False, revin=True, revin_mean_jitter=0.1, revin_std_jitter=0.02, decompose='ma', decomp_kernel_size=95, patch_len=96, patch_stride=96, d_model=96, expand=1.0, d_state=4, d_kernel=64, d_layers=1, enc_dropout=0.05, kernel_tile=16, amp=False, epochs=15, patience=15, weight_decay=2e-05, step_size=1, gamma=0.95, batch_size=512, grad_accum=1, lr=0.0012, min_lr=0.00012, opt='Adam', loss_fn='MAE', beta=0.0, channel_dropout=0.0, resume=False, ema_decay=0.995, save_test_results=False, compile=True, seed=8, deterministic=False)
+Namespace(model_id='Chameleon_ETTm1_672_192', model='Chameleon', dataset='ettm1', data_path='../dataset/ETT/ETTm1.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=672, label_len=672, pred_len=192, e_layers=3, dropout=0.15, mixer=True, norm_len=96, layernorm=False, de_mean=False, revin=True, revin_mean_jitter=0.1, revin_std_jitter=0.02, decompose='ma', decomp_kernel_size=95, patch_len=96, patch_stride=96, d_model=96, expand=1.0, d_state=4, d_mixer=64, enc_ffn=False, d_layers=2, enc_dropout=0.1, embed_dropout=0.1, epochs=10, patience=10, weight_decay=2.5e-05, scheduler='step', step_size=1, gamma=1.0, batch_size=512, grad_accum=1, lr=0.0008, min_lr=8e-05, opt='Adam', loss_fn='MAE', beta=0.0, channel_dropout=0.0, drop_path=0.0, resume=False, ema_decay=0.995, save_test_results=False, compile=False, seed=8, deterministic=False)
 Data size:
 train 33697
 val 11329
 test 11329
-[compile] mixer=True: trying options-only (cudagraphs=OFF)...
-[compile] success: options-only(cudagraphs=OFF)
-number of parameters: 731566
-Compiled with torch.compile mode="options-only(cudagraphs=OFF)", cudagraphs=OFF (mixer=True, warmup=synthetic)
+number of parameters: 1183977
+Compile disabled by args.compile=False → running eager mode.
 >>>>>>>start training : Chameleon_ETTm1_672_192_seed8>>>>>>>>>>>>>>>>>>>>>>>>>>
-Epoch: 1 | Train Loss 0.39760 | Vali Loss 0.58890 | Test MSE 0.54621 MAE 0.48338
-Validation loss decreased (inf --> 0.588900).  Saving model ...
-Epoch: 2 | Train Loss 0.36195 | Vali Loss 0.52941 | Test MSE 0.41941 MAE 0.42131
-Validation loss decreased (0.588900 --> 0.529405).  Saving model ...
-Epoch: 3 | Train Loss 0.35173 | Vali Loss 0.50174 | Test MSE 0.36388 MAE 0.39087
-Validation loss decreased (0.529405 --> 0.501741).  Saving model ...
-Epoch: 4 | Train Loss 0.34411 | Vali Loss 0.48729 | Test MSE 0.33613 MAE 0.37512
-Validation loss decreased (0.501741 --> 0.487294).  Saving model ...
-Epoch: 5 | Train Loss 0.33795 | Vali Loss 0.47842 | Test MSE 0.32190 MAE 0.36619
-Validation loss decreased (0.487294 --> 0.478419).  Saving model ...
-Epoch: 6 | Train Loss 0.33265 | Vali Loss 0.47195 | Test MSE 0.31507 MAE 0.36076
-Validation loss decreased (0.478419 --> 0.471948).  Saving model ...
-Epoch: 7 | Train Loss 0.32769 | Vali Loss 0.46712 | Test MSE 0.31252 MAE 0.35768
-Validation loss decreased (0.471948 --> 0.467120).  Saving model ...
-Epoch: 8 | Train Loss 0.32332 | Vali Loss 0.46453 | Test MSE 0.31243 MAE 0.35628
-Validation loss decreased (0.467120 --> 0.464527).  Saving model ...
-Epoch: 9 | Train Loss 0.31970 | Vali Loss 0.46379 | Test MSE 0.31375 MAE 0.35609
-Validation loss decreased (0.464527 --> 0.463792).  Saving model ...
-Epoch: 10 | Train Loss 0.31579 | Vali Loss 0.46433 | Test MSE 0.31586 MAE 0.35670
-Epoch: 11 | Train Loss 0.31292 | Vali Loss 0.46572 | Test MSE 0.31832 MAE 0.35782
-Epoch: 12 | Train Loss 0.30937 | Vali Loss 0.46747 | Test MSE 0.32068 MAE 0.35913
-Epoch: 13 | Train Loss 0.30655 | Vali Loss 0.46940 | Test MSE 0.32310 MAE 0.36062
-Epoch: 14 | Train Loss 0.30375 | Vali Loss 0.47142 | Test MSE 0.32535 MAE 0.36217
-Epoch: 15 | Train Loss 0.30131 | Vali Loss 0.47352 | Test MSE 0.32747 MAE 0.36362
+Epoch: 1 | Train Loss 0.40206 | Vali Loss 0.58160 | Test MSE 0.53039 MAE 0.47953
+Validation loss decreased (inf --> 0.581598).  Saving model ...
+Epoch: 2 | Train Loss 0.36679 | Vali Loss 0.52266 | Test MSE 0.40770 MAE 0.41950
+Validation loss decreased (0.581598 --> 0.522662).  Saving model ...
+Epoch: 3 | Train Loss 0.35533 | Vali Loss 0.49900 | Test MSE 0.36129 MAE 0.39267
+Validation loss decreased (0.522662 --> 0.499002).  Saving model ...
+Epoch: 4 | Train Loss 0.34730 | Vali Loss 0.48638 | Test MSE 0.33800 MAE 0.37793
+Validation loss decreased (0.499002 --> 0.486378).  Saving model ...
+Epoch: 5 | Train Loss 0.34069 | Vali Loss 0.47732 | Test MSE 0.32439 MAE 0.36823
+Validation loss decreased (0.486378 --> 0.477320).  Saving model ...
+Epoch: 6 | Train Loss 0.33472 | Vali Loss 0.46995 | Test MSE 0.31719 MAE 0.36199
+Validation loss decreased (0.477320 --> 0.469948).  Saving model ...
+Epoch: 7 | Train Loss 0.32959 | Vali Loss 0.46489 | Test MSE 0.31459 MAE 0.35865
+Validation loss decreased (0.469948 --> 0.464888).  Saving model ...
+Epoch: 8 | Train Loss 0.32438 | Vali Loss 0.46266 | Test MSE 0.31423 MAE 0.35725
+Validation loss decreased (0.464888 --> 0.462657).  Saving model ...
+Epoch: 9 | Train Loss 0.31990 | Vali Loss 0.46261 | Test MSE 0.31568 MAE 0.35735
+Validation loss decreased (0.462657 --> 0.462610).  Saving model ...
+Epoch: 10 | Train Loss 0.31596 | Vali Loss 0.46369 | Test MSE 0.31822 MAE 0.35836
 >>>>>>>testing : Chameleon_ETTm1_672_192_seed8<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-[test] mse:0.31374942294071406, mae:0.3560907904174364
+[test] mse:0.3156794480726809, mae:0.357347051910391
+/home/ycw1031/.conda/envs/tsf/lib/python3.11/site-packages/joblib/_multiprocessing_helpers.py:44: UserWarning: [Errno 28] No space left on device.  joblib will operate in serial mode
+  warnings.warn("%s.  joblib will operate in serial mode" % (e,))
 Args in experiment:
-Namespace(model_id='Chameleon_ETTm1_672_192', model='Chameleon', dataset='ettm1', data_path='../../dataset/ETT-small/ETTm1.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=672, label_len=672, pred_len=192, e_layers=3, dropout=0.25, mixer=True, norm_len=96, layernorm=False, de_mean=False, revin=True, revin_mean_jitter=0.1, revin_std_jitter=0.02, decompose='ma', decomp_kernel_size=95, patch_len=96, patch_stride=96, d_model=96, expand=1.0, d_state=4, d_kernel=64, d_layers=1, enc_dropout=0.05, kernel_tile=16, amp=False, epochs=15, patience=15, weight_decay=2e-05, step_size=1, gamma=0.95, batch_size=512, grad_accum=1, lr=0.0012, min_lr=0.00012, opt='Adam', loss_fn='MAE', beta=0.0, channel_dropout=0.0, resume=False, ema_decay=0.995, save_test_results=False, compile=True, seed=9, deterministic=False)
+Namespace(model_id='Chameleon_ETTm1_672_192', model='Chameleon', dataset='ettm1', data_path='../dataset/ETT/ETTm1.csv', features='M', target='OT', freq='h', ckpt_path='./checkpoints/', seq_len=672, label_len=672, pred_len=192, e_layers=3, dropout=0.15, mixer=True, norm_len=96, layernorm=False, de_mean=False, revin=True, revin_mean_jitter=0.1, revin_std_jitter=0.02, decompose='ma', decomp_kernel_size=95, patch_len=96, patch_stride=96, d_model=96, expand=1.0, d_state=4, d_mixer=64, enc_ffn=False, d_layers=2, enc_dropout=0.1, embed_dropout=0.1, epochs=10, patience=10, weight_decay=2.5e-05, scheduler='step', step_size=1, gamma=1.0, batch_size=512, grad_accum=1, lr=0.0008, min_lr=8e-05, opt='Adam', loss_fn='MAE', beta=0.0, channel_dropout=0.0, drop_path=0.0, resume=False, ema_decay=0.995, save_test_results=False, compile=False, seed=9, deterministic=False)
 Data size:
 train 33697
 val 11329
 test 11329
-[compile] mixer=True: trying options-only (cudagraphs=OFF)...
-[compile] success: options-only(cudagraphs=OFF)
-number of parameters: 731566
-Compiled with torch.compile mode="options-only(cudagraphs=OFF)", cudagraphs=OFF (mixer=True, warmup=synthetic)
+number of parameters: 1183977
+Compile disabled by args.compile=False → running eager mode.
 >>>>>>>start training : Chameleon_ETTm1_672_192_seed9>>>>>>>>>>>>>>>>>>>>>>>>>>
-Epoch: 1 | Train Loss 0.39646 | Vali Loss 0.59009 | Test MSE 0.54121 MAE 0.48439
-Validation loss decreased (inf --> 0.590092).  Saving model ...
-Epoch: 2 | Train Loss 0.36186 | Vali Loss 0.53123 | Test MSE 0.41655 MAE 0.42229
-Validation loss decreased (0.590092 --> 0.531228).  Saving model ...
-Epoch: 3 | Train Loss 0.35136 | Vali Loss 0.50428 | Test MSE 0.36269 MAE 0.39157
-Validation loss decreased (0.531228 --> 0.504280).  Saving model ...
-Epoch: 4 | Train Loss 0.34416 | Vali Loss 0.49045 | Test MSE 0.33662 MAE 0.37632
-Validation loss decreased (0.504280 --> 0.490449).  Saving model ...
-Epoch: 5 | Train Loss 0.33831 | Vali Loss 0.48075 | Test MSE 0.32267 MAE 0.36714
-Validation loss decreased (0.490449 --> 0.480752).  Saving model ...
-Epoch: 6 | Train Loss 0.33308 | Vali Loss 0.47295 | Test MSE 0.31486 MAE 0.36101
-Validation loss decreased (0.480752 --> 0.472948).  Saving model ...
-Epoch: 7 | Train Loss 0.32780 | Vali Loss 0.46724 | Test MSE 0.31144 MAE 0.35746
-Validation loss decreased (0.472948 --> 0.467236).  Saving model ...
-Epoch: 8 | Train Loss 0.32327 | Vali Loss 0.46409 | Test MSE 0.31132 MAE 0.35611
-Validation loss decreased (0.467236 --> 0.464093).  Saving model ...
-Epoch: 9 | Train Loss 0.31914 | Vali Loss 0.46310 | Test MSE 0.31334 MAE 0.35624
-Validation loss decreased (0.464093 --> 0.463101).  Saving model ...
-Epoch: 10 | Train Loss 0.31569 | Vali Loss 0.46346 | Test MSE 0.31650 MAE 0.35735
-Epoch: 11 | Train Loss 0.31187 | Vali Loss 0.46478 | Test MSE 0.32013 MAE 0.35899
-Epoch: 12 | Train Loss 0.30852 | Vali Loss 0.46668 | Test MSE 0.32408 MAE 0.36101
-Epoch: 13 | Train Loss 0.30556 | Vali Loss 0.46874 | Test MSE 0.32786 MAE 0.36301
-Epoch: 14 | Train Loss 0.30264 | Vali Loss 0.47094 | Test MSE 0.33137 MAE 0.36492
-Epoch: 15 | Train Loss 0.29996 | Vali Loss 0.47302 | Test MSE 0.33453 MAE 0.36674
+Epoch: 1 | Train Loss 0.40090 | Vali Loss 0.58715 | Test MSE 0.53304 MAE 0.47960
+Validation loss decreased (inf --> 0.587149).  Saving model ...
+Epoch: 2 | Train Loss 0.36642 | Vali Loss 0.52832 | Test MSE 0.41002 MAE 0.41915
+Validation loss decreased (0.587149 --> 0.528317).  Saving model ...
+Epoch: 3 | Train Loss 0.35489 | Vali Loss 0.50258 | Test MSE 0.36075 MAE 0.39088
+Validation loss decreased (0.528317 --> 0.502584).  Saving model ...
+Epoch: 4 | Train Loss 0.34693 | Vali Loss 0.48838 | Test MSE 0.33586 MAE 0.37566
+Validation loss decreased (0.502584 --> 0.488378).  Saving model ...
+Epoch: 5 | Train Loss 0.34004 | Vali Loss 0.47819 | Test MSE 0.32136 MAE 0.36591
+Validation loss decreased (0.488378 --> 0.478189).  Saving model ...
+Epoch: 6 | Train Loss 0.33412 | Vali Loss 0.47071 | Test MSE 0.31398 MAE 0.35980
+Validation loss decreased (0.478189 --> 0.470714).  Saving model ...
+Epoch: 7 | Train Loss 0.32935 | Vali Loss 0.46608 | Test MSE 0.31255 MAE 0.35723
+Validation loss decreased (0.470714 --> 0.466078).  Saving model ...
+Epoch: 8 | Train Loss 0.32410 | Vali Loss 0.46417 | Test MSE 0.31427 MAE 0.35695
+Validation loss decreased (0.466078 --> 0.464173).  Saving model ...
+Epoch: 9 | Train Loss 0.32000 | Vali Loss 0.46422 | Test MSE 0.31735 MAE 0.35791
+Epoch: 10 | Train Loss 0.31584 | Vali Loss 0.46552 | Test MSE 0.32089 MAE 0.35944
 >>>>>>>testing : Chameleon_ETTm1_672_192_seed9<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-[test] mse:0.3133405272357945, mae:0.35624063388231886
+[test] mse:0.3142679294320189, mae:0.35695466842552914

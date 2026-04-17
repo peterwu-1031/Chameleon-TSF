@@ -66,10 +66,10 @@ class KalmanGainGenerator(nn.Module):
             self.k_proj.bias.fill_(float(init_k_bias))
 
         # Global Spatial Volume (Gamma)
-        self.gamma_logit = nn.Parameter(torch.tensor(-2.5))
+        self.gamma_logit = nn.Parameter(torch.tensor(-2.0))
         self.gamma_logit._no_weight_decay = True
 
-        self.soft_tau = 1.0 / math.sqrt(d_mixer)
+        self.soft_tau = max(0.5 / math.sqrt(d_mixer), 0.01)
         self.margin = 1e-4
 
     def _get_safe_structure(self, z: torch.Tensor, V: int) -> torch.Tensor:
@@ -192,7 +192,7 @@ class GatedDeltaNet(nn.Module):
             self.z_proj = nn.Linear(d_model, d_model, bias=False)
 
             # Outer blend gate between base S and mixed S (gentle start)
-            self.mix_state_logit = nn.Parameter(torch.tensor(-2.5))
+            self.mix_state_logit = nn.Parameter(torch.tensor(-2.0))
             self.mix_state_logit._no_weight_decay = True
 
             # Kalman gain generator:

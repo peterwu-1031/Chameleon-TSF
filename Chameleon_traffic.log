@@ -1,3 +1,1 @@
-[2026-03-16 09:51:05] Found checkpoint at ./checkpoints/Chameleon_traffic_1344_96_seed0/checkpoint.pth; resuming.
-[2026-03-16 09:55:01] Found checkpoint at ./checkpoints/Chameleon_traffic_1344_96_seed1/checkpoint.pth; resuming.
-[2026-03-16T11:30:48.582] error: *** JOB 10577171 ON node3302 CANCELLED AT 2026-03-16T11:30:48 DUE to SIGNAL Terminated ***
+/var/spool/slurmd/job11957943/slurm_script: line 51: 1710287 Aborted                 (core dumped) python -u run.py "${args[@]}" >> "$log_file" 2>&1

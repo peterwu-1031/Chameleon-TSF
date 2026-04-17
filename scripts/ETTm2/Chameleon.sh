@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 #SBATCH --job-name=tsf
-#SBATCH --partition=mit_preemptable
-#SBATCH --gres=gpu:h200:1
+#SBATCH --partition=mit_normal_gpu
+#SBATCH --gres=gpu:1
 #SBATCH --mem=32G
+#SBATCH --output=./Chameleon.log
 eval "$(conda shell.bash hook)" && conda activate tsf
 export PYTHONUNBUFFERED=1
-export CUDA_VISIBLE_DEVICES=2
+# export CUDA_VISIBLE_DEVICES=2
 
 model_name=Chameleon
 dataset=ETTm2
@@ -17,7 +18,7 @@ for sl in 1344; do
         for rid in {0..9} ; do
             python -u run.py >> ./results/$dataset/$model_name'_'$sl'_'$pl'.txt' 2>&1 \
             --seed $rid \
-            --data_path ../../dataset/ETT-small/"$dataset".csv \
+            --data_path ../dataset/ETT/"$dataset".csv \
             --model_id "$model_name"_"$dataset"_"$sl"_"$pl" \
             --model $model_name \
             --dataset $dataset \
@@ -35,17 +36,15 @@ for sl in 1344; do
             --norm_len 96 \
             --d_state 8 \
             --expand 1.0 \
-            --d_mixer 128 \
+            --d_mixer 64 \
             --batch_size 128 \
             --dropout 0.1 \
             --epochs 5 \
             --patience 5 \
             --lr 2e-4 \
-            --min_lr 2e-5 \
             --weight_decay 1.5e-4 \
             --gamma 1.0 \
             --loss_fn MAE \
-            --compile \
             --mixer
         done
     done
@@ -55,7 +54,7 @@ for sl in 1344; do
         for rid in {0..9} ; do
             python -u run.py >> ./results/$dataset/$model_name'_'$sl'_'$pl'.txt' 2>&1 \
             --seed $rid \
-            --data_path ../../dataset/ETT-small/"$dataset".csv \
+            --data_path ../dataset/ETT/"$dataset".csv \
             --model_id "$model_name"_"$dataset"_"$sl"_"$pl" \
             --model $model_name \
             --dataset $dataset \
@@ -73,17 +72,15 @@ for sl in 1344; do
             --norm_len 96 \
             --d_state 8 \
             --expand 1.0 \
-            --d_mixer 128 \
+            --d_mixer 64 \
             --batch_size 128 \
             --dropout 0.1 \
-            --epochs 10 \
-            --patience 10 \
-            --lr 3.5e-4 \
-            --min_lr 3.5e-5 \
-            --weight_decay 1.4e-4 \
+            --epochs 5 \
+            --patience 5 \
+            --lr 4e-4 \
+            --weight_decay 1.2e-4 \
             --gamma 1.0 \
             --loss_fn MAE \
-            --compile \
             --mixer
         done
     done
@@ -93,7 +90,7 @@ for sl in 1344; do
         for rid in {0..9} ; do
             python -u run.py >> ./results/$dataset/$model_name'_'$sl'_'$pl'.txt' 2>&1 \
             --seed $rid \
-            --data_path ../../dataset/ETT-small/"$dataset".csv \
+            --data_path ../dataset/ETT/"$dataset".csv \
             --model_id "$model_name"_"$dataset"_"$sl"_"$pl" \
             --model $model_name \
             --dataset $dataset \
@@ -117,11 +114,9 @@ for sl in 1344; do
             --epochs 5 \
             --patience 5 \
             --lr 5e-4 \
-            --min_lr 5e-5 \
-            --weight_decay 9e-5 \
+            --weight_decay 7e-5 \
             --gamma 1.0 \
             --loss_fn MAE \
-            --compile \
             --mixer
         done
     done
@@ -131,7 +126,7 @@ for sl in 1344; do
         for rid in {0..9} ; do
             python -u run.py >> ./results/$dataset/$model_name'_'$sl'_'$pl'.txt' 2>&1 \
             --seed $rid \
-            --data_path ../../dataset/ETT-small/"$dataset".csv \
+            --data_path ../dataset/ETT/"$dataset".csv \
             --model_id "$model_name"_"$dataset"_"$sl"_"$pl" \
             --model $model_name \
             --dataset $dataset \
@@ -150,16 +145,15 @@ for sl in 1344; do
             --d_state 8 \
             --expand 1.0 \
             --d_mixer 64 \
-            --batch_size 128 \
+            --batch_size 512 \
             --dropout 0.15 \
-            --epochs 5 \
-            --patience 5 \
-            --lr 4.5e-4 \
-            --min_lr 4.5e-5 \
+            --epochs 10 \
+            --patience 10 \
+            --lr 1e-3 \
+            --min_lr 1e-4 \
             --weight_decay 8e-5 \
-            --gamma 0.95 \
+            --gamma 1.0 \
             --loss_fn MAE \
-            --compile \
             --mixer
         done
     done

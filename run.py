@@ -42,16 +42,10 @@ if __name__ == '__main__':
     # -----------------------
     # Model definition (generic)
     # -----------------------
-    parser.add_argument('--e_layers', type=int, default=1, help='Number of hidden layers (SFNN) or encoder blocks (Chameleon)')
+    parser.add_argument('--e_layers', type=int, default=1, help='Number of encoder blocks')
     parser.add_argument('--dropout', type=float, default=0.0, help='Global dropout rate')
     parser.add_argument('--mixer', action='store_true', default=False, help='Use cross-channel/series mixing')
     parser.add_argument('--norm_len', type=int, default=None, help='Look-back length for de-mean/revin stats derivation; defaults to dataset period, <= seq_len')
-
-    # -----------------------
-    # SFNN extras
-    # -----------------------
-    parser.add_argument('--layernorm', action='store_true', default=False, help='Use LayerNorm in SFNN')
-    parser.add_argument('--de_mean', action='store_true', default=False, help='De-mean the input sequence per batch, per channel/series')
 
     # -----------------------
     # Chameleon / SSM-related

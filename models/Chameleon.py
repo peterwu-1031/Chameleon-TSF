@@ -16,9 +16,13 @@ from layers.gdnet import GatedDeltaNet
 
 
 class RMSNorm(nn.Module):
+    """
+    Root Mean Square Layer Normalization (no mean-centering).
+    """
     def __init__(self, d_model: int, eps: float = 1e-5):
         super().__init__()
         self.eps = eps
+        self.weight = nn.Parameter(torch.ones(d_model))
 
     def forward(self, x):
         x_fp32 = x.float()
@@ -127,23 +131,18 @@ class Decoder(nn.Module):
         self.flatten = nn.Flatten(start_dim=-2)
         self.layers = nn.ModuleList()
         self.drop_path = DropPath(drop_path)
-        hidden_dim = max(1, int(enc_dim * expand))
         for _ in range(d_layers):
             layer = nn.Sequential(
-                nn.LayerNorm(enc_dim),
-                nn.Linear(enc_dim, hidden_dim),
-                nn.GELU(),
+                RMSNorm(enc_dim),
+                nn.SiLU(),
+                nn.Linear(enc_dim, enc_dim),
                 nn.Dropout(dropout),
-                nn.Linear(hidden_dim, enc_dim),
             )
             self.layers.append(layer)
-        if d_layers > 0:
-            self.pred_head = nn.Linear(enc_dim, pred_len)
-        else:
-            self.pred_head = nn.Sequential(
-                nn.SiLU(),
-                nn.Linear(enc_dim, pred_len),
-            )
+        self.pred_head = nn.Sequential(
+            nn.SiLU(),
+            nn.Linear(enc_dim, pred_len),
+        )
 
     def forward(self, x):
         x = self.flatten(x)
@@ -171,7 +170,6 @@ class Model(nn.Module):
             configs.pred_len,
             configs.d_layers,
             configs.dropout,
-            expand=configs.expand,
             drop_path=configs.drop_path,
         )
         self.seq_len = configs.seq_len
