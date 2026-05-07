@@ -152,12 +152,12 @@ class Exp_Long_Term_Forecast(Exp_Basic):
         if opt is None:
             opt = optim.Adam(param_groups, lr=self.args.lr)
             self.optimizer = opt
-        scheduler_type = str(getattr(self.args, 'scheduler', 'step')).lower()
+        scheduler_type = str(self.args.scheduler).lower()
         if scheduler_type == 'cosine':
             sch = optim.lr_scheduler.CosineAnnealingLR(
                 self.optimizer,
                 T_max=self.args.epochs,
-                eta_min=getattr(self.args, 'min_lr', 1e-5),
+                eta_min=self.args.min_lr,
             )
         else:
             sch = optim.lr_scheduler.StepLR(

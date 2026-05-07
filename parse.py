@@ -128,14 +128,8 @@ def main():
     ks = parse_k_list(args)
     metric_vals = mse if args.metric == "mse" else mae
 
-    # compute metric at each K
-    k_to_val = {}
-    for K in ks:
-        val = best_metric_at_K(epochs, vloss, metric_vals, K)
-        if val is not None:
-            k_to_val[K] = val
-
-    if not k_to_val:
+    has_any_k = any(best_metric_at_K(epochs, vloss, metric_vals, K) is not None for K in ks)
+    if not has_any_k:
         raise SystemExit("No K had any epochs <= K. Check your grid vs. logged epochs.")
 
     # Compute per-run average across K grid, then aggregate across runs
@@ -151,8 +145,6 @@ def main():
             run_avgs.append(mean(r_vals))
     if not run_avgs:
         raise SystemExit("No valid values across runs for the provided K grid.")
-    avg_val = mean(run_avgs)
-    std_val = stdev(run_avgs) if len(run_avgs) >= 2 else 0.0
 
     # For each K, aggregate the simulated early-stop metric across runs,
     # then pick the K with the minimum cross-run average.

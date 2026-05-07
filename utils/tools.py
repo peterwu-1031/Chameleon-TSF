@@ -18,7 +18,9 @@ import torch.nn as nn
 
 def _unwrap_model(model: nn.Module) -> nn.Module:
     """Return the underlying module if wrapped in DataParallel/DDP; else the model itself."""
-    return getattr(model, 'module', model)
+    if hasattr(model, 'module'):
+        return model.module
+    return model
 
 
 class Scan_matmul(nn.Module):

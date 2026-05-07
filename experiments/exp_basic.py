@@ -191,7 +191,7 @@ class Exp_Basic(object):
         # Distributed init (if torchrun provided env) and silence non-main ranks early
         self._setup_distributed()
         try:
-            if getattr(self, 'rank', 0) != 0:
+            if self.rank != 0:
                 sys.stdout = open(os.devnull, 'w')
                 sys.stderr = open(os.devnull, 'w')
         except Exception:
@@ -263,6 +263,7 @@ class Exp_Basic(object):
 
         self._compiled_mode = None
         self._compile_error = None
+        self._warmup_origin = "synthetic"
 
         # ---------------------- torch.compile (optional) ----------------------
         try:
@@ -328,11 +329,11 @@ class Exp_Basic(object):
         if self.is_main_process():
             if compiled_wrapper:
                 cg = "OFF"
-                origin = getattr(self, "_warmup_origin", None) or "synthetic"
+                origin = self._warmup_origin
                 print(f'Compiled with torch.compile mode="{self._compiled_mode or "unknown"}", cudagraphs={cg} (mixer={mixer_on}, warmup={origin})')
             else:
                 if compile_on:
-                    origin = getattr(self, "_warmup_origin", None) or "synthetic"
+                    origin = self._warmup_origin
                     print(f"Running in eager mode (no torch.compile wrapper). warmup={origin}")
                 else:
                     print("Compile disabled by args.compile=False → running eager mode.")
@@ -381,8 +382,6 @@ class Exp_Basic(object):
         print a clear message, rebuild optimizer, and retry warmup once.
         """
         def _do_warmup_body():
-            # Default origin → synthetic; will flip to real once any real batch is used
-            self._warmup_origin = getattr(self, "_warmup_origin", "synthetic")
             # ---- 1) Synthetic eval forward at a safe shape (covers general path) ----
             xb = self._infer_io_specs()
             self.model.eval()
