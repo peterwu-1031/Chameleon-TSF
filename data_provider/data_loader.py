@@ -3,8 +3,8 @@ Dataset implementations for ETT(hour/min), generic CSV datasets, PEMS, and Solar
 
 Sections:
 - Dataset_ETT_hour / Dataset_ETT_minute: ETT data loaders
-- Dataset_Custom: generic CSV datasets (traffic, weather, electricity, exchange_rate)
-- Dataset_PEMS: PEMS .npz loader with scaling
+- Dataset_Custom: generic CSV datasets (traffic, weather, electricity, exchange_rate, double-pendulum)
+- Dataset_PEMS_NPZ: PEMS03/04/07/08 .npz loader with scaling
 - Dataset_Solar: plain-text solar dataset loader with scaling
 """
 import os
@@ -190,13 +190,17 @@ class Dataset_Custom(Dataset):
         self.scaler = StandardScaler()
         df_raw = pd.read_csv(os.path.join(self.root_path,
                                           self.data_path))
-        '''
-        df_raw.columns: ['date', ...(other features), target feature]
-        '''
         cols = list(df_raw.columns)
-        cols.remove(self.target)
-        cols.remove('date')
-        df_raw = df_raw[['date'] + cols + [self.target]]
+        if not cols:
+            raise ValueError("Input CSV has no columns")
+
+        # Use all columns after a time-like first column when present; otherwise use all columns.
+        first_col = cols[0]
+        has_time_col = first_col.lower() in {'date', 'time', 'datetime', 'timestamp'}
+        series_cols = cols[1:] if has_time_col else cols
+        if len(series_cols) == 0:
+            raise ValueError("No series columns found in input CSV")
+
         num_train = int(len(df_raw) * 0.7)
         num_test = int(len(df_raw) * 0.2)
         num_vali = len(df_raw) - num_train - num_test
@@ -206,10 +210,15 @@ class Dataset_Custom(Dataset):
         border2 = border2s[self.set_type]
 
         if self.features == 'M' or self.features == 'MS':
-            cols_data = df_raw.columns[1:]
-            df_data = df_raw[cols_data]
+            df_data = df_raw[series_cols]
         elif self.features == 'S':
-            df_data = df_raw[[self.target]]
+            if self.target in df_raw.columns:
+                df_data = df_raw[[self.target]]
+            else:
+                fallback_target = series_cols[0]
+                print(f"[Dataset_Custom] target '{self.target}' not found in {self.data_path}; "
+                      f"falling back to first series column '{fallback_target}'")
+                df_data = df_raw[[fallback_target]]
 
         if self.scale:
             train_data = df_data[border1s[0]:border2s[0]]
@@ -239,9 +248,9 @@ class Dataset_Custom(Dataset):
         return self.scaler.inverse_transform(data)
 
 
-class Dataset_PEMS(Dataset):
+class Dataset_PEMS_NPZ(Dataset):
     def __init__(self, root_path, flag='train', size=None,
-                 features='S', data_path='ETTh1.csv',
+                 features='M', data_path='PEMS08.npz',
                  target='OT', scale=True, freq='h'):
         # size [seq_len, label_len, pred_len]
         # info
@@ -265,8 +274,14 @@ class Dataset_PEMS(Dataset):
     def __read_data__(self):
         self.scaler = StandardScaler()
         data_file = os.path.join(self.root_path, self.data_path)
-        data = np.load(data_file, allow_pickle=True)
-        data = data['data'][:, :, 0]
+        with np.load(data_file, allow_pickle=True) as z:
+            if 'data' not in z:
+                raise ValueError(f"NPZ '{data_file}' has no key 'data'. Available: {list(z.keys())}")
+            data = np.asarray(z['data'])
+        if data.ndim == 3:
+            data = data[:, :, 0]
+        elif data.ndim != 2:
+            raise ValueError(f"Unsupported NPZ array shape {data.shape}; expected 2D or 3D")
 
         train_ratio = 0.6
         valid_ratio = 0.2
@@ -281,7 +296,7 @@ class Dataset_PEMS(Dataset):
             data = self.scaler.transform(data)
 
         df = pd.DataFrame(data)
-        df = df.fillna(method='ffill', limit=len(df)).fillna(method='bfill', limit=len(df)).values
+        df = df.ffill().bfill().values
 
         self.data_x = df
         self.data_y = df
@@ -302,6 +317,10 @@ class Dataset_PEMS(Dataset):
 
     def inverse_transform(self, data):
         return self.scaler.inverse_transform(data)
+
+
+# Backward-compatible alias for older code paths.
+Dataset_PEMS = Dataset_PEMS_NPZ
 
 
 class Dataset_Solar(Dataset):

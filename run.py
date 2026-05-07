@@ -112,33 +112,16 @@ if __name__ == '__main__':
     # -----------------------
     # Validate & normalize options
     # -----------------------
-    # Derive dataset periods
+    # Normalize dataset key
     args.dataset = args.dataset.lower()
-    if args.dataset in ('etth1', 'etth2', 'traffic', 'electricity'):
-        period = 168     # weekly seasonality (hourly)
-        decomp_kernel_size = 95
-    elif args.dataset in ('solar', 'weather'):
-        period = 144     # daily seasonality (10-min)
-        decomp_kernel_size = 73
-    elif args.dataset in ('ettm1', 'ettm2'):
-        period = 96      # daily seasonality (15-min)
-        decomp_kernel_size = 47
-    elif args.dataset in ('ili'):
-        period = 52      # annual seasonality (weekly)
-        decomp_kernel_size = 27
-    elif args.dataset in ('exchange'):
-        period = 5       # weekly seasonality (daily(business day))
-        decomp_kernel_size = 3
-    else:
-        raise ValueError(f"Unrecognized dataset: {args.dataset}")
 
-    # Default RevIN normalization length → dataset period
+    # Default RevIN normalization length → sequence length
     if args.norm_len is None:
-        args.norm_len = period
+        args.norm_len = args.seq_len
 
-    # Default decomposition kernel size → roughly 0.5~0.6 times of dataset period
+    # Default decomposition kernel size → patch_len - 1
     if args.decomp_kernel_size is None:
-        args.decomp_kernel_size = decomp_kernel_size
+        args.decomp_kernel_size = args.patch_len - 1
 
     # Default patch stride → patch length
     if args.patch_stride is None:
