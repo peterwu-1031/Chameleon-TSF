@@ -258,7 +258,7 @@ class Exp_Basic(object):
             self.model = DDP(self.model, device_ids=device_ids)
 
         # Switches
-        mixer_on   = bool(self.args.mixer)     # cudagraphs if False
+        mixer_on   = bool(self.args.mixer)     # model behavior only; compile always safe
         compile_on = bool(self.args.compile)   # skip torch.compile if False
 
         self._compiled_mode = None
@@ -274,59 +274,42 @@ class Exp_Basic(object):
                     pass
                 try:
                     from torch._inductor import config as inductor_config
-                    inductor_config.triton.cudagraphs = not mixer_on
+                    inductor_config.triton.cudagraphs = False
                     if hasattr(inductor_config.triton, "cudagraph_trees"):
-                        inductor_config.triton.cudagraph_trees = not mixer_on
-                    if mixer_on and hasattr(inductor_config, "dynamic_shapes"):
+                        inductor_config.triton.cudagraph_trees = False
+                    if hasattr(inductor_config, "dynamic_shapes"):
                         inductor_config.dynamic_shapes = True
                 except Exception:
                     pass
 
-                if mixer_on:
-                    os.environ["TORCHINDUCTOR_CUDAGRAPHS"] = "0"
+                os.environ["TORCHINDUCTOR_CUDAGRAPHS"] = "0"
 
-                if mixer_on:
-                    print("[compile] mixer=True: trying options-only (cudagraphs=OFF)...")
+                print("[compile] safe mode: trying options-only (cudagraphs=OFF)...")
+                try:
+                    self.model = torch.compile(
+                        self.model,
+                        backend="inductor",
+                        options={"triton.cudagraphs": False, "triton.cudagraph_trees": False},
+                    )
+                    self._compiled_mode = "options-only(cudagraphs=OFF)"
+                    print("[compile] success: options-only(cudagraphs=OFF)")
+                except Exception as e:
+                    print("[compile] options-only failed; trying reduce-overhead (cudagraphs=OFF)...")
                     try:
                         self.model = torch.compile(
                             self.model,
                             backend="inductor",
+                            mode="reduce-overhead",
                             options={"triton.cudagraphs": False, "triton.cudagraph_trees": False},
                         )
-                        self._compiled_mode = "options-only(cudagraphs=OFF)"
-                        print("[compile] success: options-only(cudagraphs=OFF)")
-                    except Exception as e:
-                        print("[compile] options-only failed; trying reduce-overhead (cudagraphs=OFF)...")
-                        try:
-                            self.model = torch.compile(
-                                self.model,
-                                backend="inductor",
-                                mode="reduce-overhead",
-                                options={"triton.cudagraphs": False, "triton.cudagraph_trees": False},
-                            )
-                            self._compiled_mode = "reduce-overhead(cudagraphs=OFF)"
-                            print("[compile] success: reduce-overhead(cudagraphs=OFF)")
-                        except Exception as e2:
-                            if _is_capture_error(e2):
-                                self._compile_error = f"capture error during reduce-overhead: {repr(e2)}"
-                            else:
-                                self._compile_error = repr(e2)
-                            print("[compile] all attempts failed for mixer=True → proceeding in eager mode")
-                else:
-                    print("[compile] mixer=False: trying max-autotune...")
-                    try:
-                        self.model = torch.compile(self.model, backend="inductor", mode="max-autotune")
-                        self._compiled_mode = "max-autotune"
-                        print("[compile] success: max-autotune")
-                    except RuntimeError:
-                        print("[compile] max-autotune failed; trying reduce-overhead...")
-                        try:
-                            self.model = torch.compile(self.model, backend="inductor", mode="reduce-overhead")
-                            self._compiled_mode = "reduce-overhead"
-                            print("[compile] success: reduce-overhead")
-                        except Exception as e2:
+                        self._compiled_mode = "reduce-overhead(cudagraphs=OFF)"
+                        print("[compile] success: reduce-overhead(cudagraphs=OFF)")
+                    except Exception as e2:
+                        if _is_capture_error(e2):
+                            self._compile_error = f"capture error during reduce-overhead: {repr(e2)}"
+                        else:
                             self._compile_error = repr(e2)
-                            print("[compile] all attempts failed → proceeding in eager mode")
+                        print("[compile] all attempts failed → proceeding in eager mode")
         except Exception as e:
             self._compile_error = repr(e)
 
@@ -344,7 +327,7 @@ class Exp_Basic(object):
 
         if self.is_main_process():
             if compiled_wrapper:
-                cg = "OFF" if mixer_on else "ON"
+                cg = "OFF"
                 origin = getattr(self, "_warmup_origin", None) or "synthetic"
                 print(f'Compiled with torch.compile mode="{self._compiled_mode or "unknown"}", cudagraphs={cg} (mixer={mixer_on}, warmup={origin})')
             else:
@@ -607,16 +590,7 @@ class Exp_Basic(object):
         """
         lr = float(self.args.lr)
         wd = float(self.args.weight_decay)
-        opt_name = str(self.args.opt).lower()
-
-        # Map requested optimizer; default to Adam if unknown.
-        if opt_name == "adamw":
-            opt = torch.optim.AdamW(self.model.parameters(), lr=lr, weight_decay=wd)
-        elif opt_name == "adam":
-            opt = torch.optim.Adam(self.model.parameters(), lr=lr, weight_decay=wd)
-        else:
-            print(f"Unknown optimizer: {opt_name}, using Adam")
-            opt = torch.optim.Adam(self.model.parameters(), lr=lr, weight_decay=wd)
+        opt = torch.optim.Adam(self.model.parameters(), lr=lr, weight_decay=wd)
 
         loss_name = str(self.args.loss_fn).upper()
         if loss_name == "MAE":

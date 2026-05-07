@@ -7,9 +7,9 @@ from typing import Optional, Tuple
 
 class Decompose(nn.Module):
     """
-    Decompose x into (residual, trend) with MA or Gaussian smoothing.
+    Decompose x into (seasonal, trend) with MA or Gaussian smoothing.
     GPU-optimized: single conv over flattened (B·V) batch; cached kernels.
-    x: [B, V, T]  -> returns residual, trend: [B, V, T]
+    x: [B, V, T]  -> returns seasonal, trend: [B, V, T]
     """
     def __init__(self, kernel_size: int, kernel: str = "ma", sigma: Optional[float] = None):
         super().__init__()
@@ -64,8 +64,8 @@ class Decompose(nn.Module):
 
         # Restore shape
         trend = trend_flat.reshape(B, V, T)  # [B,V,T]
-        residual = x - trend
-        return residual, trend
+        seasonal = x - trend
+        return seasonal, trend
 
 
 """

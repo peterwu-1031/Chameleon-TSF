@@ -36,7 +36,6 @@ def data_provider(args, flag):
         
     # When cudagraphs are enabled (mixer=False + compile=True), require fixed batch shapes.
     drop_last = (args.compile and (not args.mixer))
-    freq = args.freq
     batch_size = args.batch_size
     pin_memory = True
 
@@ -44,10 +43,10 @@ def data_provider(args, flag):
         root_path='',
         data_path=args.data_path,
         flag=flag,
-        size=[args.seq_len, args.label_len, args.pred_len],
-        features=args.features,
-        target=args.target,
-        freq=freq,
+        size=[args.seq_len, args.seq_len, args.pred_len],
+        features='M',
+        target='OT',
+        freq='h',
     )
     # Distributed sampler if process group initialized
     sampler = None

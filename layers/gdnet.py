@@ -50,7 +50,13 @@ class KalmanGainGenerator(nn.Module):
       the bounded diagonal gain K_ii = 1 / (1 + d). The off-diagonal multiplier
       sqrt(d) / (1 + d) is algebraically derived exactly as sqrt(K_ii * (1 - K_ii)).
     """
-    def __init__(self, d_model: int, d_mixer: int, init_k_bias: float = 0.0):
+    def __init__(
+        self,
+        d_model: int,
+        d_mixer: int,
+        init_k_bias: float,
+        gamma_logit: float = -2.0,
+    ):
         super().__init__()
 
         # Cosine Similarity Embedding Projection
@@ -66,7 +72,7 @@ class KalmanGainGenerator(nn.Module):
             self.k_proj.bias.fill_(float(init_k_bias))
 
         # Global Spatial Volume (Gamma)
-        self.gamma_logit = nn.Parameter(torch.tensor(-2.0))
+        self.gamma_logit = nn.Parameter(torch.tensor(float(gamma_logit)))
         self.gamma_logit._no_weight_decay = True
 
         self.soft_tau = max(0.5 / math.sqrt(d_mixer), 0.01)
@@ -148,11 +154,14 @@ class GatedDeltaNet(nn.Module):
         alpha_init: float = 0.5,
         init_beta_bias: float = -0.5,
         init_k_bias: float = -0.5,
+        mix_state_logit: float = -2.0,
+        gamma_logit: float = -2.0,
     ):
         super().__init__()
         self.d_model = d_model
         self.d_state = d_state
         self.mixer = mixer
+        self.mixer_active = bool(mixer)
         self.one_step = bool(one_step)
 
         # Input projection and output gate
@@ -192,18 +201,37 @@ class GatedDeltaNet(nn.Module):
             self.z_proj = nn.Linear(d_model, d_model, bias=False)
 
             # Outer blend gate between base S and mixed S (gentle start)
-            self.mix_state_logit = nn.Parameter(torch.tensor(-2.0))
+            self.mix_state_logit = nn.Parameter(torch.tensor(float(mix_state_logit)))
             self.mix_state_logit._no_weight_decay = True
 
             # Kalman gain generator:
             d_mixer = d_model if d_mixer is None else d_mixer
-            self.k_gain = KalmanGainGenerator(d_model, d_mixer, init_k_bias=init_k_bias)
+            self.k_gain = KalmanGainGenerator(
+                d_model,
+                d_mixer,
+                init_k_bias=init_k_bias,
+                gamma_logit=gamma_logit,
+            )
 
     # ----------------------------- helpers -----------------------------
 
     @staticmethod
     def _l2_normalize(t: torch.Tensor, dim: int = -1, eps: float = 1e-6) -> torch.Tensor:
         return t / (t.norm(dim=dim, keepdim=True) + eps)
+
+    def set_mixer_trainable(self, trainable: bool) -> None:
+        if not self.mixer:
+            return
+        flag = bool(trainable)
+        for module in (self.h_proj, self.z_proj, self.k_gain):
+            for p in module.parameters():
+                p.requires_grad = flag
+        self.mix_state_logit.requires_grad = flag
+
+    def set_mixer_active(self, active: bool) -> None:
+        if not self.mixer:
+            return
+        self.mixer_active = bool(active)
 
     def build_projections(self, x_feat: torch.Tensor):
         """Compute q_out, k, v, alpha, beta (and mix variants)."""
@@ -222,7 +250,7 @@ class GatedDeltaNet(nn.Module):
             beta = torch.ones_like(alpha)
 
         h = z = None
-        if self.mixer:
+        if self.mixer and self.mixer_active:
             h = self._l2_normalize(F.silu(self.h_proj(x_feat)))      # [B,L,V,s]
             z = F.silu(self.z_proj(x_feat))                          # [B,L,V,f]
         return q_out, k, v, alpha, beta, h, z
@@ -256,7 +284,7 @@ class GatedDeltaNet(nn.Module):
             S = X
 
         # 5) Measurement update (one-step, parallel over time)
-        if self.mixer:
+        if self.mixer and self.mixer_active:
             # 5.1) Measurement signal: Z = h ⊗ z
             Z = torch.einsum('blvs,blvf->blvsf', h, z)
 

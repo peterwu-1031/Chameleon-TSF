@@ -1,12 +1,4 @@
 #!/usr/bin/env bash
-#SBATCH --job-name=tsf
-#SBATCH --partition=mit_normal_gpu
-#SBATCH --gres=gpu:1
-#SBATCH --mem=32G
-#SBATCH --output=./Chameleon.log
-eval "$(conda shell.bash hook)" && conda activate tsf
-export PYTHONUNBUFFERED=1
-# export CUDA_VISIBLE_DEVICES=1
 model_name=Chameleon
 dataset=ETTh2
 

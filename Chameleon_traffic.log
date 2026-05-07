@@ -1,1 +1,0 @@
-/var/spool/slurmd/job11957943/slurm_script: line 51: 1710287 Aborted                 (core dumped) python -u run.py "${args[@]}" >> "$log_file" 2>&1

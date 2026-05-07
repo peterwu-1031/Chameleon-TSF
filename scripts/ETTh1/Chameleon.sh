@@ -1,12 +1,4 @@
 #!/usr/bin/env bash
-#SBATCH --job-name=tsf
-#SBATCH --partition=mit_normal_gpu
-#SBATCH --gres=gpu:1
-#SBATCH --mem=32G
-#SBATCH --output=./Chameleon.log
-eval "$(conda shell.bash hook)" && conda activate tsf
-export PYTHONUNBUFFERED=1
-# export CUDA_VISIBLE_DEVICES=0
 
 model_name=Chameleon
 dataset=ETTh1
@@ -111,8 +103,10 @@ for sl in 1344; do
             --d_mixer 32 \
             --batch_size 128 \
             --dropout 0.4 \
+            --enc_dropout 0.4 \
+            --embed_dropout 0.4 \
             --epochs 15 \
-            --patience 15 \
+            --patience 20 \
             --lr 6e-4 \
             --min_lr 6e-5 \
             --weight_decay 2.5e-4 \
@@ -145,8 +139,10 @@ for sl in 1344; do
             --d_mixer 32 \
             --batch_size 128 \
             --dropout 0.4 \
+            --enc_dropout 0.4 \
+            --embed_dropout 0.4 \
             --epochs 15 \
-            --patience 15 \
+            --patience 20 \
             --lr 7e-4 \
             --min_lr 7e-5 \
             --weight_decay 2.5e-4 \

@@ -23,12 +23,6 @@ if __name__ == '__main__':
                         help='Dataset name (e.g., ETTh1, ETTm2)')
     parser.add_argument('--data_path', type=str, required=True,
                         help='Path to data file')
-    parser.add_argument('--features', type=str, default='M',
-                        help="Forecasting setup: [M, S, MS]; M=multi→multi, S=uni→uni, MS=multi→uni")
-    parser.add_argument('--target', type=str, default='OT',
-                        help='Target column name (used for S or MS)')
-    parser.add_argument('--freq', type=str, default='h',
-                        help="Time feature frequency (pandas offset alias). Options: s,t,h,d,b,w,m; also supports '15min', '3h', etc.")
     parser.add_argument('--ckpt_path', type=str, default='./checkpoints/',
                         help='Checkpoint directory')
 
@@ -36,20 +30,15 @@ if __name__ == '__main__':
     # Forecasting task shape
     # -----------------------
     parser.add_argument('--seq_len', type=int, required=True, help='Input sequence length (look-back)')
-    parser.add_argument('--label_len', type=int, default=1, help='Additional label length') # not used in our settings
     parser.add_argument('--pred_len', type=int, required=True, help='Prediction horizon length')
 
     # -----------------------
-    # Model definition (generic)
+    # Model configuration
     # -----------------------
     parser.add_argument('--e_layers', type=int, default=1, help='Number of encoder blocks')
     parser.add_argument('--dropout', type=float, default=0.0, help='Global dropout rate')
     parser.add_argument('--mixer', action='store_true', default=False, help='Use cross-channel/series mixing')
     parser.add_argument('--norm_len', type=int, default=None, help='Look-back length for de-mean/revin stats derivation; defaults to dataset period, <= seq_len')
-
-    # -----------------------
-    # Chameleon / SSM-related
-    # -----------------------
     parser.add_argument('--revin', action='store_true', default=False, help='Use RevIN normalization')
     parser.add_argument('--revin_mean_jitter', type=float, default=0.1, help='RevIN mean noise scale (multiplies randn)')
     parser.add_argument('--revin_std_jitter', type=float, default=0.02, help='RevIN std log-noise scale (multiplies randn in exp)')
@@ -61,6 +50,8 @@ if __name__ == '__main__':
     parser.add_argument('--expand', type=float, default=1.0, help='Expansion ratio for Mamba')
     parser.add_argument('--d_state', type=int, default=None, help='Mamba hidden state dimension; defaults to ceil(seq_len / patch_len)')
     parser.add_argument('--d_mixer', type=int, default=None, help='Mamba mixer/channel-mixing dimension; defaults to d_model')
+    parser.add_argument('--mix_state_logit', type=float, default=-2.0, help='Initial logit for mixer state blend gate')
+    parser.add_argument('--gamma_logit', type=float, default=-2.0, help='Initial logit for mixer spatial gain scale')
     parser.add_argument('--enc_ffn', action='store_true', default=False, help='Enable FFN block in Chameleon encoder')
     parser.add_argument('--d_layers', type=int, default=0, help='Number of additional MLP blocks in decoder')
     parser.add_argument('--enc_dropout', type=float, default=None, help='Encoder dropout rate (applies to encoder blocks)')
@@ -79,14 +70,12 @@ if __name__ == '__main__':
     parser.add_argument('--grad_accum', type=int, default=1, help='Gradient accumulation steps (batches)')
     parser.add_argument('--lr', type=float, default=1e-3, help='Initial learning rate')
     parser.add_argument('--min_lr', type=float, default=5e-5, help='Minimum LR (for schedulers with floors)')
-    parser.add_argument('--opt', type=str, default='Adam', help='Optimizer: [AdamW, Adam]')
     parser.add_argument('--loss_fn', type=str, default='MSE', help='Loss: [MSE, MAE, SMOOTH_L1]')
     parser.add_argument('--beta', type=float, default=0.0, help='Beta for SmoothL1Loss')
     parser.add_argument('--channel_dropout', type=float, default=0.0, help='Channel dropout rate')
     parser.add_argument('--drop_path', type=float, default=0.0, help='Stochastic depth rate (DropPath) for residual blocks (Chameleon decoder)')
     parser.add_argument('--resume', action='store_true', default=False, help='Resume training from checkpoint')
     parser.add_argument('--ema_decay', type=float, default=0.995, help='EMA decay for shadow weights')
-    parser.add_argument('--save_test_results', action='store_true', default=False, help='Save test results to ./')
     parser.add_argument('--compile', action='store_true', default=False, help='Use torch.compile')
     parser.add_argument('--seed', type=int, default=None, help='Random seed (Python/NumPy/PyTorch)')
     parser.add_argument('--deterministic', action='store_true', default=False, help='Enable fully deterministic (slower) kernels')
@@ -123,8 +112,6 @@ if __name__ == '__main__':
     # -----------------------
     # Validate & normalize options
     # -----------------------
-    args.label_len = args.seq_len
-
     # Derive dataset periods
     args.dataset = args.dataset.lower()
     if args.dataset in ('etth1', 'etth2', 'traffic', 'electricity'):

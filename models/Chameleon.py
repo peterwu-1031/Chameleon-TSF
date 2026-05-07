@@ -84,6 +84,8 @@ class ChameleonEncoder(nn.Module):
                             one_step=(patch_num == 1),
                             mixer=(configs.mixer and i == 0),
                             d_mixer=configs.d_mixer,
+                            mix_state_logit=configs.mix_state_logit,
+                            gamma_logit=configs.gamma_logit,
                         ),
                         "drop": nn.Dropout(configs.enc_dropout),
                         "ffn": FFN(configs.d_model, configs.expand, configs.dropout) if self.use_ffn else None,

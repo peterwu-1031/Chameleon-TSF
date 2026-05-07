@@ -58,6 +58,15 @@ class Exp_Long_Term_Forecast(Exp_Basic):
                 new_sd = {('module.' + k): v for k, v in state_dict.items()}
             target.load_state_dict(new_sd)
 
+    @staticmethod
+    def _set_mixer_trainable(model: nn.Module, trainable: bool) -> None:
+        target = model.module if hasattr(model, "module") else model
+        for module in target.modules():
+            if hasattr(module, "set_mixer_trainable"):
+                module.set_mixer_trainable(trainable)
+            if hasattr(module, "set_mixer_active"):
+                module.set_mixer_active(trainable)
+
     def vali(self, vali_loader):
         # Accumulate numerators/denominator to avoid bias from unequal last batch
         mse_num = 0.0
@@ -121,6 +130,7 @@ class Exp_Long_Term_Forecast(Exp_Basic):
         except Exception:
             pass
         criterion = self.loss_fn if hasattr(self, 'loss_fn') else nn.L1Loss()
+
         # split params to avoid decaying biases/norm
         decay, no_decay = [], []
         for n, p in self.model.named_parameters():

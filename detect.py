@@ -1,3 +1,27 @@
+"""
+Quick detector/visualizer for periodic structure in a multivariate CSV time series.
+
+How to run:
+    python detect.py <csv_path> [output_image] [max_len] [max_p] [max_lag]
+
+Arguments:
+    csv_path     Required path to input CSV. The script uses all columns except the first one.
+    output_image Optional output figure path. Default: <csv_stem>_detect.png
+    max_len      Optional max number of rows to read from CSV (default: 20000).
+    max_p        Optional max candidate period P for the bottom error curve (default: 500).
+    max_lag      Optional max lag shown in autocorrelation subplot (default: 500).
+
+How to interpret the 4 panels:
+    1) Time panel: a slice of one selected channel in the time domain.
+    2) Frequency panel: FFT magnitude (positive frequencies only).
+    3) Autocorrelation panel: repeating structure over lag.
+    4) Error-vs-P panel: lower error suggests a better period length P.
+
+Notes:
+    - Axes keep only labels (no tick marks/text) for a clean visual.
+    - Figure width/time window auto-adjust to data size.
+"""
+
 import os
 import numpy as np
 import pandas as pd
@@ -11,7 +35,8 @@ if len(sys.argv) < 2:
 input_path = sys.argv[1]
 output_path = sys.argv[2] if len(sys.argv) > 2 else None
 max_len = int(sys.argv[3]) if len(sys.argv) > 3 else 20000
-max_p = int(sys.argv[4]) if len(sys.argv) > 4 else 168 * 3
+max_p = int(sys.argv[4]) if len(sys.argv) > 4 else 500
+max_lag = int(sys.argv[5]) if len(sys.argv) > 5 else 500
 
 if output_path is None:
     stem = os.path.splitext(os.path.basename(input_path))[0]
@@ -21,11 +46,21 @@ read_rows = None if max_len <= 0 else max_len
 data = pd.read_csv(input_path, nrows=read_rows).values[:, 1:].astype(np.float32)
 
 I = 0
-T0 = 1000
-T1 = 2680
+n_rows = data.shape[0]
 
-# Create 2x2 subplots
-fig, (ax1, ax2, ax3, ax4) = plt.subplots(4, 1, figsize=(14, 6), gridspec_kw={'height_ratios': [1, 2, 2, 2]})
+# Auto-select a visible time window based on available length.
+time_window = min(1680, n_rows)
+T0 = max(0, (n_rows - time_window) // 2)
+T1 = T0 + time_window
+
+# Auto-scale figure size with data length for readability.
+fig_width = float(np.clip(8.0 + n_rows / 4000.0, 10.0, 18.0))
+fig, (ax1, ax2, ax3, ax4) = plt.subplots(
+    4,
+    1,
+    figsize=(fig_width, 6.5),
+    gridspec_kw={'height_ratios': [1, 2, 2, 2]},
+)
 
 def plot_data(data, ax_time, ax_freq, ax_auto, ax_ours, title_prefix):
     # Set colors based on dataset
@@ -33,11 +68,8 @@ def plot_data(data, ax_time, ax_freq, ax_auto, ax_ours, title_prefix):
     
     # Time series subplot
     ax_time.plot(data[T0:T1, I], color=color)
-    ax_time.set_title(f'{title_prefix} - Part of Time Series')
     ax_time.set_xlabel('Time')
     ax_time.set_ylabel('Value')
-    ax_time.set_xticklabels([])
-    ax_time.set_yticklabels([])
     
     full_time_series = data[:, I]
     
@@ -50,7 +82,6 @@ def plot_data(data, ax_time, ax_freq, ax_auto, ax_ours, title_prefix):
     positive_freq_idx = frequencies >= 0
     ax_freq.plot(frequencies[positive_freq_idx], magnitude[positive_freq_idx], color=color)
 
-    ax_freq.set_title(f'{title_prefix} - Frequency Domain Magnitude')
     ax_freq.set_xlabel('Frequency')
     ax_freq.set_ylabel('Magnitude')
 
@@ -59,12 +90,11 @@ def plot_data(data, ax_time, ax_freq, ax_auto, ax_ours, title_prefix):
     autocorr = autocorr[n-1:]  # Take only positive lags
     autocorr = autocorr / autocorr[0]  # Normalize
     
-    # Plot autocorrelation up to lag 500
-    max_lag = min(500, len(autocorr))
-    lags = np.arange(max_lag)
-    ax_auto.plot(lags, autocorr[:max_lag], color=color)
+    # Plot autocorrelation up to requested lag.
+    max_lag_eff = min(max_lag, len(autocorr))
+    lags = np.arange(max_lag_eff)
+    ax_auto.plot(lags, autocorr[:max_lag_eff], color=color)
     
-    ax_auto.set_title(f'{title_prefix} - Autocorrelation Function')
     ax_auto.set_xlabel('Lag')
     ax_auto.set_ylabel('Autocorrelation')
 
@@ -106,20 +136,15 @@ def plot_data(data, ax_time, ax_freq, ax_auto, ax_ours, title_prefix):
         errs.append(err)
 
     ax_ours.plot(ps, errs, color=color)
-
-    # Find minimum error points for annotation
-    min_idx = np.argmin(errs)
-    min_p = ps[min_idx]
-    min_err = errs[min_idx]
-    
-    ax_ours.set_title(f'{title_prefix} - Errors of Using Previous P Points to Predict Next P Points')
     ax_ours.set_xlabel('Lag (P)')
     ax_ours.set_ylabel('Error')
-    
-    ax_auto.set_xticklabels([])
-    ax_auto.set_yticklabels([])
-    # ax_ours.set_xticklabels([])
-    # ax_ours.set_yticklabels([])
+
+    # Keep only axis labels; remove ticks/tick labels and any grid-style markings.
+    for ax in (ax_time, ax_freq, ax_auto, ax_ours):
+        ax.set_xticks([])
+        ax.set_yticks([])
+        ax.tick_params(which='both', length=0)
+        ax.grid(False)
 
 plot_data(data, ax1, ax2, ax3, ax4, input_path)
 

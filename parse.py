@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-single_log_best_range.py
+parse.py
 
 Parse ONE training log .txt (like your example), and for a given metric (mse|mae)
 and a grid of epoch budgets K, report which K values achieve the best (lowest) metric.
@@ -83,7 +83,7 @@ def merge_contiguous(sorted_keys: List[int]) -> List[Tuple[int, int]]:
         return []
     ranges = []
     start = prev = sorted_keys[0]
-    # infer step from keys if uniform; fallback step=1
+    # Infer adjacency by the smallest observed step in the K grid (fallback: 1).
     step = min((b - a) for a, b in zip(sorted_keys, sorted_keys[1:])) if len(sorted_keys) > 1 else 1
     for k in sorted_keys[1:]:
         if k - prev == step:
@@ -154,7 +154,8 @@ def main():
     avg_val = mean(run_avgs)
     std_val = stdev(run_avgs) if len(run_avgs) >= 2 else 0.0
 
-    # For each K, aggregate across runs (last saved up to K) and pick K with min average
+    # For each K, aggregate the simulated early-stop metric across runs,
+    # then pick the K with the minimum cross-run average.
     k_to_run_vals = {}
     for K in ks:
         vals_for_K = []
@@ -184,13 +185,13 @@ def main():
     best_cross_Ks = sorted([K for K, v in k_to_avg.items() if v == best_cross_avg])
     cross_ranges = merge_contiguous(best_cross_Ks)
 
-    # print result (concise)
+    # Print concise summary.
     print(f"metric={args.metric}")
-    print(f"cross_run_best_K={best_cross_K}")  # K with smallest cross-run average
+    print(f"cross_run_best_K={best_cross_K}")  # K with the smallest cross-run average metric
     print(f"cross_run_best_avg={best_cross_avg:.9f}")
     print(f"cross_run_best_std={best_cross_std:.9f}")
     print(f"cross_run_best_Ks={best_cross_Ks}")
-    print(f"cross_run_best_ranges={cross_ranges}")  # list of (start,end), inclusive
+    print(f"cross_run_best_ranges={cross_ranges}")  # list of inclusive (start, end) ranges
 
 if __name__ == "__main__":
     main()
