@@ -16,7 +16,6 @@ for sl in 1344; do
             --ckpt_path ./checkpoints/ \
             --seq_len $sl \
             --pred_len $pl \
-            --e_layers 1 \
             --patch_len 192 \
             --patch_stride 192 \
             --d_model 192 \
@@ -25,12 +24,9 @@ for sl in 1344; do
             --decomp_kernel_size 191 \
             --norm_len 192 \
             --d_state 12 \
-            --expand 1.0 \
             --d_mixer 128 \
             --batch_size 256 \
-            --embed_dropout 0.7 \
             --dropout 0.7 \
-            --enc_dropout 0.7 \
             --epochs 40 \
             --patience 40 \
             --lr 6e-4 \
@@ -53,7 +49,6 @@ for sl in 1344; do
             --ckpt_path ./checkpoints/ \
             --seq_len $sl \
             --pred_len $pl \
-            --e_layers 1 \
             --patch_len 192 \
             --patch_stride 192 \
             --d_model 192 \
@@ -62,12 +57,9 @@ for sl in 1344; do
             --decomp_kernel_size 95 \
             --norm_len 192 \
             --d_state 12 \
-            --expand 1.0 \
             --d_mixer 32 \
             --batch_size 256 \
-            --embed_dropout 0.7 \
             --dropout 0.7 \
-            --enc_dropout 0.7 \
             --epochs 40 \
             --patience 40 \
             --lr 6e-4 \
@@ -90,7 +82,6 @@ for sl in 1344; do
             --ckpt_path ./checkpoints/ \
             --seq_len $sl \
             --pred_len $pl \
-            --e_layers 1 \
             --patch_len 336 \
             --patch_stride 336 \
             --d_model 336 \
@@ -99,19 +90,17 @@ for sl in 1344; do
             --decomp_kernel_size 49 \
             --norm_len 168 \
             --d_state 8 \
-            --expand 1.0 \
             --d_mixer 32 \
             --batch_size 128 \
             --dropout 0.4 \
-            --enc_dropout 0.4 \
-            --embed_dropout 0.4 \
             --epochs 15 \
-            --patience 20 \
+            --patience 15 \
             --lr 6e-4 \
             --min_lr 6e-5 \
             --weight_decay 2.5e-4 \
             --gamma 0.95 \
-            --loss_fn MAE
+            --loss_fn MAE \
+            --mixer
         done
     done
     for pl in 96; do
@@ -126,7 +115,6 @@ for sl in 1344; do
             --ckpt_path ./checkpoints/ \
             --seq_len $sl \
             --pred_len $pl \
-            --e_layers 1 \
             --patch_len 336 \
             --patch_stride 336 \
             --d_model 336 \
@@ -135,14 +123,11 @@ for sl in 1344; do
             --decomp_kernel_size 49 \
             --norm_len 168 \
             --d_state 8 \
-            --expand 1.0 \
             --d_mixer 32 \
             --batch_size 128 \
             --dropout 0.4 \
-            --enc_dropout 0.4 \
-            --embed_dropout 0.4 \
             --epochs 15 \
-            --patience 20 \
+            --patience 15 \
             --lr 7e-4 \
             --min_lr 7e-5 \
             --weight_decay 2.5e-4 \

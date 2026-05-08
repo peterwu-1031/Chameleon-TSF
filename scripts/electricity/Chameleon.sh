@@ -18,7 +18,6 @@ for sl in 1344; do
             --seq_len $sl \
             --pred_len $pl \
             --e_layers 2 \
-            --d_layers 0 \
             --enc_ffn \
             --patch_len 336 \
             --patch_stride 336 \
@@ -30,11 +29,10 @@ for sl in 1344; do
             --decomp_kernel_size 167 \
             --norm_len 1344 \
             --d_state 8 \
-            --expand 1.0 \
             --d_mixer 64 \
             --batch_size 16 \
-            --grad_accum 1 \
             --embed_dropout 0.0 \
+            --enc_dropout 0.5 \
             --dropout 0.5 \
             --epochs 50 \
             --patience 20 \
@@ -63,7 +61,6 @@ for sl in 1344; do
             --seq_len $sl \
             --pred_len $pl \
             --e_layers 2 \
-            --d_layers 0 \
             --enc_ffn \
             --patch_len 672 \
             --patch_stride 672 \
@@ -75,14 +72,13 @@ for sl in 1344; do
             --decomp_kernel_size 167 \
             --norm_len 1344 \
             --d_state 8 \
-            --expand 1.0 \
             --d_mixer 64 \
             --batch_size 16 \
-            --grad_accum 1 \
             --embed_dropout 0.0 \
+            --enc_dropout 0.55 \
             --dropout 0.55 \
-            --epochs 40 \
-            --patience 40 \
+            --epochs 30 \
+            --patience 30 \
             --lr 8e-4 \
             --min_lr 8e-5 \
             --gamma 0.95 \
@@ -108,7 +104,6 @@ for sl in 1344; do
             --seq_len $sl \
             --pred_len $pl \
             --e_layers 2 \
-            --d_layers 0 \
             --enc_ffn \
             --patch_len 672 \
             --patch_stride 672 \
@@ -120,11 +115,10 @@ for sl in 1344; do
             --decomp_kernel_size 167 \
             --norm_len 1344 \
             --d_state 8 \
-            --expand 1.0 \
             --d_mixer 64 \
             --batch_size 16 \
-            --grad_accum 1 \
             --embed_dropout 0.0 \
+            --enc_dropout 0.6 \
             --dropout 0.6 \
             --epochs 40 \
             --patience 40 \
@@ -153,7 +147,6 @@ for sl in 1344; do
             --seq_len $sl \
             --pred_len $pl \
             --e_layers 3 \
-            --d_layers 0 \
             --enc_ffn \
             --patch_len 672 \
             --patch_stride 672 \
@@ -165,11 +158,10 @@ for sl in 1344; do
             --decomp_kernel_size 167 \
             --norm_len 1344 \
             --d_state 6 \
-            --expand 1.0 \
             --d_mixer 256 \
             --batch_size 16 \
-            --grad_accum 1 \
             --embed_dropout 0.0 \
+            --enc_dropout 0.5 \
             --dropout 0.5 \
             --epochs 20 \
             --patience 20 \

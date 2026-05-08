@@ -18,7 +18,6 @@ for sl in 192; do
             --seq_len $sl \
             --pred_len $pl \
             --e_layers 4 \
-            --d_layers 0 \
             --enc_ffn \
             --patch_len 24 \
             --patch_stride 24 \
@@ -35,21 +34,14 @@ for sl in 192; do
             --mix_state_logit 0.0 \
             --gamma_logit 2.0 \
             --batch_size 64 \
-            --grad_accum 1 \
             --dropout 0.05 \
-            --enc_dropout 0.05 \
-            --embed_dropout 0.05 \
             --epochs 50 \
             --patience 50 \
             --lr 5e-4 \
-            --min_lr 5e-5 \
             --weight_decay 1e-6 \
-            --scheduler step \
-            --step_size 1 \
             --gamma 0.9 \
             --loss_fn Smooth_L1 \
             --beta 0.3 \
-            --ema_decay 0.995 \
             --mixer
         done
     done

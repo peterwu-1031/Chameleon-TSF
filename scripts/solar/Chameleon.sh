@@ -18,16 +18,11 @@ for sl in 1008; do
             --seq_len $sl \
             --pred_len $pl \
             --e_layers 2 \
-            --d_layers 0 \
             --revin \
             --revin_mean_jitter 0.025 \
             --revin_std_jitter 0.01 \
             --decompose ma \
-            --expand 1.0 \
             --dropout 0.05 \
-            --embed_dropout 0.05 \
-            --scheduler step \
-            --step_size 1 \
             --gamma 0.95 \
             --loss_fn Smooth_L1 \
             --mixer \
@@ -48,8 +43,48 @@ for sl in 1008; do
             --lr 9e-4 \
             --min_lr 9e-5 \
             --weight_decay 3e-5 \
+            --beta 0.05
+        done
+    done
+
+    for pl in 192; do
+        mkdir -p "./results/$dataset"
+        echo > "./results/$dataset/${model_name}_${sl}_${pl}.txt"
+        for rid in {0..9}; do
+            python -u run.py >> "./results/$dataset/${model_name}_${sl}_${pl}.txt" 2>&1 \
+            --seed "$rid" \
+            --data_path ../dataset/solar/"$dataset".csv \
+            --model_id "${model_name}_${dataset}_${sl}_${pl}_seed${rid}_new" \
+            --model $model_name \
+            --dataset $dataset \
+            --ckpt_path ./checkpoints \
+            --seq_len $sl \
+            --pred_len $pl \
+            --e_layers 3 \
+            --revin \
+            --revin_mean_jitter 0.05 \
+            --revin_std_jitter 0.02 \
+            --decompose ma \
+            --dropout 0.1 \
+            --gamma 0.95 \
+            --loss_fn Smooth_L1 \
+            --patch_len 72 \
+            --patch_stride 72 \
+            --d_model 72 \
+            --d_state 16 \
+            --d_mixer 64 \
+            --norm_len 1008 \
+            --decomp_kernel_size 143 \
+            --batch_size 256 \
+            --grad_accum 3 \
+            --epochs 40 \
+            --patience 10 \
+            --lr 1e-3 \
+            --min_lr 1e-4 \
+            --weight_decay 4e-5 \
             --beta 0.05 \
-            --ema_decay 0.995
+            --mixer \
+            --compile
         done
     done
 
@@ -67,15 +102,11 @@ for sl in 1008; do
             --seq_len $sl \
             --pred_len $pl \
             --e_layers 3 \
-            --d_layers 0 \
             --revin \
             --revin_mean_jitter 0.05 \
             --revin_std_jitter 0.02 \
             --decompose ma \
-            --expand 1.0 \
             --dropout 0.1 \
-            --scheduler step \
-            --step_size 1 \
             --gamma 0.95 \
             --loss_fn Smooth_L1 \
             --patch_len 72 \
@@ -93,7 +124,47 @@ for sl in 1008; do
             --min_lr 1e-4 \
             --weight_decay 4e-5 \
             --beta 0.05 \
-            --ema_decay 0.995 \
+            --mixer \
+            --compile
+        done
+    done
+
+    for pl in 720; do
+        mkdir -p "./results/$dataset"
+        echo > "./results/$dataset/${model_name}_${sl}_${pl}.txt"
+        for rid in {0..9}; do
+            python -u run.py >> "./results/$dataset/${model_name}_${sl}_${pl}.txt" 2>&1 \
+            --seed "$rid" \
+            --data_path ../dataset/solar/"$dataset".csv \
+            --model_id "${model_name}_${dataset}_${sl}_${pl}_seed${rid}" \
+            --model $model_name \
+            --dataset $dataset \
+            --ckpt_path ./checkpoints \
+            --seq_len $sl \
+            --pred_len $pl \
+            --e_layers 3 \
+            --revin \
+            --revin_mean_jitter 0.05 \
+            --revin_std_jitter 0.02 \
+            --decompose ma \
+            --dropout 0.1 \
+            --gamma 0.95 \
+            --loss_fn Smooth_L1 \
+            --patch_len 72 \
+            --patch_stride 72 \
+            --d_model 72 \
+            --d_state 16 \
+            --d_mixer 128 \
+            --norm_len 1008 \
+            --decomp_kernel_size 143 \
+            --batch_size 256 \
+            --grad_accum 3 \
+            --epochs 40 \
+            --patience 10 \
+            --lr 1e-3 \
+            --min_lr 1e-4 \
+            --weight_decay 4e-5 \
+            --beta 0.05 \
             --mixer \
             --compile
         done
