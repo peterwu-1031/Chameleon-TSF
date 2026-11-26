@@ -3,7 +3,7 @@ Chameleon model: patch-embed, encoder, and MLP decoder.
 
 Sections:
 - RMSNorm: Root Mean Square Layer Normalization
-- ChameleonEncoder: stack of residual Mamba blocks
+- ChameleonEncoder: residual GatedDeltaNet blocks with measurement updates
 - Decoder: residual MLP with SiLU + linear projection to pred_len
 - Model: patching, encoder, decoder, with simple instance normalization
 """
@@ -50,15 +50,15 @@ class FFN(nn.Module):
 
 class ChameleonEncoder(nn.Module):
     """
-    A stack of Mamba layers with pre-norm residual connections and SiLU.
+    GatedDeltaNet layers with measurement updates and pre-norm residuals.
 
     Args (from configs):
-        e_layers (int): number of Mamba blocks
+        e_layers (int): number of SSM blocks
         d_model (int): token/feature dimension D
         expand (float): FFN expansion ratio
-        d_state (int): Mamba state dimension (defaults to ceil(seq_len/patch_len))
+        d_state (int): SSM state dimension (defaults to ceil(seq_len/patch_len))
         d_mixer (int): mixer/channel-mixing dimension (defaults to d_model)
-        mixer (bool): enable channel mixing in the first block
+        mixer (int): number of first encoder layers that use the spatial mixer (0 = off)
         dropout (float)
 
     Shape:
@@ -71,26 +71,36 @@ class ChameleonEncoder(nn.Module):
         patch_num = ceil((configs.seq_len - configs.patch_len) / configs.patch_stride) + 1
         padding = configs.patch_len + configs.patch_stride * (patch_num - 1) - configs.seq_len
         self.patch_embedding = PatchEmbedding(configs.d_model, configs.patch_len, configs.patch_stride, padding, configs.embed_dropout, configs.decompose, configs.decomp_kernel_size)
-        # Mamba Blocks
+        # Temporal GatedDeltaNet blocks
         self.layers = nn.ModuleList()
         self.use_ffn = configs.enc_ffn
+        n_mixer = configs.mixer
         for i in range(configs.e_layers):
+            common = dict(
+                d_model=configs.d_model,
+                d_state=configs.d_state,
+                one_step=(patch_num == 1),
+                mixer=(i < n_mixer),
+                d_mixer=configs.d_mixer,
+                mix_state_logit=float(getattr(configs, "mix_state_logit", -2.0)),
+                gamma_logit=float(getattr(configs, "gamma_logit", -2.0)),
+            )
+            if i < n_mixer:
+                common["num_variables"] = configs.n_series
+            ssm = GatedDeltaNet(
+                **common,
+                scan_mode=configs.gdn_scan_mode,
+                chunk_size=configs.gdn_chunk_size,
+                num_patches=patch_num,
+            )
             layer = nn.ModuleDict(
-                    {
-                        "norm": RMSNorm(configs.d_model),
-                        "ssm": GatedDeltaNet(
-                            d_model=configs.d_model,
-                            d_state=configs.d_state,
-                            one_step=(patch_num == 1),
-                            mixer=(configs.mixer and i == 0),
-                            d_mixer=configs.d_mixer,
-                            mix_state_logit=configs.mix_state_logit,
-                            gamma_logit=configs.gamma_logit,
-                        ),
-                        "drop": nn.Dropout(configs.enc_dropout),
-                        "ffn": FFN(configs.d_model, configs.expand, configs.dropout) if self.use_ffn else None,
-                    }
-                )
+                {
+                    "norm": RMSNorm(configs.d_model),
+                    "ssm": ssm,
+                    "drop": nn.Dropout(configs.enc_dropout),
+                    "ffn": FFN(configs.d_model, configs.expand, configs.dropout) if self.use_ffn else None,
+                }
+            )
             self.layers.append(layer)
 
     def forward(self, x: torch.Tensor):
@@ -113,26 +123,13 @@ class ChameleonEncoder(nn.Module):
         return x
 
 
-class DropPath(nn.Module):
-    def __init__(self, drop_prob: float = 0.0):
-        super().__init__()
-        self.drop_prob = float(drop_prob)
-
-    def forward(self, x):
-        if (not self.training) or self.drop_prob == 0.0:
-            return x
-        keep = 1.0 - self.drop_prob
-        shape = (x.shape[0],) + (1,) * (x.ndim - 1)
-        mask = (torch.rand(shape, device=x.device) < keep).to(x.dtype)
-        return x * mask / keep
 
 
 class Decoder(nn.Module):
-    def __init__(self, enc_dim, pred_len, d_layers, dropout, drop_path: float):
+    def __init__(self, enc_dim, pred_len, d_layers, dropout):
         super().__init__()
         self.flatten = nn.Flatten(start_dim=-2)
         self.layers = nn.ModuleList()
-        self.drop_path = DropPath(drop_path)
         for _ in range(d_layers):
             layer = nn.Sequential(
                 RMSNorm(enc_dim),
@@ -150,7 +147,7 @@ class Decoder(nn.Module):
         x = self.flatten(x)
 
         for layer in self.layers:
-            x = x + self.drop_path(layer(x))
+            x = x + layer(x)
 
         return self.pred_head(x)
 
@@ -172,7 +169,6 @@ class Model(nn.Module):
             configs.pred_len,
             configs.d_layers,
             configs.dropout,
-            drop_path=configs.drop_path,
         )
         self.seq_len = configs.seq_len
 
@@ -182,8 +178,7 @@ class Model(nn.Module):
             with torch.no_grad():
                 tail = x[:, -self.norm_len:, :]
                 mean = tail.mean(dim=1, keepdim=True)
-                std = tail.std(dim=1, keepdim=True)
-                std = std.clamp_min(1e-6)
+                std = tail.std(dim=1, keepdim=True).clamp_min(1e-6)
                 if self.training:
                     mean = mean + self.configs.revin_mean_jitter * torch.randn_like(mean)
                     std  = std * torch.exp(self.configs.revin_std_jitter * torch.randn_like(std))

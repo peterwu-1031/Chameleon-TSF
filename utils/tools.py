@@ -1,15 +1,4 @@
-"""
-Lightweight sequential scan kernels optimized for torch.compile, plus utilities.
-
-Classes:
-- Scan_ewmul: elementwise A over features, no cross-series K.
-- Scan_matewmul: elementwise A with cross-series K over V.
-- Scan_matmul: per-series SxS mixer, no cross-series K.
-- Scan_matmatmul: per-series SxS mixer with cross-series K.
-- EarlyStopping: validation-loss monitor that saves the best checkpoint
-- EMA: Exponential Moving Average for model weights
-"""
-
+"""Temporal recurrence, validation checkpoint selection, and EMA weights."""
 import numpy as np
 import os
 import torch
@@ -18,9 +7,9 @@ import torch.nn as nn
 
 def _unwrap_model(model: nn.Module) -> nn.Module:
     """Return the underlying module if wrapped in DataParallel/DDP; else the model itself."""
-    if hasattr(model, 'module'):
-        return model.module
-    return model
+    return getattr(model, 'module', model)
+
+
 
 
 class Scan_matmul(nn.Module):

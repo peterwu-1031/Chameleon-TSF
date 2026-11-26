@@ -2,39 +2,27 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from math import log
-from typing import Optional, Tuple
+from typing import Tuple
 
 
 class Decompose(nn.Module):
     """
-    Decompose x into (seasonal, trend) with MA or Gaussian smoothing.
+    Decompose x into residual and trend with moving-average smoothing.
     GPU-optimized: single conv over flattened (B·V) batch; cached kernels.
-    x: [B, V, T]  -> returns seasonal, trend: [B, V, T]
+    x: [B, V, T]  -> returns residual, trend: [B, V, T]
     """
-    def __init__(self, kernel_size: int, kernel: str = "ma", sigma: Optional[float] = None):
+    def __init__(self, kernel_size: int):
         super().__init__()
         if kernel_size < 1:
             raise ValueError("kernel_size must be >= 1")
         self.kernel_size = int(kernel_size)
-        self.kernel = kernel.lower()
-        self.sigma = sigma
 
         # Prebuild and cache kernel in fp32; cast at runtime to x.dtype
         K = self.kernel_size
         if K == 1:
             self.register_buffer("kernel1d", torch.ones(1, 1, 1))  # unused
         else:
-            if self.kernel == "ma":
-                k = torch.ones(K, dtype=torch.float32) / K
-            elif self.kernel == "gaussian":
-                # σ matched to MA smoothness; set your own if you prefer sharper/softer.
-                sigma_eff = float(self.sigma) if self.sigma is not None else (min((K - 1) / (12.0**0.5), K / 4.0))
-                center = (K - 1) / 2.0
-                i = torch.arange(K, dtype=torch.float32)
-                k = torch.exp(-0.5 * ((i - center) / sigma_eff) ** 2)
-                k = k / k.sum().clamp_min(1e-12)
-            else:
-                raise ValueError("kernel must be 'ma' or 'gaussian'")
+            k = torch.ones(K, dtype=torch.float32) / K
             self.register_buffer("kernel1d", k.view(1, 1, K))  # shape [1,1,K]
 
         # Precompute asymmetric padding to preserve length for any K
@@ -64,8 +52,8 @@ class Decompose(nn.Module):
 
         # Restore shape
         trend = trend_flat.reshape(B, V, T)  # [B,V,T]
-        seasonal = x - trend
-        return seasonal, trend
+        residual = x - trend
+        return residual, trend
 
 
 """
@@ -110,7 +98,7 @@ class PatchEmbedding(nn.Module):
         # Decomposition
         self.use_decompose = decompose != "none"
         if self.use_decompose:
-            self.decompose = Decompose(kernel_size=decomp_kernel_size, kernel=decompose)
+            self.decompose = Decompose(kernel_size=decomp_kernel_size)
         # Patching
         self.patch_len = patch_len
         self.stride = stride

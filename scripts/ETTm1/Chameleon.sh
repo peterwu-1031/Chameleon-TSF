@@ -1,166 +1,144 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
-model_name=Chameleon
-dataset=ETTm1
+mkdir -p results/ETTm1
 
-
-for sl in 1344; do
-    for pl in 720; do
-        mkdir -p ./results/$dataset/
-        echo > ./results/$dataset/$model_name'_'$sl'_'$pl'.txt'
-        for rid in {0..9} ; do
-            python -u run.py >> ./results/$dataset/$model_name'_'$sl'_'$pl'.txt' 2>&1 \
-            --seed $rid \
-            --data_path ../dataset/ETT/"$dataset".csv \
-            --model_id "$model_name"_"$dataset"_"$sl"_"$pl" \
-            --model $model_name \
-            --dataset $dataset \
-            --ckpt_path ./checkpoints/ \
-            --seq_len $sl \
-            --pred_len $pl \
-            --e_layers 3 \
-            --d_layers 2 \
-            --patch_len 192 \
-            --patch_stride 192 \
-            --d_model 192 \
-            --revin \
-            --decompose ma \
-            --decomp_kernel_size 95 \
-            --norm_len 192 \
-            --d_state 4 \
-            --expand 1.0 \
-            --d_mixer 32 \
-            --batch_size 256 \
-            --dropout 0.2 \
-            --enc_dropout 0.4 \
-            --drop_path 0.2 \
-            --epochs 10 \
-            --patience 10 \
-            --lr 1.3e-4 \
-            --min_lr 1.3e-5 \
-            --weight_decay 4e-4 \
-            --gamma 0.95 \
-            --loss_fn MAE \
-            --mixer
-        done
+for seq_len in 672; do
+  for pred_len in 96; do
+    for seed in {0..4}; do
+      python -u run.py \
+        --model_id "Chameleon_ETTm1_${seq_len}_${pred_len}_final_seed${seed}" \
+        --dataset ETTm1 \
+        --seed "$seed" \
+        --data_path ../dataset/ETT/ETTm1.csv \
+        --seq_len "$seq_len" \
+        --pred_len "$pred_len" \
+        --e_layers 2 \
+        --dropout 0.3 \
+        --mixer 1 \
+        --norm_len 96 \
+        --revin \
+        --revin_std_jitter 0.01 \
+        --decompose ma \
+        --decomp_kernel_size 97 \
+        --patch_len 96 \
+        --d_state 8 \
+        --d_mixer 32 \
+        --d_layers 1 \
+        --enc_dropout 0.05 \
+        --epochs 5 \
+        --patience 5 \
+        --weight_decay 1e-05 \
+        --gamma 1.0 \
+        --batch_size 272 \
+        --lr 0.0009 \
+        --min_lr 9e-05 \
+        --loss_fn MAE \
+        "$@" >> "results/ETTm1/Chameleon_${seq_len}_${pred_len}_final.txt" 2>&1
     done
+  done
 done
 
+for seq_len in 672; do
+  for pred_len in 192; do
+    for seed in {0..4}; do
+      python -u run.py \
+        --model_id "Chameleon_ETTm1_${seq_len}_${pred_len}_final_seed${seed}" \
+        --dataset ETTm1 \
+        --seed "$seed" \
+        --data_path ../dataset/ETT/ETTm1.csv \
+        --seq_len "$seq_len" \
+        --pred_len "$pred_len" \
+        --e_layers 3 \
+        --dropout 0.15 \
+        --mixer 1 \
+        --norm_len 96 \
+        --revin \
+        --decompose ma \
+        --decomp_kernel_size 97 \
+        --patch_len 96 \
+        --d_state 4 \
+        --d_mixer 64 \
+        --d_layers 2 \
+        --enc_dropout 0.1 \
+        --patience 10 \
+        --weight_decay 2.5e-05 \
+        --gamma 1.0 \
+        --batch_size 512 \
+        --lr 0.0009 \
+        --min_lr 9e-05 \
+        --loss_fn MAE \
+        "$@" >> "results/ETTm1/Chameleon_${seq_len}_${pred_len}_final.txt" 2>&1
+    done
+  done
+done
 
-for sl in 672; do
-    for pl in 336; do
-        mkdir -p ./results/$dataset/
-        echo > ./results/$dataset/$model_name'_'$sl'_'$pl'.txt'
-        for rid in {0..9} ; do
-            python -u run.py >> ./results/$dataset/$model_name'_'$sl'_'$pl'.txt' 2>&1 \
-            --seed $rid \
-            --data_path ../dataset/ETT/"$dataset".csv \
-            --model_id "$model_name"_"$dataset"_"$sl"_"$pl" \
-            --model $model_name \
-            --dataset $dataset \
-            --ckpt_path ./checkpoints/ \
-            --seq_len $sl \
-            --pred_len $pl \
-            --e_layers 3 \
-            --d_layers 2 \
-            --patch_len 96 \
-            --patch_stride 96 \
-            --d_model 96 \
-            --revin \
-            --decompose ma \
-            --decomp_kernel_size 95 \
-            --norm_len 96 \
-            --d_state 4 \
-            --expand 1.0 \
-            --d_mixer 64 \
-            --batch_size 512 \
-            --dropout 0.15 \
-            --enc_dropout 0.1 \
-            --epochs 10 \
-            --patience 10 \
-            --lr 8e-4 \
-            --min_lr 8e-5 \
-            --weight_decay 3e-5 \
-            --gamma 1.0 \
-            --loss_fn MAE \
-            --mixer
-        done
+for seq_len in 672; do
+  for pred_len in 336; do
+    for seed in {0..4}; do
+      python -u run.py \
+        --model_id "Chameleon_ETTm1_${seq_len}_${pred_len}_final_seed${seed}" \
+        --dataset ETTm1 \
+        --seed "$seed" \
+        --data_path ../dataset/ETT/ETTm1.csv \
+        --seq_len "$seq_len" \
+        --pred_len "$pred_len" \
+        --e_layers 3 \
+        --dropout 0.15 \
+        --mixer 1 \
+        --norm_len 96 \
+        --revin \
+        --revin_mean_jitter 0.15 \
+        --revin_std_jitter 0.03 \
+        --decompose ma \
+        --decomp_kernel_size 97 \
+        --patch_len 96 \
+        --d_state 4 \
+        --d_mixer 64 \
+        --d_layers 2 \
+        --enc_dropout 0.1 \
+        --patience 10 \
+        --weight_decay 3e-05 \
+        --gamma 1.0 \
+        --batch_size 512 \
+        --lr 0.0008 \
+        --min_lr 8e-05 \
+        --loss_fn MAE \
+        "$@" >> "results/ETTm1/Chameleon_${seq_len}_${pred_len}_final.txt" 2>&1
     done
-    for pl in 192; do
-        mkdir -p ./results/$dataset/
-        echo > ./results/$dataset/$model_name'_'$sl'_'$pl'.txt'
-        for rid in {0..9} ; do
-            python -u run.py >> ./results/$dataset/$model_name'_'$sl'_'$pl'.txt' 2>&1 \
-            --seed $rid \
-            --data_path ../dataset/ETT/"$dataset".csv \
-            --model_id "$model_name"_"$dataset"_"$sl"_"$pl" \
-            --model $model_name \
-            --dataset $dataset \
-            --ckpt_path ./checkpoints/ \
-            --seq_len $sl \
-            --pred_len $pl \
-            --e_layers 3 \
-            --d_layers 2 \
-            --patch_len 96 \
-            --patch_stride 96 \
-            --d_model 96 \
-            --revin \
-            --decompose ma \
-            --decomp_kernel_size 95 \
-            --norm_len 96 \
-            --d_state 4 \
-            --expand 1.0 \
-            --d_mixer 64 \
-            --batch_size 512 \
-            --dropout 0.15 \
-            --enc_dropout 0.1 \
-            --epochs 10 \
-            --patience 10 \
-            --lr 8e-4 \
-            --min_lr 8e-5 \
-            --weight_decay 2.5e-5 \
-            --gamma 1.0 \
-            --loss_fn MAE \
-            --mixer
-        done
+  done
+done
+
+for seq_len in 1344; do
+  for pred_len in 720; do
+    for seed in {0..4}; do
+      python -u run.py \
+        --model_id "Chameleon_ETTm1_${seq_len}_${pred_len}_final_seed${seed}" \
+        --dataset ETTm1 \
+        --seed "$seed" \
+        --data_path ../dataset/ETT/ETTm1.csv \
+        --seq_len "$seq_len" \
+        --pred_len "$pred_len" \
+        --e_layers 3 \
+        --dropout 0.15 \
+        --mixer 1 \
+        --norm_len 192 \
+        --revin \
+        --decompose ma \
+        --decomp_kernel_size 97 \
+        --patch_len 192 \
+        --d_state 4 \
+        --d_mixer 32 \
+        --d_layers 2 \
+        --enc_dropout 0.4 \
+        --patience 10 \
+        --weight_decay 0.0004 \
+        --gamma 0.95 \
+        --batch_size 256 \
+        --lr 0.00012 \
+        --min_lr 1.2e-05 \
+        --loss_fn MAE \
+        "$@" >> "results/ETTm1/Chameleon_${seq_len}_${pred_len}_final.txt" 2>&1
     done
-    for pl in 96; do
-        mkdir -p ./results/$dataset/
-        echo > ./results/$dataset/$model_name'_'$sl'_'$pl'.txt'
-        for rid in {0..9} ; do
-            python -u run.py >> ./results/$dataset/$model_name'_'$sl'_'$pl'.txt' 2>&1 \
-            --seed $rid \
-            --data_path ../dataset/ETT/"$dataset".csv \
-            --model_id "$model_name"_"$dataset"_"$sl"_"$pl" \
-            --model $model_name \
-            --dataset $dataset \
-            --ckpt_path ./checkpoints/ \
-            --seq_len $sl \
-            --pred_len $pl \
-            --e_layers 1 \
-            --d_layers 1 \
-            --patch_len 96 \
-            --patch_stride 96 \
-            --d_model 96 \
-            --revin \
-            --decompose ma \
-            --decomp_kernel_size 191 \
-            --norm_len 96 \
-            --d_state 4 \
-            --expand 1.0 \
-            --d_mixer 16 \
-            --batch_size 256 \
-            --dropout 0.3 \
-            --enc_dropout 0.05 \
-            --epochs 5 \
-            --patience 5 \
-            --lr 1.2e-3 \
-            --min_lr 1.2e-4 \
-            --weight_decay 2.5e-5 \
-            --gamma 0.8 \
-            --loss_fn MAE \
-            --beta 0.0 \
-            --mixer
-        done
-    done
+  done
 done

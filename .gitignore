@@ -1,1 +1,6 @@
+__pycache__/
+*.py[cod]
 checkpoints/
+*.pth
+.venv/
+.DS_Store

@@ -23,16 +23,12 @@ data_dict = {
     'etth2': Dataset_ETT_hour,
     'ettm1': Dataset_ETT_minute,
     'ettm2': Dataset_ETT_minute,
-    'ili': Dataset_Custom,
     'solar': Dataset_Solar,
     'traffic': Dataset_Custom,
-    'weather': Dataset_Custom,
     'electricity': Dataset_Custom,
-    'exchange': Dataset_Custom,
     'double-pendulum': Dataset_Custom,
+    'lorenz-coupled': Dataset_Custom,
     'pems03': Dataset_PEMS_NPZ,
-    'pems04': Dataset_PEMS_NPZ,
-    'pems07': Dataset_PEMS_NPZ,
     'pems08': Dataset_PEMS_NPZ,
 }
 
@@ -44,13 +40,12 @@ def data_provider(args, flag):
         shuffle_flag = False
     else:
         shuffle_flag = True
-        
-    # When cudagraphs are enabled (mixer=False + compile=True), require fixed batch shapes.
-    drop_last = (args.compile and (not args.mixer))
+
+    drop_last = False
     batch_size = args.batch_size
     pin_memory = True
 
-    data_set = Data(
+    data_kwargs = dict(
         root_path='',
         data_path=args.data_path,
         flag=flag,
@@ -59,6 +54,7 @@ def data_provider(args, flag):
         target='OT',
         freq='h',
     )
+    data_set = Data(**data_kwargs)
     # Distributed sampler if process group initialized
     sampler = None
     if (dist is not None) and dist.is_available() and dist.is_initialized():

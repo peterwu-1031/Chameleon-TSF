@@ -1,143 +1,132 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
-model_name=Chameleon
-dataset=ETTm2
+mkdir -p results/ETTm2
 
-for sl in 1344; do
-    for pl in 720; do
-        mkdir -p ./results/$dataset/
-        echo > ./results/$dataset/$model_name'_'$sl'_'$pl'.txt'
-        for rid in {0..9} ; do
-            python -u run.py >> ./results/$dataset/$model_name'_'$sl'_'$pl'.txt' 2>&1 \
-            --seed $rid \
-            --data_path ../dataset/ETT/"$dataset".csv \
-            --model_id "$model_name"_"$dataset"_"$sl"_"$pl" \
-            --model $model_name \
-            --dataset $dataset \
-            --ckpt_path ./checkpoints/ \
-            --seq_len $sl \
-            --pred_len $pl \
-            --e_layers 3 \
-            --patch_len 96 \
-            --patch_stride 96 \
-            --d_model 96 \
-            --revin \
-            --decompose ma \
-            --decomp_kernel_size 191 \
-            --norm_len 96 \
-            --d_state 8 \
-            --d_mixer 64 \
-            --batch_size 128 \
-            --dropout 0.1 \
-            --epochs 5 \
-            --patience 5 \
-            --lr 2e-4 \
-            --weight_decay 1.5e-4 \
-            --gamma 1.0 \
-            --loss_fn MAE \
-            --mixer
-        done
+for seq_len in 1344; do
+  for pred_len in 96; do
+    for seed in {0..4}; do
+      python -u run.py \
+        --model_id "Chameleon_ETTm2_${seq_len}_${pred_len}_final_seed${seed}" \
+        --dataset ETTm2 \
+        --seed "$seed" \
+        --data_path ../dataset/ETT/ETTm2.csv \
+        --seq_len "$seq_len" \
+        --pred_len "$pred_len" \
+        --e_layers 3 \
+        --dropout 0.15 \
+        --mixer 1 \
+        --norm_len 96 \
+        --revin \
+        --decompose ma \
+        --decomp_kernel_size 97 \
+        --patch_len 96 \
+        --d_state 8 \
+        --d_mixer 64 \
+        --epochs 5 \
+        --patience 5 \
+        --weight_decay 0.0001 \
+        --gamma 1.0 \
+        --batch_size 128 \
+        --lr 0.0005 \
+        --loss_fn MAE \
+        "$@" >> "results/ETTm2/Chameleon_${seq_len}_${pred_len}_final.txt" 2>&1
     done
-    for pl in 336; do
-        mkdir -p ./results/$dataset/
-        echo > ./results/$dataset/$model_name'_'$sl'_'$pl'.txt'
-        for rid in {0..9} ; do
-            python -u run.py >> ./results/$dataset/$model_name'_'$sl'_'$pl'.txt' 2>&1 \
-            --seed $rid \
-            --data_path ../dataset/ETT/"$dataset".csv \
-            --model_id "$model_name"_"$dataset"_"$sl"_"$pl" \
-            --model $model_name \
-            --dataset $dataset \
-            --ckpt_path ./checkpoints/ \
-            --seq_len $sl \
-            --pred_len $pl \
-            --e_layers 3 \
-            --patch_len 96 \
-            --patch_stride 96 \
-            --d_model 96 \
-            --revin \
-            --decompose ma \
-            --decomp_kernel_size 95 \
-            --norm_len 96 \
-            --d_state 8 \
-            --d_mixer 64 \
-            --batch_size 128 \
-            --dropout 0.1 \
-            --epochs 5 \
-            --patience 5 \
-            --lr 4e-4 \
-            --weight_decay 1.2e-4 \
-            --gamma 1.0 \
-            --loss_fn MAE \
-            --mixer
-        done
+  done
+done
+
+for seq_len in 1344; do
+  for pred_len in 192; do
+    for seed in {0..4}; do
+      python -u run.py \
+        --model_id "Chameleon_ETTm2_${seq_len}_${pred_len}_final_seed${seed}" \
+        --dataset ETTm2 \
+        --seed "$seed" \
+        --data_path ../dataset/ETT/ETTm2.csv \
+        --seq_len "$seq_len" \
+        --pred_len "$pred_len" \
+        --e_layers 3 \
+        --dropout 0.2 \
+        --mixer 1 \
+        --norm_len 96 \
+        --revin \
+        --decompose ma \
+        --decomp_kernel_size 97 \
+        --patch_len 96 \
+        --d_state 8 \
+        --d_mixer 64 \
+        --epochs 5 \
+        --patience 5 \
+        --weight_decay 9e-05 \
+        --gamma 1.0 \
+        --batch_size 128 \
+        --lr 0.00045 \
+        --loss_fn MAE \
+        "$@" >> "results/ETTm2/Chameleon_${seq_len}_${pred_len}_final.txt" 2>&1
     done
-    for pl in 192; do
-        mkdir -p ./results/$dataset/
-        echo > ./results/$dataset/$model_name'_'$sl'_'$pl'.txt'
-        for rid in {0..9} ; do
-            python -u run.py >> ./results/$dataset/$model_name'_'$sl'_'$pl'.txt' 2>&1 \
-            --seed $rid \
-            --data_path ../dataset/ETT/"$dataset".csv \
-            --model_id "$model_name"_"$dataset"_"$sl"_"$pl" \
-            --model $model_name \
-            --dataset $dataset \
-            --ckpt_path ./checkpoints/ \
-            --seq_len $sl \
-            --pred_len $pl \
-            --e_layers 3 \
-            --patch_len 96 \
-            --patch_stride 96 \
-            --d_model 96 \
-            --revin \
-            --decompose ma \
-            --decomp_kernel_size 95 \
-            --norm_len 96 \
-            --d_state 8 \
-            --d_mixer 64 \
-            --batch_size 128 \
-            --dropout 0.2 \
-            --epochs 5 \
-            --patience 5 \
-            --lr 5e-4 \
-            --weight_decay 7e-5 \
-            --gamma 1.0 \
-            --loss_fn MAE \
-            --mixer
-        done
+  done
+done
+
+for seq_len in 1344; do
+  for pred_len in 336; do
+    for seed in {0..4}; do
+      python -u run.py \
+        --model_id "Chameleon_ETTm2_${seq_len}_${pred_len}_final_seed${seed}" \
+        --dataset ETTm2 \
+        --seed "$seed" \
+        --data_path ../dataset/ETT/ETTm2.csv \
+        --seq_len "$seq_len" \
+        --pred_len "$pred_len" \
+        --e_layers 3 \
+        --dropout 0.1 \
+        --mixer 1 \
+        --norm_len 96 \
+        --revin \
+        --decompose ma \
+        --decomp_kernel_size 97 \
+        --patch_len 96 \
+        --d_state 8 \
+        --d_mixer 64 \
+        --epochs 5 \
+        --patience 5 \
+        --weight_decay 0.00015 \
+        --gamma 1.0 \
+        --batch_size 128 \
+        --lr 0.0004 \
+        --loss_fn MAE \
+        "$@" >> "results/ETTm2/Chameleon_${seq_len}_${pred_len}_final.txt" 2>&1
     done
-    for pl in 96; do
-        mkdir -p ./results/$dataset/
-        echo > ./results/$dataset/$model_name'_'$sl'_'$pl'.txt'
-        for rid in {0..9} ; do
-            python -u run.py >> ./results/$dataset/$model_name'_'$sl'_'$pl'.txt' 2>&1 \
-            --seed $rid \
-            --data_path ../dataset/ETT/"$dataset".csv \
-            --model_id "$model_name"_"$dataset"_"$sl"_"$pl" \
-            --model $model_name \
-            --dataset $dataset \
-            --ckpt_path ./checkpoints/ \
-            --seq_len $sl \
-            --pred_len $pl \
-            --e_layers 3 \
-            --patch_len 96 \
-            --patch_stride 96 \
-            --d_model 96 \
-            --revin \
-            --decompose ma \
-            --decomp_kernel_size 95 \
-            --norm_len 96 \
-            --d_state 8 \
-            --d_mixer 64 \
-            --batch_size 128 \
-            --dropout 0.15 \
-            --epochs 5 \
-            --patience 5 \
-            --lr 5e-4 \
-            --weight_decay 8e-5 \
-            --gamma 0.95 \
-            --loss_fn MAE \
-            --mixer
-        done
+  done
+done
+
+for seq_len in 1344; do
+  for pred_len in 720; do
+    for seed in {0..4}; do
+      python -u run.py \
+        --model_id "Chameleon_ETTm2_${seq_len}_${pred_len}_final_seed${seed}" \
+        --dataset ETTm2 \
+        --seed "$seed" \
+        --data_path ../dataset/ETT/ETTm2.csv \
+        --seq_len "$seq_len" \
+        --pred_len "$pred_len" \
+        --e_layers 3 \
+        --dropout 0.1 \
+        --mixer 1 \
+        --norm_len 96 \
+        --revin \
+        --decompose ma \
+        --decomp_kernel_size 193 \
+        --patch_len 96 \
+        --d_state 8 \
+        --d_mixer 64 \
+        --epochs 5 \
+        --patience 5 \
+        --weight_decay 0.0002 \
+        --gamma 1.0 \
+        --batch_size 128 \
+        --lr 0.0002 \
+        --loss_fn MAE \
+        "$@" >> "results/ETTm2/Chameleon_${seq_len}_${pred_len}_final.txt" 2>&1
     done
+  done
 done

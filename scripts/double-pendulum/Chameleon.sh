@@ -1,48 +1,72 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
-model_name=Chameleon
-dataset=double-pendulum
+mkdir -p results/double-pendulum
 
-for sl in 192; do
-    for pl in 96; do
-        mkdir -p ./results/$dataset/
-        echo > ./results/$dataset/$model_name'_'$sl'_'$pl'.txt'
-        for rid in {0..9} ; do
-            python -u run.py >> ./results/$dataset/$model_name'_'$sl'_'$pl'.txt' 2>&1 \
-            --seed $rid \
-            --data_path ../dataset/ODE/"$dataset".csv \
-            --model_id "$model_name"_"$dataset"_"$sl"_"$pl" \
-            --model $model_name \
-            --dataset $dataset \
-            --ckpt_path ./checkpoints/ \
-            --seq_len $sl \
-            --pred_len $pl \
-            --e_layers 4 \
-            --enc_ffn \
-            --patch_len 24 \
-            --patch_stride 24 \
-            --d_model 256 \
-            --expand 2.0 \
-            --revin \
-            --revin_mean_jitter 0.02 \
-            --revin_std_jitter 0.01 \
-            --decompose ma \
-            --decomp_kernel_size 25 \
-            --norm_len 192 \
-            --d_state 8 \
-            --d_mixer 256 \
-            --mix_state_logit 0.0 \
-            --gamma_logit 2.0 \
-            --batch_size 64 \
-            --dropout 0.05 \
-            --epochs 50 \
-            --patience 50 \
-            --lr 5e-4 \
-            --weight_decay 1e-6 \
-            --gamma 0.9 \
-            --loss_fn Smooth_L1 \
-            --beta 0.3 \
-            --mixer
-        done
+for seq_len in 96; do
+  for pred_len in 96; do
+    for seed in {0..4}; do
+      python -u run.py \
+        --model_id "Chameleon_double-pendulum_${seq_len}_${pred_len}_final_seed${seed}" \
+        --dataset double-pendulum \
+        --seed "$seed" \
+        --data_path ../dataset/ODE/double-pendulum.csv \
+        --seq_len "$seq_len" \
+        --pred_len "$pred_len" \
+        --e_layers 3 \
+        --dropout 0.05 \
+        --mixer 3 \
+        --patch_len 16 \
+        --d_model 256 \
+        --d_state 8 \
+        --enc_ffn \
+        --embed_dropout 0.0 \
+        --epochs 80 \
+        --weight_decay 1.5e-06 \
+        --gamma 0.95 \
+        --batch_size 64 \
+        --lr 0.0005 \
+        --mixer_lr_ratio 5.0 \
+        --mix_state_logit 0.0 \
+        --gamma_logit 1.0 \
+        --min_lr 3e-05 \
+        --loss_fn Smooth_L1 \
+        --beta 0.25 \
+        "$@" >> "results/double-pendulum/Chameleon_${seq_len}_${pred_len}_final.txt" 2>&1
     done
+  done
+done
+
+for seq_len in 96; do
+  for pred_len in 192; do
+    for seed in {0..4}; do
+      python -u run.py \
+        --model_id "Chameleon_double-pendulum_${seq_len}_${pred_len}_final_seed${seed}" \
+        --dataset double-pendulum \
+        --seed "$seed" \
+        --data_path ../dataset/ODE/double-pendulum.csv \
+        --seq_len "$seq_len" \
+        --pred_len "$pred_len" \
+        --e_layers 3 \
+        --dropout 0.05 \
+        --mixer 3 \
+        --patch_len 16 \
+        --d_model 256 \
+        --d_state 8 \
+        --enc_ffn \
+        --embed_dropout 0.0 \
+        --epochs 80 \
+        --weight_decay 1e-06 \
+        --gamma 0.95 \
+        --batch_size 64 \
+        --lr 0.0005 \
+        --mixer_lr_ratio 5.0 \
+        --mix_state_logit 0.0 \
+        --gamma_logit 1.0 \
+        --min_lr 3e-05 \
+        --loss_fn Smooth_L1 \
+        --beta 0.2 \
+        "$@" >> "results/double-pendulum/Chameleon_${seq_len}_${pred_len}_final.txt" 2>&1
+    done
+  done
 done

@@ -191,7 +191,7 @@ class Exp_Basic(object):
         # Distributed init (if torchrun provided env) and silence non-main ranks early
         self._setup_distributed()
         try:
-            if self.rank != 0:
+            if getattr(self, 'rank', 0) != 0:
                 sys.stdout = open(os.devnull, 'w')
                 sys.stderr = open(os.devnull, 'w')
         except Exception:
@@ -239,13 +239,15 @@ class Exp_Basic(object):
             except Exception:
                 pass
 
-        # Record series count if available
-        if hasattr(train_data, "data_x"):
-            self.args.n_series = train_data.data_x.shape[1]
+        # Series count for KalmanUpdate / model construction (always set before build).
+        self.args.n_series = train_data.data_x.shape[1]
 
         self._train_loader = train_loader
         self._val_loader   = val_loader
         self._test_loader  = test_loader
+        self._train_data   = train_data
+        self._val_data     = val_data
+        self._test_data    = test_data
 
         # Build model on target device
         self.model = self._build_model().to(self.device, dtype=torch.float32)
@@ -263,7 +265,6 @@ class Exp_Basic(object):
 
         self._compiled_mode = None
         self._compile_error = None
-        self._warmup_origin = "synthetic"
 
         # ---------------------- torch.compile (optional) ----------------------
         try:
@@ -328,15 +329,11 @@ class Exp_Basic(object):
 
         if self.is_main_process():
             if compiled_wrapper:
-                cg = "OFF"
-                origin = self._warmup_origin
-                print(f'Compiled with torch.compile mode="{self._compiled_mode or "unknown"}", cudagraphs={cg} (mixer={mixer_on}, warmup={origin})')
+                print(f'Compiled with torch.compile mode="{self._compiled_mode or "unknown"}"')
+            elif compile_on:
+                print("Compile failed; running in eager mode (no torch.compile wrapper).")
             else:
-                if compile_on:
-                    origin = self._warmup_origin
-                    print(f"Running in eager mode (no torch.compile wrapper). warmup={origin}")
-                else:
-                    print("Compile disabled by args.compile=False → running eager mode.")
+                print("Compile disabled by args.compile=False → running eager mode.")
 
         # ---------------------- optimizer / loss before warmups ----------------------
         self.optimizer, self.loss_fn = self._build_optimizer_and_loss()
@@ -382,24 +379,13 @@ class Exp_Basic(object):
         print a clear message, rebuild optimizer, and retry warmup once.
         """
         def _do_warmup_body():
+            # Default origin → synthetic; will flip to real once any real batch is used
+            self._warmup_origin = getattr(self, "_warmup_origin", "synthetic")
             # ---- 1) Synthetic eval forward at a safe shape (covers general path) ----
             xb = self._infer_io_specs()
             self.model.eval()
             with torch.no_grad(), silence_autotune_stdio():
                 _ = self.model(xb)
-
-            # Optional: warm up reduced-channel shape if channel dropout is active
-            try:
-                C = xb.shape[2]
-                chd = float(self.args.channel_dropout)
-                if C > 0 and chd > 0.0:
-                    left_ch = int(C * (1.0 - chd))
-                    if 2 <= left_ch < C:
-                        xb_red = xb[:, :, :left_ch]
-                        with torch.no_grad(), silence_autotune_stdio():
-                            _ = self.model(xb_red)
-            except Exception:
-                pass
 
             # ---- 2) Synthetic train graph with dummy backward (no optimizer step) ----
             if self.optimizer is not None:
@@ -411,21 +397,6 @@ class Exp_Basic(object):
                         if torch.is_tensor(yhat) and yhat.dtype.is_floating_point:
                             (yhat.sum() * 0.0).backward()
                             self.model.zero_grad(set_to_none=True)
-
-                        # Also train-warmup reduced-channel shape if applicable
-                        try:
-                            C = xb.shape[2]
-                            chd = float(self.args.channel_dropout)
-                            if C > 0 and chd > 0.0:
-                                left_ch = int(C * (1.0 - chd))
-                                if 2 <= left_ch < C:
-                                    xb_red = xb[:, :, :left_ch]
-                                    yhat_red = self.model(xb_red)
-                                    if torch.is_tensor(yhat_red) and yhat_red.dtype.is_floating_point:
-                                        (yhat_red.sum() * 0.0).backward()
-                                    self.model.zero_grad(set_to_none=True)
-                        except Exception:
-                            pass
 
             # ---- 3) Use the actual last batches (eval-only for test/val; train gets both) ----
             # Order: test -> val -> train
@@ -449,7 +420,6 @@ class Exp_Basic(object):
                 except Exception:
                     pass
 
-                # Note: reduced-channel eval warmup is only meaningful for train, since channel dropout is used during training.
 
                 # For train split, also compile a train path, but keep it stateless
                 if split == "train" and (self.optimizer is not None):
@@ -475,40 +445,6 @@ class Exp_Basic(object):
                                 # Keep it stateless: do not step; clear grads back to None
                                 self.model.zero_grad(set_to_none=True)
 
-                            # Reduced-channel warmup (eval + dummy train) for real train-batch shape
-                            try:
-                                C = xb_ld.shape[2] if xb_ld.dim() >= 3 else None
-                                chd = float(self.args.channel_dropout)
-                                if C is not None and C > 0 and chd > 0.0:
-                                    left_ch = int(C * (1.0 - chd))
-                                    if 2 <= left_ch < C:
-                                        xb_red = xb_ld[:, :, :left_ch]
-                                        # Eval
-                                        self.model.eval()
-                                        with torch.no_grad(), silence_autotune_stdio():
-                                            _ = self.model(xb_red)
-                                        # Train
-                                        self.model.train()
-                                        yhat_red = self.model(xb_red)
-                                        l2 = None
-                                        if yb_ld is not None:
-                                            try:
-                                                yb_aligned = _align_target_to_pred(yb_ld, int(self.args.pred_len))
-                                                # Slice target channels to match xb_red
-                                                yb_aligned = yb_aligned[:, :, :left_ch]
-                                                l2 = self.loss_fn(yhat_red, yb_aligned)
-                                            except Exception:
-                                                if torch.is_tensor(yhat_red) and yhat_red.dtype.is_floating_point:
-                                                    l2 = yhat_red.sum() * 0.0
-                                        else:
-                                            if torch.is_tensor(yhat_red) and yhat_red.dtype.is_floating_point:
-                                                l2 = yhat_red.sum() * 0.0
-                                        if l2 is not None:
-                                            l2.backward()
-                                            self.model.zero_grad(set_to_none=True)
-                            except Exception:
-                                pass
-
             # ---- 4) Optional: also cover a tiny eval batch (B=1) for cudagraph shape stability ----
             try:
                 xb_small = torch.zeros((1, xb.shape[1], xb.shape[2]), device=self.device, dtype=torch.float32)
@@ -525,7 +461,12 @@ class Exp_Basic(object):
             print("[warmup] compiled path failed; retrying with mode=reduce-overhead...")
             # Try to re-wrap model in reduce-overhead and retry
             try:
-                self.model = torch.compile(self.model, backend="inductor", mode="reduce-overhead")
+                self.model = torch.compile(
+                    self.model,
+                    backend="inductor",
+                    mode="reduce-overhead",
+                    options={"triton.cudagraphs": False, "triton.cudagraph_trees": False},
+                )
                 print("[warmup] success: reduce-overhead; continuing warmup")
                 _do_warmup_body()
                 return
@@ -584,24 +525,7 @@ class Exp_Basic(object):
         return ModelClass(self.args)
 
     def _build_optimizer_and_loss(self):
-        """
-        Build optimizer and loss function. Override if you need something custom.
-        """
-        lr = float(self.args.lr)
-        wd = float(self.args.weight_decay)
-        opt = torch.optim.Adam(self.model.parameters(), lr=lr, weight_decay=wd)
-
-        loss_name = str(self.args.loss_fn).upper()
-        if loss_name == "MAE":
-            loss_fn = nn.L1Loss()
-        elif loss_name == "SMOOTH_L1":
-            loss_fn = nn.SmoothL1Loss(beta=self.args.beta)
-        elif loss_name == "MSE":
-            loss_fn = nn.MSELoss()
-        else:
-            print(f"Unknown loss function: {loss_name}, using MSE Loss")
-            loss_fn = nn.MSELoss()
-        return opt, loss_fn
+        raise NotImplementedError
 
     def _acquire_device(self):
         # Prefer local_rank device when distributed

@@ -1,178 +1,158 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
-model_name=Chameleon
-dataset=electricity
+mkdir -p results/electricity
 
-for sl in 1344; do
-    for pl in 96; do
-        mkdir -p "./results/$dataset"
-        echo > "./results/$dataset/${model_name}_${sl}_${pl}.txt"
-        for rid in {0..9}; do
-            python -u run.py >> "./results/$dataset/${model_name}_${sl}_${pl}.txt" 2>&1 \
-            --seed "$rid" \
-            --data_path ../dataset/electricity/"$dataset".csv \
-            --model_id "${model_name}_${dataset}_${sl}_${pl}_seed${rid}" \
-            --model $model_name \
-            --dataset $dataset \
-            --ckpt_path ./checkpoints \
-            --seq_len $sl \
-            --pred_len $pl \
-            --e_layers 2 \
-            --enc_ffn \
-            --patch_len 336 \
-            --patch_stride 336 \
-            --d_model 336 \
-            --revin \
-            --revin_mean_jitter 0.03 \
-            --revin_std_jitter 0.01 \
-            --decompose ma \
-            --decomp_kernel_size 167 \
-            --norm_len 1344 \
-            --d_state 8 \
-            --d_mixer 64 \
-            --batch_size 16 \
-            --embed_dropout 0.0 \
-            --enc_dropout 0.5 \
-            --dropout 0.5 \
-            --epochs 50 \
-            --patience 20 \
-            --lr 7e-4 \
-            --min_lr 7e-5 \
-            --gamma 0.95 \
-            --weight_decay 6e-6 \
-            --loss_fn Smooth_L1 \
-            --beta 0.1 \
-            --compile \
-            --mixer
-        done
+for seq_len in 1344; do
+  for pred_len in 96; do
+    for seed in {0..4}; do
+      python -u run.py \
+        --model_id "Chameleon_electricity_${seq_len}_${pred_len}_final_seed${seed}" \
+        --dataset electricity \
+        --seed "$seed" \
+        --data_path ../dataset/electricity/electricity.csv \
+        --seq_len "$seq_len" \
+        --pred_len "$pred_len" \
+        --e_layers 2 \
+        --dropout 0.5 \
+        --mixer 1 \
+        --revin \
+        --revin_mean_jitter 0.03 \
+        --revin_std_jitter 0.01 \
+        --decompose ma \
+        --decomp_kernel_size 169 \
+        --patch_len 336 \
+        --d_state 8 \
+        --d_mixer 32 \
+        --enc_ffn \
+        --embed_dropout 0.0 \
+        --epochs 50 \
+        --weight_decay 8e-06 \
+        --gamma 0.95 \
+        --batch_size 16 \
+        --lr 0.0008 \
+        --mixer_lr_ratio 1.0 \
+        --mix_state_logit -2.5 \
+        --gamma_logit -2.5 \
+        --min_lr 8e-05 \
+        --loss_fn MAE \
+        --compile \
+        "$@" >> "results/electricity/Chameleon_${seq_len}_${pred_len}_final.txt" 2>&1
     done
+  done
+done
 
-    for pl in 192; do
-        mkdir -p "./results/$dataset"
-        echo > "./results/$dataset/${model_name}_${sl}_${pl}.txt"
-        for rid in {0..9}; do
-            python -u run.py >> "./results/$dataset/${model_name}_${sl}_${pl}.txt" 2>&1 \
-            --seed "$rid" \
-            --data_path ../dataset/electricity/"$dataset".csv \
-            --model_id "${model_name}_${dataset}_${sl}_${pl}_seed${rid}" \
-            --model $model_name \
-            --dataset $dataset \
-            --ckpt_path ./checkpoints \
-            --seq_len $sl \
-            --pred_len $pl \
-            --e_layers 2 \
-            --enc_ffn \
-            --patch_len 672 \
-            --patch_stride 672 \
-            --d_model 672 \
-            --revin \
-            --revin_mean_jitter 0.03 \
-            --revin_std_jitter 0.01 \
-            --decompose ma \
-            --decomp_kernel_size 167 \
-            --norm_len 1344 \
-            --d_state 8 \
-            --d_mixer 64 \
-            --batch_size 16 \
-            --embed_dropout 0.0 \
-            --enc_dropout 0.55 \
-            --dropout 0.55 \
-            --epochs 30 \
-            --patience 30 \
-            --lr 8e-4 \
-            --min_lr 8e-5 \
-            --gamma 0.95 \
-            --weight_decay 6e-6 \
-            --loss_fn Smooth_L1 \
-            --beta 0.05 \
-            --mixer \
-            --compile
-        done
+for seq_len in 1344; do
+  for pred_len in 192; do
+    for seed in {0..4}; do
+      python -u run.py \
+        --model_id "Chameleon_electricity_${seq_len}_${pred_len}_final_seed${seed}" \
+        --dataset electricity \
+        --seed "$seed" \
+        --data_path ../dataset/electricity/electricity.csv \
+        --seq_len "$seq_len" \
+        --pred_len "$pred_len" \
+        --e_layers 2 \
+        --dropout 0.5 \
+        --mixer 1 \
+        --revin \
+        --revin_mean_jitter 0.03 \
+        --revin_std_jitter 0.01 \
+        --decompose ma \
+        --decomp_kernel_size 169 \
+        --patch_len 336 \
+        --d_state 8 \
+        --d_mixer 32 \
+        --enc_ffn \
+        --embed_dropout 0.0 \
+        --epochs 50 \
+        --weight_decay 9e-06 \
+        --gamma 0.95 \
+        --batch_size 16 \
+        --lr 0.0008 \
+        --mixer_lr_ratio 1.0 \
+        --mix_state_logit -2.5 \
+        --gamma_logit -2.5 \
+        --min_lr 8e-05 \
+        --loss_fn MAE \
+        --compile \
+        "$@" >> "results/electricity/Chameleon_${seq_len}_${pred_len}_final.txt" 2>&1
     done
+  done
+done
 
-    for pl in 336; do
-        mkdir -p "./results/$dataset"
-        echo > "./results/$dataset/${model_name}_${sl}_${pl}.txt"
-        for rid in {0..9}; do
-            python -u run.py >> "./results/$dataset/${model_name}_${sl}_${pl}.txt" 2>&1 \
-            --seed "$rid" \
-            --data_path ../dataset/electricity/"$dataset".csv \
-            --model_id "${model_name}_${dataset}_${sl}_${pl}_seed${rid}" \
-            --model $model_name \
-            --dataset $dataset \
-            --ckpt_path ./checkpoints \
-            --seq_len $sl \
-            --pred_len $pl \
-            --e_layers 2 \
-            --enc_ffn \
-            --patch_len 672 \
-            --patch_stride 672 \
-            --d_model 672 \
-            --revin \
-            --revin_mean_jitter 0.03 \
-            --revin_std_jitter 0.01 \
-            --decompose ma \
-            --decomp_kernel_size 167 \
-            --norm_len 1344 \
-            --d_state 8 \
-            --d_mixer 64 \
-            --batch_size 16 \
-            --embed_dropout 0.0 \
-            --enc_dropout 0.6 \
-            --dropout 0.6 \
-            --epochs 40 \
-            --patience 40 \
-            --lr 8e-4 \
-            --min_lr 8e-5 \
-            --gamma 0.95 \
-            --weight_decay 6e-6 \
-            --loss_fn Smooth_L1 \
-            --beta 0.05 \
-            --mixer \
-            --compile
-        done
+for seq_len in 1344; do
+  for pred_len in 336; do
+    for seed in {0..4}; do
+      python -u run.py \
+        --model_id "Chameleon_electricity_${seq_len}_${pred_len}_final_seed${seed}" \
+        --dataset electricity \
+        --seed "$seed" \
+        --data_path ../dataset/electricity/electricity.csv \
+        --seq_len "$seq_len" \
+        --pred_len "$pred_len" \
+        --e_layers 3 \
+        --dropout 0.6 \
+        --mixer 1 \
+        --revin \
+        --revin_mean_jitter 0.03 \
+        --revin_std_jitter 0.01 \
+        --decompose ma \
+        --decomp_kernel_size 169 \
+        --patch_len 672 \
+        --d_state 6 \
+        --d_mixer 32 \
+        --enc_ffn \
+        --embed_dropout 0.0 \
+        --epochs 30 \
+        --patience 30 \
+        --weight_decay 8e-06 \
+        --gamma 0.95 \
+        --batch_size 16 \
+        --lr 0.0008 \
+        --mixer_lr_ratio 0.5 \
+        --min_lr 8e-05 \
+        --loss_fn MAE \
+        --compile \
+        "$@" >> "results/electricity/Chameleon_${seq_len}_${pred_len}_final.txt" 2>&1
     done
+  done
+done
 
-    for pl in 720; do
-        mkdir -p "./results/$dataset"
-        echo > "./results/$dataset/${model_name}_${sl}_${pl}.txt"
-        for rid in {0..9}; do
-            python -u run.py >> "./results/$dataset/${model_name}_${sl}_${pl}.txt" 2>&1 \
-            --seed "$rid" \
-            --data_path ../dataset/electricity/"$dataset".csv \
-            --model_id "${model_name}_${dataset}_${sl}_${pl}_seed${rid}" \
-            --model $model_name \
-            --dataset $dataset \
-            --ckpt_path ./checkpoints \
-            --seq_len $sl \
-            --pred_len $pl \
-            --e_layers 3 \
-            --enc_ffn \
-            --patch_len 672 \
-            --patch_stride 672 \
-            --d_model 672 \
-            --revin \
-            --revin_mean_jitter 0.03 \
-            --revin_std_jitter 0.01 \
-            --decompose ma \
-            --decomp_kernel_size 167 \
-            --norm_len 1344 \
-            --d_state 6 \
-            --d_mixer 256 \
-            --batch_size 16 \
-            --embed_dropout 0.0 \
-            --enc_dropout 0.5 \
-            --dropout 0.5 \
-            --epochs 20 \
-            --patience 20 \
-            --lr 8e-4 \
-            --min_lr 8e-5 \
-            --gamma 0.95 \
-            --weight_decay 6e-6 \
-            --loss_fn Smooth_L1 \
-            --beta 0.05 \
-            --mixer \
-            --compile
-        done
+for seq_len in 1344; do
+  for pred_len in 720; do
+    for seed in {0..4}; do
+      python -u run.py \
+        --model_id "Chameleon_electricity_${seq_len}_${pred_len}_final_seed${seed}" \
+        --dataset electricity \
+        --seed "$seed" \
+        --data_path ../dataset/electricity/electricity.csv \
+        --seq_len "$seq_len" \
+        --pred_len "$pred_len" \
+        --e_layers 3 \
+        --dropout 0.6 \
+        --mixer 3 \
+        --revin \
+        --revin_mean_jitter 0.02 \
+        --revin_std_jitter 0.005 \
+        --decompose ma \
+        --decomp_kernel_size 169 \
+        --patch_len 672 \
+        --d_state 6 \
+        --d_mixer 32 \
+        --enc_ffn \
+        --embed_dropout 0.0 \
+        --patience 5 \
+        --weight_decay 7e-06 \
+        --gamma 0.95 \
+        --batch_size 16 \
+        --lr 0.0008 \
+        --mixer_lr_ratio 0.25 \
+        --min_lr 8e-05 \
+        --loss_fn MAE \
+        --beta 0.05 \
+        --compile \
+        "$@" >> "results/electricity/Chameleon_${seq_len}_${pred_len}_final.txt" 2>&1
     done
+  done
 done

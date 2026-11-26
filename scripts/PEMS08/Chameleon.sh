@@ -1,49 +1,82 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
-model_name=Chameleon
-dataset=PEMS08
+mkdir -p results/PEMS08
 
-for sl in 288; do
-    for pl in 48; do
-        mkdir -p ./results/$dataset/
-        echo > ./results/$dataset/$model_name'_'$sl'_'$pl'_base.txt'
-        for rid in {0..0} ; do
-            python -u run.py >> ./results/$dataset/$model_name'_'$sl'_'$pl'_base.txt' 2>&1 \
-            --seed $rid \
-            --data_path ../dataset/PEMS/"$dataset".npz \
-            --model_id "$model_name"_"$dataset"_"$sl"_"$pl"_base \
-            --model $model_name \
-            --dataset $dataset \
-            --ckpt_path ./checkpoints/ \
-            --seq_len $sl \
-            --pred_len $pl \
-            --e_layers 2 \
-            --enc_ffn \
-            --patch_len 72 \
-            --patch_stride 72 \
-            --d_model 256 \
-            --revin \
-            --revin_mean_jitter 0.02 \
-            --revin_std_jitter 0.01 \
-            --decompose ma \
-            --decomp_kernel_size 73 \
-            --norm_len 288 \
-            --d_state 8 \
-            --d_mixer 256 \
-            --mix_state_logit 0.0 \
-            --gamma_logit 2.0 \
-            --batch_size 16 \
-            --dropout 0.1 \
-            --embed_dropout 0.0 \
-            --epochs 30 \
-            --patience 30 \
-            --lr 5e-4 \
-            --weight_decay 2e-6 \
-            --gamma 0.95 \
-            --loss_fn Smooth_L1 \
-            --beta 0.25 \
-            --compile \
-            --mixer
-        done
+for seq_len in 288; do
+  for pred_len in 48; do
+    for seed in {0..4}; do
+      python -u run.py \
+        --model_id "Chameleon_PEMS08_${seq_len}_${pred_len}_final_seed${seed}" \
+        --dataset PEMS08 \
+        --seed "$seed" \
+        --data_path ../dataset/PEMS/PEMS08.npz \
+        --seq_len "$seq_len" \
+        --pred_len "$pred_len" \
+        --e_layers 3 \
+        --dropout 0.1 \
+        --mixer 2 \
+        --revin \
+        --revin_mean_jitter 0.03 \
+        --revin_std_jitter 0.005 \
+        --decompose ma \
+        --decomp_kernel_size 25 \
+        --patch_len 72 \
+        --d_model 256 \
+        --d_state 8 \
+        --d_mixer 32 \
+        --enc_ffn \
+        --embed_dropout 0.0 \
+        --epochs 40 \
+        --weight_decay 1.5e-06 \
+        --gamma 0.95 \
+        --batch_size 16 \
+        --lr 0.0005 \
+        --mix_state_logit 0.0 \
+        --gamma_logit 0.5 \
+        --loss_fn Smooth_L1 \
+        --beta 0.25 \
+        --compile \
+        "$@" >> "results/PEMS08/Chameleon_${seq_len}_${pred_len}_final.txt" 2>&1
     done
+  done
+done
+
+for seq_len in 288; do
+  for pred_len in 96; do
+    for seed in {0..4}; do
+      python -u run.py \
+        --model_id "Chameleon_PEMS08_${seq_len}_${pred_len}_final_seed${seed}" \
+        --dataset PEMS08 \
+        --seed "$seed" \
+        --data_path ../dataset/PEMS/PEMS08.npz \
+        --seq_len "$seq_len" \
+        --pred_len "$pred_len" \
+        --e_layers 3 \
+        --dropout 0.1 \
+        --mixer 2 \
+        --revin \
+        --revin_mean_jitter 0.03 \
+        --revin_std_jitter 0.005 \
+        --decompose ma \
+        --decomp_kernel_size 25 \
+        --patch_len 72 \
+        --d_model 256 \
+        --d_state 8 \
+        --d_mixer 32 \
+        --enc_ffn \
+        --embed_dropout 0.0 \
+        --epochs 40 \
+        --weight_decay 1.5e-06 \
+        --gamma 0.95 \
+        --batch_size 16 \
+        --lr 0.0005 \
+        --mix_state_logit 0.0 \
+        --gamma_logit 0.5 \
+        --loss_fn Smooth_L1 \
+        --beta 0.25 \
+        --compile \
+        "$@" >> "results/PEMS08/Chameleon_${seq_len}_${pred_len}_final.txt" 2>&1
+    done
+  done
 done

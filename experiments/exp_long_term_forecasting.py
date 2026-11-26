@@ -4,7 +4,7 @@ Long-term forecasting experiment implementation.
 Sections:
 - Build model and data loaders
 - Train loop with early stopping and StepLR
-- Eval/test with optional result saving
+- Validation and testing with EMA weights
 """
 from data_provider.data_factory import data_provider
 from experiments.exp_basic import Exp_Basic
@@ -14,8 +14,6 @@ import torch.nn as nn
 from torch import optim
 import os
 import warnings
-import numpy as np
-import random
 try:
     import torch.distributed as dist
 except Exception:
@@ -34,9 +32,101 @@ class Exp_Long_Term_Forecast(Exp_Basic):
         model = self.model_dict[self.args.model].Model(self.args).float()
         return model
 
+    def _build_train_state(self, epoch, early_stopping, sch, use_ema_weights: bool = False):
+        backup = None
+        if use_ema_weights:
+            backup = {
+                k: v.detach().clone()
+                for k, v in self.model.state_dict().items()
+                if torch.is_floating_point(v)
+            }
+            self.ema.swap_inplace(self.model, backup)
+        state = {
+            'epoch': epoch,
+            'model': self.model.state_dict(),
+            'ema': {
+                'decay': self.ema.decay,
+                'shadow': {k: v.detach().clone().cpu() for k, v in self.ema.shadow.items()},
+            },
+        }
+        if backup is not None:
+            self.ema.restore_inplace(self.model, backup)
+        return state
+
+    def _make_param_groups(self):
+        """Split params by weight decay and raise LR for mixer gate / gamma logits."""
+        base_lr = float(self.args.lr)
+        mixer_lr_ratio = float(getattr(self.args, "mixer_lr_ratio", 2.0))
+        wd = float(self.args.weight_decay)
+
+        decay, no_decay, high_lr = [], [], []
+        for n, p in self.model.named_parameters():
+            if not p.requires_grad:
+                continue
+            # Global sigmoid scalars: freer movement via larger LR, no weight decay.
+            if n.endswith("mix_state_logit") or n.endswith("gamma_logit"):
+                high_lr.append(p)
+            elif hasattr(p, "_no_weight_decay") and p._no_weight_decay:
+                no_decay.append(p)
+            elif n.endswith("bias") or "norm" in n.lower():
+                no_decay.append(p)
+            else:
+                decay.append(p)
+
+        param_groups = []
+        if decay:
+            param_groups.append(
+                {"params": decay, "lr": base_lr, "weight_decay": wd, "lr_scale": 1.0}
+            )
+        if no_decay:
+            param_groups.append(
+                {"params": no_decay, "lr": base_lr, "weight_decay": 0.0, "lr_scale": 1.0}
+            )
+        if high_lr:
+            param_groups.append(
+                {
+                    "params": high_lr,
+                    "lr": base_lr * mixer_lr_ratio,
+                    "weight_decay": 0.0,
+                    "lr_scale": mixer_lr_ratio,
+                }
+            )
+        return param_groups
+
+    def _build_optimizer_and_loss(self):
+        """Build optimizer with WD split + mixer_lr_ratio for mix_state_logit / gamma_logit."""
+        param_groups = self._make_param_groups()
+        opt = torch.optim.Adam(param_groups)
+
+        loss_name = str(self.args.loss_fn).upper()
+        if loss_name == "MAE":
+            loss_fn = nn.L1Loss()
+        elif loss_name == "SMOOTH_L1":
+            loss_fn = nn.SmoothL1Loss(beta=self.args.beta)
+        elif loss_name == "MSE":
+            loss_fn = nn.MSELoss()
+        else:
+            print(f"Unknown loss: {loss_name}, using MSE")
+            loss_fn = nn.MSELoss()
+
+        if self.is_main_process():
+            mixer_lr_ratio = float(getattr(self.args, "mixer_lr_ratio", 2.0))
+            n_high = sum(
+                len(g["params"]) for g in param_groups if g.get("lr_scale", 1.0) != 1.0
+            )
+            if n_high > 0:
+                print(
+                    f"mixer_lr_ratio={mixer_lr_ratio}: {n_high} param(s) "
+                    f"(mix_state_logit / gamma_logit) at lr={self.args.lr * mixer_lr_ratio:g}"
+                )
+        return opt, loss_fn
+
     def _get_data(self, flag):
         data_set, data_loader = data_provider(self.args, flag)
         return data_set, data_loader
+
+    def _unwrap_model(self):
+        return self.model.module if hasattr(self.model, 'module') else self.model
 
     @staticmethod
     def _load_model_flexible(model: nn.Module, state_dict: dict):
@@ -58,16 +148,7 @@ class Exp_Long_Term_Forecast(Exp_Basic):
                 new_sd = {('module.' + k): v for k, v in state_dict.items()}
             target.load_state_dict(new_sd)
 
-    @staticmethod
-    def _set_mixer_trainable(model: nn.Module, trainable: bool) -> None:
-        target = model.module if hasattr(model, "module") else model
-        for module in target.modules():
-            if hasattr(module, "set_mixer_trainable"):
-                module.set_mixer_trainable(trainable)
-            if hasattr(module, "set_mixer_active"):
-                module.set_mixer_active(trainable)
-
-    def vali(self, vali_loader):
+    def vali(self, vali_loader, vali_data=None):
         # Accumulate numerators/denominator to avoid bias from unequal last batch
         mse_num = 0.0
         mae_num = 0.0
@@ -78,7 +159,7 @@ class Exp_Long_Term_Forecast(Exp_Basic):
             # Swap EMA weights once for the whole validation pass
             backup = {k: v.detach().clone() for k, v in self.model.state_dict().items() if torch.is_floating_point(v)}
             self.ema.swap_inplace(self.model, backup)
-            for i, (batch_x, batch_y) in enumerate(vali_loader):
+            for batch_x, batch_y in vali_loader:
                 batch_x = batch_x.float().to(self.device)
                 batch_y = batch_y.float().to(self.device)
 
@@ -87,12 +168,11 @@ class Exp_Long_Term_Forecast(Exp_Basic):
                 if isinstance(outputs, (tuple, list)):
                     outputs = outputs[0]
                 outputs = outputs[:, -self.args.pred_len:]
-                batch_y = batch_y[:, -self.args.pred_len:].to(self.device)
-
+                batch_y = batch_y[:, -self.args.pred_len:]
                 err = outputs - batch_y
                 # Sum over all elements in this batch
-                mse_num += (err.pow(2).sum()).item()
-                mae_num += (err.abs().sum()).item()
+                mse_num += err.pow(2).sum().item()
+                mae_num += err.abs().sum().item()
                 # Smooth L1 per-element sum (beta from args)
                 s1_num  += torch.nn.functional.smooth_l1_loss(
                     outputs, batch_y, beta=self.args.beta, reduction='sum'
@@ -130,94 +210,19 @@ class Exp_Long_Term_Forecast(Exp_Basic):
         except Exception:
             pass
         criterion = self.loss_fn if hasattr(self, 'loss_fn') else nn.L1Loss()
-
-        # split params to avoid decaying biases/norm
-        decay, no_decay = [], []
-        for n, p in self.model.named_parameters():
-            if not p.requires_grad:
-                continue
-            if hasattr(p, "_no_weight_decay") and p._no_weight_decay:
-                no_decay.append(p)
-            elif n.endswith("bias") or "norm" in n.lower():
-                no_decay.append(p)
-            else:
-                decay.append(p)
-        param_groups = [
-            {"params": decay, "weight_decay": self.args.weight_decay},
-            {"params": no_decay, "weight_decay": 0.0},
-        ]
-
-        # Prefer optimizer from base; fallback to Adam if not set
+        # Ensure optimizer has WD split + mixer_lr_ratio groups (rebuild if missing).
         opt = self.optimizer if hasattr(self, 'optimizer') else None
         if opt is None:
-            opt = optim.Adam(param_groups, lr=self.args.lr)
-            self.optimizer = opt
-        scheduler_type = str(self.args.scheduler).lower()
-        if scheduler_type == 'cosine':
-            sch = optim.lr_scheduler.CosineAnnealingLR(
-                self.optimizer,
-                T_max=self.args.epochs,
-                eta_min=self.args.min_lr,
-            )
-        else:
-            sch = optim.lr_scheduler.StepLR(
-                self.optimizer,
-                self.args.step_size,
-                self.args.gamma,
-            )
+            self.optimizer, self.loss_fn = self._build_optimizer_and_loss()
+            criterion = self.loss_fn
+        sch = optim.lr_scheduler.StepLR(self.optimizer, step_size=1, gamma=self.args.gamma)
 
-        num_channels = next(iter(train_loader))[0].shape[-1]
-        left_ch = int(num_channels * (1.0 - float(self.args.channel_dropout)))
-        channel_dropout = left_ch < num_channels
-        if channel_dropout:
-            assert left_ch >= 2, "Less than 2 channels left. Reduce channel dropout or turn off the mixer."
+        # Preserve the historical seeded DataLoader iteration order.
+        next(iter(train_loader))
 
-        # -----------------------
-        # Resume from checkpoint if available
-        # -----------------------
-        start_epoch = 1
-        ckpt_file = os.path.join(path, 'checkpoint.pth')
-        if self.args.resume and os.path.exists(ckpt_file):
-            try:
-                ckpt = torch.load(ckpt_file, map_location='cpu', weights_only=False)
-                if isinstance(ckpt, dict) and 'model' in ckpt:
-                    self._load_model_flexible(self.model, ckpt['model'])
-                    if 'optimizer' in ckpt and ckpt['optimizer'] is not None:
-                        self.optimizer.load_state_dict(ckpt['optimizer'])
-                    if 'scheduler' in ckpt and ckpt['scheduler'] is not None:
-                        try:
-                            sch.load_state_dict(ckpt['scheduler'])
-                        except Exception:
-                            pass
-                    if 'ema' in ckpt and isinstance(ckpt['ema'], dict) and 'shadow' in ckpt['ema']:
-                        self.ema.decay = ckpt['ema'].get('decay', self.ema.decay)
-                        device = next(self.model.parameters()).device
-                        self.ema.shadow = {k: v.to(device) for k, v in ckpt['ema']['shadow'].items()}
-                    if 'early_stopping' in ckpt and isinstance(ckpt['early_stopping'], dict):
-                        es = ckpt['early_stopping']
-                        early_stopping.best_score = es.get('best_score', early_stopping.best_score)
-                        early_stopping.val_loss_min = es.get('val_loss_min', early_stopping.val_loss_min)
-                        early_stopping.counter = es.get('counter', early_stopping.counter)
-                    if 'rng' in ckpt and isinstance(ckpt['rng'], dict):
-                        try:
-                            if 'python' in ckpt['rng'] and ckpt['rng']['python'] is not None:
-                                random.setstate(ckpt['rng']['python'])
-                            if 'numpy' in ckpt['rng'] and ckpt['rng']['numpy'] is not None:
-                                np.random.set_state(ckpt['rng']['numpy'])
-                            if 'torch' in ckpt['rng'] and ckpt['rng']['torch'] is not None:
-                                torch.set_rng_state(ckpt['rng']['torch'])
-                            if 'cuda' in ckpt['rng'] and ckpt['rng']['cuda'] is not None and torch.cuda.is_available():
-                                torch.cuda.set_rng_state_all(ckpt['rng']['cuda'])
-                        except Exception:
-                            pass
-                    start_epoch = int(ckpt.get('epoch', 0)) + 1
-                else:
-                    # Legacy weights-only checkpoint; load weights and start fresh for optimizer/scheduler
-                    self._load_model_flexible(self.model, ckpt)
-            except Exception:
-                pass
+        loss_name = self.args.loss_fn.upper()
 
-        for epoch in range(start_epoch, self.args.epochs+1):
+        for epoch in range(1, self.args.epochs+1):
             # Ensure different shuffles per epoch for DistributedSampler
             try:
                 if hasattr(train_loader, 'sampler') and hasattr(train_loader.sampler, 'set_epoch'):
@@ -231,14 +236,6 @@ class Exp_Long_Term_Forecast(Exp_Basic):
             self.model.train()
             self.optimizer.zero_grad(set_to_none=True)
             for i, (batch_x, batch_y) in enumerate(train_loader):
-
-                # Channel dropout via slicing for training (reduces memory/compute)
-                if channel_dropout:
-                    # Random subset of channels
-                    idx = torch.randperm(num_channels)[:left_ch]
-                    batch_x = batch_x[:, :, idx]
-                    batch_y = batch_y[:, :, idx]
-                
                 batch_x = batch_x.float().to(self.device)
                 batch_y = batch_y.float().to(self.device)
 
@@ -250,7 +247,7 @@ class Exp_Long_Term_Forecast(Exp_Basic):
                     y = outputs
 
                 y = y[:, -self.args.pred_len:]
-                batch_y = batch_y[:, -self.args.pred_len:].to(self.device)
+                batch_y = batch_y[:, -self.args.pred_len:]
                 loss = criterion(y, batch_y)  # mean over all elements in batch
                 # Accumulate unbiased training loss
                 train_num += loss.item() * y.numel()
@@ -266,17 +263,15 @@ class Exp_Long_Term_Forecast(Exp_Basic):
 
             sch.step()
             for pg in self.optimizer.param_groups:
-                if pg.get('lr', 0.0) < self.args.min_lr:
-                    pg['lr'] = self.args.min_lr
+                floor = float(self.args.min_lr) * float(pg.get('lr_scale', 1.0))
+                if pg.get('lr', 0.0) < floor:
+                    pg['lr'] = floor
 
             train_loss = (train_num / max(train_den, 1)) if train_den > 0 else 0.
 
-            vali_mse_loss, vali_mae_loss, vali_s1_loss = self.vali(vali_loader)
-            test_mse_loss, test_mae_loss, test_s1_loss = self.vali(test_loader)
-            loss_name = str(self.args.loss_fn).upper()
-            if loss_name == 'MSE':
-                vali_loss = vali_mse_loss
-            elif loss_name == 'MAE':
+            vali_mse_loss, vali_mae_loss, vali_s1_loss = self.vali(vali_loader, self._val_data)
+            test_mse_loss, test_mae_loss, test_s1_loss = self.vali(test_loader, self._test_data)
+            if loss_name == 'MAE':
                 vali_loss = vali_mae_loss
             elif loss_name == 'SMOOTH_L1':
                 vali_loss = vali_s1_loss
@@ -284,42 +279,20 @@ class Exp_Long_Term_Forecast(Exp_Basic):
                 vali_loss = vali_mse_loss
 
             if self.is_main_process():
-                print("Epoch: {0} | Train Loss {1:.5f} | Vali Loss {2:.5f} | Test MSE {3:.5f} MAE {4:.5f}".format(epoch, train_loss, vali_loss, test_mse_loss, test_mae_loss))
+                print(
+                    "Epoch: {0} | Train Loss {1:.5f} | Vali Loss {2:.5f} | Test MSE {3:.5f} MAE {4:.5f}".format(
+                        epoch, train_loss, vali_loss, test_mse_loss, test_mae_loss
+                    )
+                )
 
-            # Save EMA weights in checkpoint when improving
+            # Save the validation-selected checkpoint and its EMA weights.
             will_save = (
                 early_stopping.best_score is None or
                 (-vali_loss) >= early_stopping.best_score + early_stopping.delta
             )
             if will_save:
-                backup = {k: v.detach().clone() for k, v in self.model.state_dict().items() if torch.is_floating_point(v)}
-                self.ema.swap_inplace(self.model, backup)
-                # Prepare comprehensive checkpoint state
-                state = {
-                    'epoch': epoch,
-                    'model': self.model.state_dict(),
-                    'optimizer': self.optimizer.state_dict(),
-                    'scheduler': sch.state_dict() if hasattr(sch, 'state_dict') else None,
-                    'ema': {
-                        'decay': self.ema.decay,
-                        'shadow': {k: v.detach().clone().cpu() for k, v in self.ema.shadow.items()},
-                    },
-                    'early_stopping': {
-                        'best_score': early_stopping.best_score,
-                        'val_loss_min': early_stopping.val_loss_min,
-                        'counter': early_stopping.counter,
-                        'delta': early_stopping.delta,
-                    },
-                    'args': vars(self.args),
-                    'rng': {
-                        'python': random.getstate(),
-                        'numpy': np.random.get_state(),
-                        'torch': torch.get_rng_state(),
-                        'cuda': torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None,
-                    },
-                }
+                state = self._build_train_state(epoch, early_stopping, sch, use_ema_weights=True)
                 early_stopping(vali_loss, self.model, path, state)
-                self.ema.restore_inplace(self.model, backup)
             else:
                 early_stopping(vali_loss, self.model, path, None)
             if early_stopping.early_stop:
@@ -336,24 +309,9 @@ class Exp_Long_Term_Forecast(Exp_Basic):
                 state = {
                     'epoch': epoch if 'epoch' in locals() else 0,
                     'model': self.model.state_dict(),
-                    'optimizer': self.optimizer.state_dict(),
-                    'scheduler': sch.state_dict() if hasattr(sch, 'state_dict') else None,
                     'ema': {
                         'decay': self.ema.decay,
                         'shadow': {k: v.detach().clone().cpu() for k, v in self.ema.shadow.items()},
-                    },
-                    'early_stopping': {
-                        'best_score': early_stopping.best_score,
-                        'val_loss_min': early_stopping.val_loss_min,
-                        'counter': early_stopping.counter,
-                        'delta': early_stopping.delta,
-                    },
-                    'args': vars(self.args),
-                    'rng': {
-                        'python': random.getstate(),
-                        'numpy': np.random.get_state(),
-                        'torch': torch.get_rng_state(),
-                        'cuda': torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None,
                     },
                 }
                 torch.save(state, best_model_path)
@@ -373,27 +331,18 @@ class Exp_Long_Term_Forecast(Exp_Basic):
 
         return self.model
 
-    def test(self, setting, test=0):
-        test_data, test_loader = self._get_data(flag='test')
-        if test:
-            if self.is_main_process():
-                print('loading model')
-            ckpt_path = os.path.join(self.args.ckpt_path, setting, 'checkpoint.pth')
-            ckpt = torch.load(ckpt_path, map_location='cpu', weights_only=False)
-            if isinstance(ckpt, dict) and 'model' in ckpt:
-                self._load_model_flexible(self.model, ckpt['model'])
-                self.ema = EMA(self.model, decay=ckpt.get('ema', {}).get('decay', self.ema.decay))
-                if 'ema' in ckpt and 'shadow' in ckpt['ema']:
-                    device = next(self.model.parameters()).device
-                    self.ema.shadow = {k: v.to(device) for k, v in ckpt['ema']['shadow'].items()}
-            else:
-                self._load_model_flexible(self.model, ckpt)
-                self.ema = EMA(self.model, decay=self.ema.decay)
 
-        # In DDP, aggregate metrics via vali() and print on rank-0
-        self.model.eval()
-        with torch.no_grad():
-            vmse, vmae, vs1 = self.vali(test_loader)
+    def test(self, setting, test=0):
+        """Evaluate the validation-selected EMA checkpoint on the test split."""
+        if test:
+            path = os.path.join(self.args.ckpt_path, setting, 'checkpoint.pth')
+            ckpt = torch.load(path, map_location='cpu', weights_only=False)
+            state = ckpt['model'] if isinstance(ckpt, dict) and 'model' in ckpt else ckpt
+            self._load_model_flexible(self.model, state)
+            self.ema = EMA(self.model, decay=self.args.ema_decay)
+            if isinstance(ckpt, dict) and 'shadow' in ckpt.get('ema', {}):
+                self.ema.shadow = {k: v.to(self.device) for k, v in ckpt['ema']['shadow'].items()}
+        mse, mae, _ = self.vali(self._test_loader, self._test_data)
         if self.is_main_process():
-            print(f"[test] mse:{vmse}, mae:{vmae}")
-        return
+            print(f"[test] mse:{mse}, mae:{mae}")
+        return mse, mae
