@@ -1,6 +1,8 @@
 # Chameleon
 
-Chameleon is a channel-dependent state space model for multivariate time series forecasting. It combines a GatedDeltaNet temporal backbone with a structured cross-variable measurement update.
+[Paper: Channel-Dependent State Space Model for Multivariate Time Series Forecasting](https://arxiv.org/abs/2609.36453)
+
+Chameleon is a channel-dependent state space model for multivariate time series forecasting. It combines a [GatedDeltaNet](https://arxiv.org/abs/2412.06464) temporal backbone with a structured cross-variable measurement update.
 
 ## Setup
 
@@ -55,3 +57,17 @@ CUDA_VISIBLE_DEVICES=0 bash scripts/ETTh2/Chameleon.sh --gdn_scan_mode chunk
 Use `python run.py --help` for the training arguments. Only final Chameleon recipes and original final-result logs are included. The broader research implementation is preserved separately in a code-only archive.
 
 Add `--deterministic` to a script invocation to enable strict deterministic kernels with its fixed seeds.
+
+## GatedDeltaNet reference
+
+Our temporal backbone builds on GatedDeltaNet by Songlin Yang, Jan Kautz, and Ali Hatamizadeh (ICLR 2025).
+
+```bibtex
+@inproceedings{yang2025gated,
+  title={Gated Delta Networks: Improving Mamba2 with Delta Rule},
+  author={Songlin Yang and Jan Kautz and Ali Hatamizadeh},
+  booktitle={The Thirteenth International Conference on Learning Representations},
+  year={2025},
+  url={https://openreview.net/forum?id=r8H7xhYPwz}
+}
+```
