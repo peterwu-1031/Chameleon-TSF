@@ -123,6 +123,7 @@ if __name__ == '__main__':
     parser.add_argument('--ema_decay', type=float, default=0.995, help='EMA decay for shadow weights')
     parser.add_argument('--compile', action='store_true', default=False, help='Use torch.compile')
     parser.add_argument('--seed', type=int, default=None, help='Random seed (Python/NumPy/PyTorch)')
+    parser.add_argument('--deterministic', action='store_true', help='Use strict deterministic kernels')
 
     parser.add_argument('--test_only', action='store_true', help='Evaluate the saved best checkpoint without training')
 
@@ -131,7 +132,15 @@ if __name__ == '__main__':
     # -----------------------
     # Reproducibility
     # -----------------------
-    torch.backends.cudnn.benchmark = True
+    if args.deterministic:
+        os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":16:8")
+        torch.use_deterministic_algorithms(True)
+        torch.backends.cudnn.deterministic = True
+        torch.backends.cudnn.benchmark = False
+        torch.backends.cuda.matmul.allow_tf32 = False
+        torch.backends.cudnn.allow_tf32 = False
+    else:
+        torch.backends.cudnn.benchmark = True
     if args.seed is not None:
         os.environ["PYTHONHASHSEED"] = str(args.seed)
         random.seed(args.seed)

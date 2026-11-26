@@ -203,7 +203,7 @@ class Exp_Basic(object):
         except Exception:
             pass
         try:
-            torch.set_float32_matmul_precision("high")
+            torch.set_float32_matmul_precision("highest" if getattr(args, 'deterministic', False) else "high")
         except Exception:
             pass
 

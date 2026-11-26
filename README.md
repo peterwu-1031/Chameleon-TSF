@@ -53,3 +53,5 @@ CUDA_VISIBLE_DEVICES=0 bash scripts/ETTh2/Chameleon.sh --gdn_scan_mode chunk
 ```
 
 Use `python run.py --help` for the training arguments. Only final Chameleon recipes and original final-result logs are included. The broader research implementation is preserved separately in a code-only archive.
+
+Add `--deterministic` to a script invocation to enable strict deterministic kernels with its fixed seeds.
