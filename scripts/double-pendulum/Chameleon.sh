@@ -22,10 +22,9 @@ for seq_len in 96; do
         --enc_ffn \
         --embed_dropout 0.0 \
         --epochs 80 \
+        --patience 20 \
         --weight_decay 1.5e-06 \
-        --gamma 0.95 \
         --batch_size 64 \
-        --lr 0.0005 \
         --mixer_lr_ratio 5.0 \
         --mix_state_logit 0.0 \
         --gamma_logit 1.0 \
@@ -56,10 +55,9 @@ for seq_len in 96; do
         --enc_ffn \
         --embed_dropout 0.0 \
         --epochs 80 \
+        --patience 20 \
         --weight_decay 1e-06 \
-        --gamma 0.95 \
         --batch_size 64 \
-        --lr 0.0005 \
         --mixer_lr_ratio 5.0 \
         --mix_state_logit 0.0 \
         --gamma_logit 1.0 \

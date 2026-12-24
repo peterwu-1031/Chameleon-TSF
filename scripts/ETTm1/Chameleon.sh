@@ -15,7 +15,6 @@ for seq_len in 672; do
         --pred_len "$pred_len" \
         --e_layers 2 \
         --dropout 0.3 \
-        --mixer 1 \
         --norm_len 96 \
         --revin \
         --revin_std_jitter 0.01 \
@@ -32,6 +31,8 @@ for seq_len in 672; do
         --gamma 1.0 \
         --batch_size 272 \
         --lr 0.0009 \
+        --mix_state_logit -2.0 \
+        --gamma_logit -2.0 \
         --min_lr 9e-05 \
         --loss_fn MAE \
         "$@" >> "results/ETTm1/Chameleon_${seq_len}_${pred_len}_final.txt" 2>&1
@@ -51,7 +52,6 @@ for seq_len in 672; do
         --pred_len "$pred_len" \
         --e_layers 3 \
         --dropout 0.15 \
-        --mixer 1 \
         --norm_len 96 \
         --revin \
         --decompose ma \
@@ -61,11 +61,13 @@ for seq_len in 672; do
         --d_mixer 64 \
         --d_layers 2 \
         --enc_dropout 0.1 \
-        --patience 10 \
+        --epochs 10 \
         --weight_decay 2.5e-05 \
         --gamma 1.0 \
         --batch_size 512 \
         --lr 0.0009 \
+        --mix_state_logit -2.0 \
+        --gamma_logit -2.0 \
         --min_lr 9e-05 \
         --loss_fn MAE \
         "$@" >> "results/ETTm1/Chameleon_${seq_len}_${pred_len}_final.txt" 2>&1
@@ -85,7 +87,6 @@ for seq_len in 672; do
         --pred_len "$pred_len" \
         --e_layers 3 \
         --dropout 0.15 \
-        --mixer 1 \
         --norm_len 96 \
         --revin \
         --revin_mean_jitter 0.15 \
@@ -97,11 +98,13 @@ for seq_len in 672; do
         --d_mixer 64 \
         --d_layers 2 \
         --enc_dropout 0.1 \
-        --patience 10 \
+        --epochs 10 \
         --weight_decay 3e-05 \
         --gamma 1.0 \
         --batch_size 512 \
         --lr 0.0008 \
+        --mix_state_logit -2.0 \
+        --gamma_logit -2.0 \
         --min_lr 8e-05 \
         --loss_fn MAE \
         "$@" >> "results/ETTm1/Chameleon_${seq_len}_${pred_len}_final.txt" 2>&1
@@ -121,7 +124,6 @@ for seq_len in 1344; do
         --pred_len "$pred_len" \
         --e_layers 3 \
         --dropout 0.15 \
-        --mixer 1 \
         --norm_len 192 \
         --revin \
         --decompose ma \
@@ -131,11 +133,12 @@ for seq_len in 1344; do
         --d_mixer 32 \
         --d_layers 2 \
         --enc_dropout 0.4 \
-        --patience 10 \
+        --epochs 10 \
         --weight_decay 0.0004 \
-        --gamma 0.95 \
         --batch_size 256 \
         --lr 0.00012 \
+        --mix_state_logit -2.0 \
+        --gamma_logit -2.0 \
         --min_lr 1.2e-05 \
         --loss_fn MAE \
         "$@" >> "results/ETTm1/Chameleon_${seq_len}_${pred_len}_final.txt" 2>&1

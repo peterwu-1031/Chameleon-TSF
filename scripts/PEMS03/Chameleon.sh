@@ -26,17 +26,13 @@ for seq_len in 288; do
         --d_mixer 32 \
         --enc_ffn \
         --embed_dropout 0.0 \
-        --epochs 30 \
         --patience 30 \
         --weight_decay 2e-06 \
-        --gamma 0.95 \
         --batch_size 64 \
-        --lr 0.0005 \
         --mixer_lr_ratio 1.0 \
         --mix_state_logit 0.0 \
         --gamma_logit 0.0 \
         --loss_fn Smooth_L1 \
-        --beta 0.1 \
         --compile \
         "$@" >> "results/PEMS03/Chameleon_${seq_len}_${pred_len}_final.txt" 2>&1
     done
@@ -66,17 +62,13 @@ for seq_len in 288; do
         --d_mixer 32 \
         --enc_ffn \
         --embed_dropout 0.0 \
-        --epochs 30 \
         --patience 30 \
         --weight_decay 2e-06 \
-        --gamma 0.95 \
         --batch_size 64 \
-        --lr 0.0005 \
         --mixer_lr_ratio 1.0 \
         --mix_state_logit -0.5 \
         --gamma_logit 0.5 \
         --loss_fn Smooth_L1 \
-        --beta 0.1 \
         --compile \
         "$@" >> "results/PEMS03/Chameleon_${seq_len}_${pred_len}_final.txt" 2>&1
     done

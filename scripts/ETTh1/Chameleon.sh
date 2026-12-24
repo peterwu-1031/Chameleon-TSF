@@ -14,7 +14,6 @@ for seq_len in 1344; do
         --seq_len "$seq_len" \
         --pred_len "$pred_len" \
         --dropout 0.4 \
-        --mixer 1 \
         --norm_len 168 \
         --revin \
         --decompose ma \
@@ -23,9 +22,12 @@ for seq_len in 1344; do
         --d_state 8 \
         --d_mixer 32 \
         --epochs 20 \
+        --patience 20 \
         --weight_decay 0.0003 \
-        --gamma 0.95 \
         --batch_size 128 \
+        --lr 0.001 \
+        --mix_state_logit -2.0 \
+        --gamma_logit -2.0 \
         --min_lr 0.0001 \
         --loss_fn MAE \
         "$@" >> "results/ETTh1/Chameleon_${seq_len}_${pred_len}_final.txt" 2>&1
@@ -44,7 +46,6 @@ for seq_len in 1344; do
         --seq_len "$seq_len" \
         --pred_len "$pred_len" \
         --dropout 0.4 \
-        --mixer 1 \
         --norm_len 168 \
         --revin \
         --decompose ma \
@@ -53,9 +54,12 @@ for seq_len in 1344; do
         --d_state 8 \
         --d_mixer 32 \
         --epochs 20 \
+        --patience 20 \
         --weight_decay 0.0003 \
-        --gamma 0.95 \
         --batch_size 128 \
+        --lr 0.001 \
+        --mix_state_logit -2.0 \
+        --gamma_logit -2.0 \
         --min_lr 0.0001 \
         --loss_fn MAE \
         "$@" >> "results/ETTh1/Chameleon_${seq_len}_${pred_len}_final.txt" 2>&1
@@ -74,7 +78,6 @@ for seq_len in 1344; do
         --seq_len "$seq_len" \
         --pred_len "$pred_len" \
         --dropout 0.7 \
-        --mixer 1 \
         --norm_len 192 \
         --revin \
         --decompose ma \
@@ -85,9 +88,10 @@ for seq_len in 1344; do
         --epochs 40 \
         --patience 40 \
         --weight_decay 0.0002 \
-        --gamma 0.95 \
         --batch_size 256 \
         --lr 0.0008 \
+        --mix_state_logit -2.0 \
+        --gamma_logit -2.0 \
         --min_lr 8e-05 \
         --loss_fn MAE \
         "$@" >> "results/ETTh1/Chameleon_${seq_len}_${pred_len}_final.txt" 2>&1
@@ -106,7 +110,6 @@ for seq_len in 1344; do
         --seq_len "$seq_len" \
         --pred_len "$pred_len" \
         --dropout 0.7 \
-        --mixer 1 \
         --norm_len 192 \
         --revin \
         --decompose ma \
@@ -120,6 +123,8 @@ for seq_len in 1344; do
         --gamma 0.8 \
         --batch_size 256 \
         --lr 0.0006 \
+        --mix_state_logit -2.0 \
+        --gamma_logit -2.0 \
         --min_lr 3e-05 \
         --loss_fn MAE \
         "$@" >> "results/ETTh1/Chameleon_${seq_len}_${pred_len}_final.txt" 2>&1

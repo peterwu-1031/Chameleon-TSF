@@ -82,8 +82,8 @@ class ChameleonEncoder(nn.Module):
                 one_step=(patch_num == 1),
                 mixer=(i < n_mixer),
                 d_mixer=configs.d_mixer,
-                mix_state_logit=float(getattr(configs, "mix_state_logit", -2.0)),
-                gamma_logit=float(getattr(configs, "gamma_logit", -2.0)),
+                mix_state_logit=float(getattr(configs, "mix_state_logit", -1.5)),
+                gamma_logit=float(getattr(configs, "gamma_logit", -1.5)),
             )
             if i < n_mixer:
                 common["num_variables"] = configs.n_series

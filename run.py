@@ -36,11 +36,11 @@ if __name__ == '__main__':
     # Model definition (generic)
     # -----------------------
     parser.add_argument('--e_layers', type=int, default=1, help='Number of encoder blocks')
-    parser.add_argument('--dropout', type=float, default=0.0, help='Global dropout rate')
+    parser.add_argument('--dropout', type=float, default=0.1, help='Global dropout rate')
     parser.add_argument(
         '--mixer',
         type=int,
-        default=0,
+        default=1,
         help=(
             'Number of first encoder layers that use the spatial mixer '
             '(0 = no measurement-update layers).'
@@ -92,13 +92,13 @@ if __name__ == '__main__':
     # -----------------------
     # Optimization & training
     # -----------------------
-    parser.add_argument('--epochs', type=int, default=10, help='Training epochs')
-    parser.add_argument('--patience', type=int, default=20, help='Early stopping patience (epochs)')
+    parser.add_argument('--epochs', type=int, default=30, help='Training epochs')
+    parser.add_argument('--patience', type=int, default=10, help='Early stopping patience (epochs)')
     parser.add_argument('--weight_decay', type=float, default=0.0, help='Optimizer weight decay')
-    parser.add_argument('--gamma', type=float, default=0.9, help='StepLR decay factor')
+    parser.add_argument('--gamma', type=float, default=0.95, help='StepLR decay factor')
     parser.add_argument('--batch_size', type=int, default=32, help='Training batch size')
     parser.add_argument('--grad_accum', type=int, default=1, help='Gradient accumulation steps (batches)')
-    parser.add_argument('--lr', type=float, default=1e-3, help='Initial learning rate')
+    parser.add_argument('--lr', type=float, default=5e-4, help='Initial learning rate')
     parser.add_argument(
         '--mixer_lr_ratio',
         type=float,
@@ -108,21 +108,21 @@ if __name__ == '__main__':
     parser.add_argument(
         '--mix_state_logit',
         type=float,
-        default=-2.0,
-        help='Initial mix_state_logit (ω=sigmoid(logit); default -2.0 → ω≈0.119)',
+        default=-1.5,
+        help='Initial mix_state_logit (ω=sigmoid(logit); default -1.5 → ω≈0.182)',
     )
     parser.add_argument(
         '--gamma_logit',
         type=float,
-        default=-2.0,
-        help='Initial gamma_logit for Kalman cross-series coupling (γ=sigmoid(logit); default -2.0 → γ≈0.119)',
+        default=-1.5,
+        help='Initial gamma_logit for Kalman cross-series coupling (γ=sigmoid(logit); default -1.5 → γ≈0.182)',
     )
     parser.add_argument('--min_lr', type=float, default=5e-5, help='Minimum LR (for schedulers with floors)')
     parser.add_argument('--loss_fn', type=str, default='MSE', help='Loss: [MSE, MAE, SMOOTH_L1]')
-    parser.add_argument('--beta', type=float, default=0.0, help='Beta for SmoothL1Loss')
+    parser.add_argument('--beta', type=float, default=0.1, help='Beta for SmoothL1Loss')
     parser.add_argument('--ema_decay', type=float, default=0.995, help='EMA decay for shadow weights')
     parser.add_argument('--compile', action='store_true', default=False, help='Use torch.compile')
-    parser.add_argument('--seed', type=int, default=None, help='Random seed (Python/NumPy/PyTorch)')
+    parser.add_argument('--seed', type=int, default=0, help='Random seed (Python/NumPy/PyTorch)')
     parser.add_argument('--deterministic', action='store_true', help='Use strict deterministic kernels')
 
     parser.add_argument('--test_only', action='store_true', help='Evaluate the saved best checkpoint without training')

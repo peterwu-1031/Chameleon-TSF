@@ -14,7 +14,6 @@ for seq_len in 96; do
         --seq_len "$seq_len" \
         --pred_len "$pred_len" \
         --e_layers 6 \
-        --dropout 0.1 \
         --mixer 6 \
         --patch_len 16 \
         --d_model 256 \
@@ -22,10 +21,9 @@ for seq_len in 96; do
         --enc_ffn \
         --embed_dropout 0.0 \
         --epochs 100 \
+        --patience 20 \
         --weight_decay 2e-06 \
-        --gamma 0.95 \
         --batch_size 64 \
-        --lr 0.0005 \
         --mixer_lr_ratio 3.0 \
         --mix_state_logit 0.0 \
         --gamma_logit 0.5 \
@@ -47,7 +45,6 @@ for seq_len in 96; do
         --seq_len "$seq_len" \
         --pred_len "$pred_len" \
         --e_layers 6 \
-        --dropout 0.1 \
         --mixer 6 \
         --patch_len 16 \
         --d_model 256 \
@@ -55,10 +52,9 @@ for seq_len in 96; do
         --enc_ffn \
         --embed_dropout 0.0 \
         --epochs 100 \
+        --patience 20 \
         --weight_decay 2e-06 \
-        --gamma 0.95 \
         --batch_size 64 \
-        --lr 0.0005 \
         --mixer_lr_ratio 3.0 \
         --mix_state_logit 0.0 \
         --gamma_logit 0.5 \

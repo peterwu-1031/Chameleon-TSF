@@ -15,7 +15,6 @@ for seq_len in 1344; do
         --pred_len "$pred_len" \
         --e_layers 3 \
         --dropout 0.15 \
-        --mixer 1 \
         --norm_len 96 \
         --revin \
         --decompose ma \
@@ -28,7 +27,8 @@ for seq_len in 1344; do
         --weight_decay 0.0001 \
         --gamma 1.0 \
         --batch_size 128 \
-        --lr 0.0005 \
+        --mix_state_logit -2.0 \
+        --gamma_logit -2.0 \
         --loss_fn MAE \
         "$@" >> "results/ETTm2/Chameleon_${seq_len}_${pred_len}_final.txt" 2>&1
     done
@@ -47,7 +47,6 @@ for seq_len in 1344; do
         --pred_len "$pred_len" \
         --e_layers 3 \
         --dropout 0.2 \
-        --mixer 1 \
         --norm_len 96 \
         --revin \
         --decompose ma \
@@ -61,6 +60,8 @@ for seq_len in 1344; do
         --gamma 1.0 \
         --batch_size 128 \
         --lr 0.00045 \
+        --mix_state_logit -2.0 \
+        --gamma_logit -2.0 \
         --loss_fn MAE \
         "$@" >> "results/ETTm2/Chameleon_${seq_len}_${pred_len}_final.txt" 2>&1
     done
@@ -78,8 +79,6 @@ for seq_len in 1344; do
         --seq_len "$seq_len" \
         --pred_len "$pred_len" \
         --e_layers 3 \
-        --dropout 0.1 \
-        --mixer 1 \
         --norm_len 96 \
         --revin \
         --decompose ma \
@@ -93,6 +92,8 @@ for seq_len in 1344; do
         --gamma 1.0 \
         --batch_size 128 \
         --lr 0.0004 \
+        --mix_state_logit -2.0 \
+        --gamma_logit -2.0 \
         --loss_fn MAE \
         "$@" >> "results/ETTm2/Chameleon_${seq_len}_${pred_len}_final.txt" 2>&1
     done
@@ -110,8 +111,6 @@ for seq_len in 1344; do
         --seq_len "$seq_len" \
         --pred_len "$pred_len" \
         --e_layers 3 \
-        --dropout 0.1 \
-        --mixer 1 \
         --norm_len 96 \
         --revin \
         --decompose ma \
@@ -125,6 +124,8 @@ for seq_len in 1344; do
         --gamma 1.0 \
         --batch_size 128 \
         --lr 0.0002 \
+        --mix_state_logit -2.0 \
+        --gamma_logit -2.0 \
         --loss_fn MAE \
         "$@" >> "results/ETTm2/Chameleon_${seq_len}_${pred_len}_final.txt" 2>&1
     done

@@ -26,7 +26,6 @@ for seq_len in 1008; do
         --epochs 20 \
         --patience 5 \
         --weight_decay 6e-05 \
-        --gamma 0.95 \
         --batch_size 256 \
         --grad_accum 2 \
         --lr 0.0007 \
@@ -52,8 +51,6 @@ for seq_len in 1008; do
         --seq_len "$seq_len" \
         --pred_len "$pred_len" \
         --e_layers 3 \
-        --dropout 0.1 \
-        --mixer 1 \
         --revin \
         --revin_mean_jitter 0.04 \
         --decompose ma \
@@ -61,12 +58,10 @@ for seq_len in 1008; do
         --patch_len 72 \
         --d_state 16 \
         --d_mixer 32 \
-        --epochs 30 \
-        --patience 10 \
         --weight_decay 4e-05 \
-        --gamma 0.95 \
         --batch_size 256 \
         --grad_accum 3 \
+        --lr 0.001 \
         --mix_state_logit -1.0 \
         --gamma_logit -1.0 \
         --min_lr 0.0001 \
@@ -89,8 +84,6 @@ for seq_len in 1008; do
         --seq_len "$seq_len" \
         --pred_len "$pred_len" \
         --e_layers 3 \
-        --dropout 0.1 \
-        --mixer 1 \
         --revin \
         --revin_mean_jitter 0.04 \
         --decompose ma \
@@ -99,11 +92,10 @@ for seq_len in 1008; do
         --d_state 16 \
         --d_mixer 32 \
         --epochs 40 \
-        --patience 10 \
         --weight_decay 6e-05 \
-        --gamma 0.95 \
         --batch_size 256 \
         --grad_accum 3 \
+        --lr 0.001 \
         --mix_state_logit -1.0 \
         --gamma_logit -1.0 \
         --min_lr 0.0001 \
@@ -126,8 +118,6 @@ for seq_len in 1008; do
         --seq_len "$seq_len" \
         --pred_len "$pred_len" \
         --e_layers 3 \
-        --dropout 0.1 \
-        --mixer 1 \
         --revin \
         --revin_mean_jitter 0.04 \
         --revin_std_jitter 0.01 \
@@ -137,12 +127,10 @@ for seq_len in 1008; do
         --d_state 16 \
         --d_mixer 32 \
         --epochs 20 \
-        --patience 10 \
         --weight_decay 7e-05 \
-        --gamma 0.95 \
         --batch_size 256 \
         --grad_accum 3 \
-        --mix_state_logit -1.5 \
+        --lr 0.001 \
         --gamma_logit -1.0 \
         --min_lr 0.0001 \
         --loss_fn Smooth_L1 \

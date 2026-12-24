@@ -54,7 +54,7 @@ class KalmanUpdate(nn.Module):
         rank: int = None,
         init_gain_bias: float = -0.5,
         rho_max: float = 3.0,
-        gamma_logit: float = -2.0,
+        gamma_logit: float = -1.5,
         detach_state_for_gain: bool = True,
     ):
         super().__init__()
@@ -245,8 +245,8 @@ class GatedDeltaNet(nn.Module):
         init_beta_bias: float = -0.5,
         init_k_bias: float = -0.5,
         rho_max: float = 3.0,
-        gamma_logit: float = -2.0,
-        mix_state_logit: float = -2.0,
+        gamma_logit: float = -1.5,
+        mix_state_logit: float = -1.5,
         scan_mode: str = "sequential",
         chunk_size: int = 0,
         num_patches: int | None = None,

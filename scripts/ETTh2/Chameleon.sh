@@ -14,7 +14,6 @@ for seq_len in 672; do
         --seq_len "$seq_len" \
         --pred_len "$pred_len" \
         --dropout 0.2 \
-        --mixer 1 \
         --norm_len 96 \
         --revin \
         --decompose ma \
@@ -24,9 +23,10 @@ for seq_len in 672; do
         --epochs 200 \
         --patience 200 \
         --weight_decay 9e-05 \
-        --gamma 0.95 \
         --batch_size 256 \
         --lr 0.0002 \
+        --mix_state_logit -2.0 \
+        --gamma_logit -2.0 \
         --min_lr 2e-05 \
         --loss_fn Smooth_L1 \
         --beta 0.25 \
@@ -45,8 +45,6 @@ for seq_len in 672; do
         --data_path ../dataset/ETT/ETTh2.csv \
         --seq_len "$seq_len" \
         --pred_len "$pred_len" \
-        --dropout 0.1 \
-        --mixer 1 \
         --norm_len 96 \
         --revin \
         --decompose ma \
@@ -57,9 +55,10 @@ for seq_len in 672; do
         --epochs 200 \
         --patience 200 \
         --weight_decay 9e-05 \
-        --gamma 0.95 \
         --batch_size 256 \
         --lr 0.0002 \
+        --mix_state_logit -2.0 \
+        --gamma_logit -2.0 \
         --min_lr 2e-05 \
         --loss_fn Smooth_L1 \
         --beta 0.25 \
@@ -78,8 +77,6 @@ for seq_len in 672; do
         --data_path ../dataset/ETT/ETTh2.csv \
         --seq_len "$seq_len" \
         --pred_len "$pred_len" \
-        --dropout 0.1 \
-        --mixer 1 \
         --norm_len 96 \
         --revin \
         --decompose ma \
@@ -90,8 +87,11 @@ for seq_len in 672; do
         --epochs 250 \
         --patience 250 \
         --weight_decay 9e-05 \
+        --gamma 0.9 \
         --batch_size 256 \
         --lr 0.0002 \
+        --mix_state_logit -2.0 \
+        --gamma_logit -2.0 \
         --min_lr 1.5e-05 \
         --loss_fn Smooth_L1 \
         --beta 0.25 \
@@ -111,7 +111,6 @@ for seq_len in 672; do
         --seq_len "$seq_len" \
         --pred_len "$pred_len" \
         --dropout 0.45 \
-        --mixer 1 \
         --norm_len 48 \
         --revin \
         --decompose ma \
@@ -122,10 +121,12 @@ for seq_len in 672; do
         --epochs 100 \
         --patience 100 \
         --weight_decay 2e-05 \
+        --gamma 0.9 \
         --batch_size 512 \
         --lr 0.0003 \
+        --mix_state_logit -2.0 \
+        --gamma_logit -2.0 \
         --loss_fn Smooth_L1 \
-        --beta 0.1 \
         "$@" >> "results/ETTh2/Chameleon_${seq_len}_${pred_len}_final.txt" 2>&1
     done
   done

@@ -38,7 +38,7 @@ Run scripts from the repository root in an activated Python environment. For exa
 CUDA_VISIBLE_DEVICES=0 bash scripts/ETTh2/Chameleon.sh
 ```
 
-Each dataset script contains a separate loop for every forecast horizon and runs seeds 0 through 4. Arguments equal to their defaults are omitted. The scripts require no Slurm installation. Additional command-line arguments can be supplied after the script name.
+Each dataset script contains a separate loop for every forecast horizon and runs seeds 0 through 4. The scripts preserve the paper’s dataset-specific settings. For new datasets, the parser defaults to one measurement-update layer and initializes both gate logits to -1.5 (approximately 0.182 after the sigmoid). The scripts require no Slurm installation. Additional command-line arguments can be supplied after the script name.
 
 Training selects the best checkpoint using validation loss under the training objective, then evaluates its EMA weights on the test split. Logs are appended to `results/<dataset>/Chameleon_<T>_<F>_final.txt` and checkpoints are saved under `checkpoints/<model_id>/`.
 

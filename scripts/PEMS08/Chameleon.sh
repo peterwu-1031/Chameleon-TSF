@@ -14,7 +14,6 @@ for seq_len in 288; do
         --seq_len "$seq_len" \
         --pred_len "$pred_len" \
         --e_layers 3 \
-        --dropout 0.1 \
         --mixer 2 \
         --revin \
         --revin_mean_jitter 0.03 \
@@ -28,10 +27,9 @@ for seq_len in 288; do
         --enc_ffn \
         --embed_dropout 0.0 \
         --epochs 40 \
+        --patience 20 \
         --weight_decay 1.5e-06 \
-        --gamma 0.95 \
         --batch_size 16 \
-        --lr 0.0005 \
         --mix_state_logit 0.0 \
         --gamma_logit 0.5 \
         --loss_fn Smooth_L1 \
@@ -53,7 +51,6 @@ for seq_len in 288; do
         --seq_len "$seq_len" \
         --pred_len "$pred_len" \
         --e_layers 3 \
-        --dropout 0.1 \
         --mixer 2 \
         --revin \
         --revin_mean_jitter 0.03 \
@@ -67,10 +64,9 @@ for seq_len in 288; do
         --enc_ffn \
         --embed_dropout 0.0 \
         --epochs 40 \
+        --patience 20 \
         --weight_decay 1.5e-06 \
-        --gamma 0.95 \
         --batch_size 16 \
-        --lr 0.0005 \
         --mix_state_logit 0.0 \
         --gamma_logit 0.5 \
         --loss_fn Smooth_L1 \
